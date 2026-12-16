@@ -24,12 +24,11 @@ class Expense(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name="expenses")
+        related_name="expenses",
+    )
 
     amount = models.PositiveIntegerField()
-
     merchant = models.CharField(max_length=250)
-
     occurred_at = models.DateTimeField()
 
     source = models.CharField(
