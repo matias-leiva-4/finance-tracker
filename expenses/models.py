@@ -1,12 +1,20 @@
 from django.db import models
+from django.db.models.functions import Lower
 
 
 class Category(models.Model):
-    name = models.CharField(max_length=50, unique=True)
+    name = models.CharField(max_length=50)
 
     class Meta:
         ordering = ["name"]
         verbose_name_plural = "categories"
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"),
+                name="unique_category_name_ci",
+                violation_error_message="A category with this name already exists.",
+            ),
+        ]
 
     def __str__(self):
         return self.name
@@ -44,7 +52,7 @@ class Expense(models.Model):
 
 
 class CategoryRule(models.Model):
-    pattern = models.CharField(max_length=100, unique=True)
+    pattern = models.CharField(max_length=100)
 
     category = models.ForeignKey(
         Category,
@@ -54,6 +62,13 @@ class CategoryRule(models.Model):
 
     class Meta:
         ordering = ["pattern"]
+        constraints = [
+            models.UniqueConstraint(
+                Lower("pattern"),
+                name="unique_category_rule_pattern_ci",
+                violation_error_message="A rule with this pattern already exists.",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.pattern} -> {self.category}"
