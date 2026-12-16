@@ -32,10 +32,10 @@ class Expense(models.Model):
     occurred_at = models.DateTimeField()
 
     source = models.CharField(
-              max_length=20,
-              choices=Source.choices,
-              default=Source.MANUAL,
-          )
+        max_length=20,
+        choices=Source.choices,
+        default=Source.MANUAL,
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -44,7 +44,7 @@ class Expense(models.Model):
 
 
 class CategoryRule(models.Model):
-    pattern = models.CharField(max_length=100,unique=True)
+    pattern = models.CharField(max_length=100, unique=True)
 
     category = models.ForeignKey(
         Category,
