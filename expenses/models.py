@@ -39,6 +39,21 @@ class Expense(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def __str__(self):
+        return f"{self.merchant}: {self.amount}"
+
+
+class CategoryRule(models.Model):
+    pattern = models.CharField(max_length=100,unique=True)
+
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.CASCADE,
+        related_name="rules",
+    )
+
+    class Meta:
+        ordering = ["pattern"]
 
     def __str__(self):
-        return f"{self.merchant}:{self.amount}"
+        return f"{self.pattern} -> {self.category}"
