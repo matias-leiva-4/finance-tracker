@@ -3,3 +3,10 @@ __pycache__/
 .env
 ._*
 .DS_Store
+
+# Local AI tooling, agent instructions and working notes
+.atl/
+.engram/
+odd/
+AGENTS.md
+CLAUDE.md

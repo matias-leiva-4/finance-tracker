@@ -1,3 +1,74 @@
 from django.db import models
+from django.db.models.functions import Lower
 
-# Create your models here.
+
+class Category(models.Model):
+    name = models.CharField(max_length=50)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name_plural = "categories"
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"),
+                name="unique_category_name_ci",
+                violation_error_message="A category with this name already exists.",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Expense(models.Model):
+
+    class Source(models.TextChoices):
+        SHORTCUT = "shortcut", "iOS Shortcut"
+        EMAIL = "email", "Email"
+        MANUAL = "manual", "Manual"
+
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="expenses",
+    )
+
+    amount = models.PositiveIntegerField()
+    merchant = models.CharField(max_length=250)
+    occurred_at = models.DateTimeField()
+
+    source = models.CharField(
+        max_length=20,
+        choices=Source.choices,
+        default=Source.MANUAL,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.merchant}: {self.amount}"
+
+
+class CategoryRule(models.Model):
+    pattern = models.CharField(max_length=100)
+
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.CASCADE,
+        related_name="rules",
+    )
+
+    class Meta:
+        ordering = ["pattern"]
+        constraints = [
+            models.UniqueConstraint(
+                Lower("pattern"),
+                name="unique_category_rule_pattern_ci",
+                violation_error_message="A rule with this pattern already exists.",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.pattern} -> {self.category}"
