@@ -2,6 +2,8 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.utils import timezone
 
+from expenses.serializers import ShortcutExpenseSerializer
+
 from .models import Category, CategoryRule, Expense
 
 
@@ -67,3 +69,29 @@ class CategoryRuleModelTests(TestCase):
         rule = CategoryRule.objects.create(pattern="jumbo", category=category)
 
         self.assertEqual(str(rule), "jumbo -> Groceries")
+
+
+class ShortcutExpenseSerializerTests(TestCase):
+    def test_amount_and_merchant_are_valid(self):
+        serializer = ShortcutExpenseSerializer(
+            data={"amount": 15990, "merchant": "Jumbo"}
+        )
+
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+
+    def test_negative_amount_is_rejected(self):
+        serializer = ShortcutExpenseSerializer(
+            data={"amount": -100, "merchant": "Jumbo"}
+        )
+        self.assertFalse(serializer.is_valid(), serializer.errors)
+        self.assertIn("amount", serializer.errors)
+
+    def test_blank_merchant_is_rejected(self):
+        serializer = ShortcutExpenseSerializer(data={"amount": 15990, "merchant": ""})
+        self.assertFalse(serializer.is_valid(), serializer.errors)
+        self.assertIn("merchant", serializer.errors)
+
+    def test_missing_amount_is_rejected(self):
+        serializer = ShortcutExpenseSerializer(data={"merchant": "Jumbo"})
+        self.assertFalse(serializer.is_valid(), serializer.errors)
+        self.assertIn("amount", serializer.errors)
