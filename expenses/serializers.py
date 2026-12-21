@@ -6,4 +6,5 @@ from .models import Expense
 class ShortcutExpenseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Expense
-        fields = ["amount", "merchant"]
+        fields = ["id", "amount", "merchant", "occurred_at", "source"]
+        read_only_fields = ["id", "occurred_at", "source"]

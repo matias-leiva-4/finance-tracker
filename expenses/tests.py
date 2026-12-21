@@ -1,6 +1,9 @@
+from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.utils import timezone
+from rest_framework.authtoken.models import Token
+from rest_framework.test import APITestCase
 
 from expenses.serializers import ShortcutExpenseSerializer
 
@@ -95,3 +98,79 @@ class ShortcutExpenseSerializerTests(TestCase):
         serializer = ShortcutExpenseSerializer(data={"merchant": "Jumbo"})
         self.assertFalse(serializer.is_valid(), serializer.errors)
         self.assertIn("amount", serializer.errors)
+
+
+class ShortcutExpenseEndpointTests(APITestCase):
+    url = "/api/expenses/shortcut/"
+
+    def setUp(self):
+        user = User.objects.create_user(username="owner", password="unused")
+        self.token = Token.objects.create(user=user)
+
+    def test_valid_request_creates_expense(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+        before = timezone.now()
+
+        response = self.client.post(
+            self.url, {"amount": 4990, "merchant": "Jumbo"}, format="json"
+        )
+
+        after = timezone.now()
+        self.assertEqual(response.status_code, 201)
+        expense = Expense.objects.get()
+        self.assertEqual(expense.amount, 4990)
+        self.assertEqual(expense.merchant, "Jumbo")
+        self.assertEqual(expense.source, Expense.Source.SHORTCUT)
+        self.assertTrue(before <= expense.occurred_at <= after)
+        self.assertEqual(response.data["id"], expense.id)
+        self.assertEqual(response.data["source"], "shortcut")
+
+    def test_request_without_token_is_rejected(self):
+        response = self.client.post(
+            self.url, {"amount": 4990, "merchant": "Jumbo"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(Expense.objects.count(), 0)
+
+    def test_request_with_invalid_token_is_rejected(self):
+        self.client.credentials(HTTP_AUTHORIZATION="Token wrong")
+
+        response = self.client.post(
+            self.url, {"amount": 4990, "merchant": "Jumbo"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(Expense.objects.count(), 0)
+
+    def test_invalid_input_returns_400(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+
+        response = self.client.post(
+            self.url, {"amount": -100, "merchant": "Jumbo"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("amount", response.data)
+        self.assertEqual(Expense.objects.count(), 0)
+
+    def test_client_cannot_set_source_or_occurred_at(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+        before = timezone.now()
+
+        response = self.client.post(
+            self.url,
+            {
+                "amount": 4990,
+                "merchant": "Jumbo",
+                "source": "manual",
+                "occurred_at": "2020-01-01T00:00:00Z",
+            },
+            format="json",
+        )
+
+        after = timezone.now()
+        self.assertEqual(response.status_code, 201)
+        expense = Expense.objects.get()
+        self.assertEqual(expense.source, Expense.Source.SHORTCUT)
+        self.assertTrue(before <= expense.occurred_at <= after)
