@@ -124,6 +124,9 @@ class ShortcutExpenseEndpointTests(APITestCase):
         self.assertTrue(before <= expense.occurred_at <= after)
         self.assertEqual(response.data["id"], expense.id)
         self.assertEqual(response.data["source"], "shortcut")
+        self.assertEqual(
+            set(response.data), {"id", "amount", "merchant", "occurred_at", "source"}
+        )
 
     def test_request_without_token_is_rejected(self):
         response = self.client.post(
@@ -132,6 +135,7 @@ class ShortcutExpenseEndpointTests(APITestCase):
 
         self.assertEqual(response.status_code, 401)
         self.assertEqual(Expense.objects.count(), 0)
+        self.assertEqual(response["WWW-Authenticate"], "Token")
 
     def test_request_with_invalid_token_is_rejected(self):
         self.client.credentials(HTTP_AUTHORIZATION="Token wrong")
