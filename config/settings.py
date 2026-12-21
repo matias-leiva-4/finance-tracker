@@ -14,8 +14,7 @@ SECRET_KEY = "django-insecure-uv$xlv$cms6@kvdzx!-9l2bes=g1pvf88x#x17drgh+=&!(jsr
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 # Application definition
 
