@@ -1,3 +1,4 @@
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 
@@ -21,7 +22,6 @@ class Category(models.Model):
 
 
 class Expense(models.Model):
-
     class Source(models.TextChoices):
         SHORTCUT = "shortcut", "iOS Shortcut"
         EMAIL = "email", "Email"
@@ -35,7 +35,7 @@ class Expense(models.Model):
         related_name="expenses",
     )
 
-    amount = models.PositiveIntegerField()
+    amount = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     merchant = models.CharField(max_length=250)
     occurred_at = models.DateTimeField()
 
@@ -46,6 +46,15 @@ class Expense(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gte=1),
+                name="expense_amount_gte_1",
+                violation_error_message="Amount must be at least 1.",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.merchant}: {self.amount}"
