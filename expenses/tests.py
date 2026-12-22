@@ -65,6 +65,15 @@ class ExpenseModelTests(TestCase):
                     occurred_at=timezone.now(),
                 )
 
+    def test_zero_amount_is_rejected(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Expense.objects.create(
+                    amount=0,
+                    merchant="Jumbo",
+                    occurred_at=timezone.now(),
+                )
+
 
 class CategoryRuleModelTests(TestCase):
     def test_str_shows_pattern_and_category(self):
@@ -178,3 +187,14 @@ class ShortcutExpenseEndpointTests(APITestCase):
         expense = Expense.objects.get()
         self.assertEqual(expense.source, Expense.Source.SHORTCUT)
         self.assertTrue(before <= expense.occurred_at <= after)
+
+    def test_zero_amount_returns_400(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+
+        response = self.client.post(
+            self.url, {"amount": 0, "merchant": "Jumbo"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("amount", response.data)
+        self.assertEqual(Expense.objects.count(), 0)
