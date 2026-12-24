@@ -1,3 +1,5 @@
+from datetime import UTC, timedelta
+
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.test import TestCase
@@ -218,3 +220,43 @@ class DashboardViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "expenses/dashboard.html")
+
+
+class DashboardMonthTotalTests(TestCase):
+    def setUp(self):
+        user = User.objects.create_user(username="owner", password="secret-pass")
+        self.client.force_login(user)
+        self.month_start = timezone.localtime().replace(
+            day=1, hour=0, minute=0, second=0, microsecond=0
+        )
+
+    def create_expense(self, amount, occurred_at):
+        return Expense.objects.create(
+            amount=amount, merchant="Jumbo", occurred_at=occurred_at
+        )
+
+    def get_month_total(self):
+        response = self.client.get(reverse("dashboard"))
+        return response.context["month_total"]
+
+    def test_month_total_sums_current_month_expenses(self):
+        self.create_expense(1000, self.month_start)
+        self.create_expense(2500, timezone.now())
+
+        self.assertEqual(self.get_month_total(), 3500)
+
+    def test_month_total_excludes_previous_month(self):
+        self.create_expense(1000, timezone.now())
+        self.create_expense(9999, self.month_start - timedelta(days=1))
+
+        self.assertEqual(self.get_month_total(), 1000)
+
+    def test_month_total_uses_local_time_zone(self):
+        late_last_month = self.month_start - timedelta(minutes=30)
+        self.create_expense(9999, late_last_month)
+
+        self.assertEqual(late_last_month.astimezone(UTC).month, self.month_start.month)
+        self.assertEqual(self.get_month_total(), 0)
+
+    def test_month_total_is_zero_without_expenses(self):
+        self.assertEqual(self.get_month_total(), 0)

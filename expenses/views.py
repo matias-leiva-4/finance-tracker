@@ -1,4 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Sum
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.views.generic import TemplateView
 from rest_framework.authentication import TokenAuthentication
@@ -20,3 +22,15 @@ class ShortcutExpenseCreateView(CreateAPIView):
 
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = "expenses/dashboard.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        today = timezone.localtime()
+        month_expenses = Expense.objects.filter(
+            occurred_at__year=today.year,
+            occurred_at__month=today.month,
+        )
+        context["month_total"] = month_expenses.aggregate(
+            total=Coalesce(Sum("amount"), 0)
+        )["total"]
+        return context
