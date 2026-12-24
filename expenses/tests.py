@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
@@ -198,3 +199,22 @@ class ShortcutExpenseEndpointTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("amount", response.data)
         self.assertEqual(Expense.objects.count(), 0)
+
+
+class DashboardViewTests(TestCase):
+    def setUp(self):
+        self.url = reverse("dashboard")
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        response = self.client.get(self.url)
+
+        self.assertRedirects(response, f"{reverse('login')}?next={self.url}")
+
+    def test_logged_in_user_sees_dashboard(self):
+        user = User.objects.create_user(username="owner", password="secret-pass")
+        self.client.force_login(user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "expenses/dashboard.html")
