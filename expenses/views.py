@@ -33,4 +33,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context["month_total"] = month_expenses.aggregate(
             total=Coalesce(Sum("amount"), 0)
         )["total"]
+        context["category_totals"] = (
+            month_expenses.values("category__name")
+            .annotate(total=Sum("amount"))
+            .order_by("-total", "category__name")
+        )
         return context

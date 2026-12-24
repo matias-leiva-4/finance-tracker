@@ -260,3 +260,60 @@ class DashboardMonthTotalTests(TestCase):
 
     def test_month_total_is_zero_without_expenses(self):
         self.assertEqual(self.get_month_total(), 0)
+
+
+class DashboardCategoryTotalsTests(TestCase):
+    def setUp(self):
+        user = User.objects.create_user(username="owner", password="secret-pass")
+        self.client.force_login(user)
+        self.month_start = timezone.localtime().replace(
+            day=1, hour=0, minute=0, second=0, microsecond=0
+        )
+        self.food = Category.objects.create(name="Food")
+        self.transport = Category.objects.create(name="Transport")
+
+    def create_expense(self, amount, category=None, occurred_at=None):
+        return Expense.objects.create(
+            amount=amount,
+            merchant="Jumbo",
+            category=category,
+            occurred_at=occurred_at or timezone.now(),
+        )
+
+    def get_category_totals(self):
+        response = self.client.get(reverse("dashboard"))
+        return list(response.context["category_totals"])
+
+    def test_category_totals_are_grouped_and_ordered(self):
+        self.create_expense(1000, self.food)
+        self.create_expense(2000, self.food)
+        self.create_expense(5000, self.transport)
+
+        self.assertEqual(
+            self.get_category_totals(),
+            [
+                {"category__name": "Transport", "total": 5000},
+                {"category__name": "Food", "total": 3000},
+            ],
+        )
+
+    def test_category_totals_include_uncategorized(self):
+        self.create_expense(1000, self.food)
+        self.create_expense(500)
+
+        self.assertEqual(
+            self.get_category_totals(),
+            [
+                {"category__name": "Food", "total": 1000},
+                {"category__name": None, "total": 500},
+            ],
+        )
+
+    def test_category_totals_exclude_previous_month(self):
+        self.create_expense(1000, self.food)
+        self.create_expense(9999, self.food, self.month_start - timedelta(days=1))
+
+        self.assertEqual(
+            self.get_category_totals(),
+            [{"category__name": "Food", "total": 1000}],
+        )
