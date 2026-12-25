@@ -1,6 +1,9 @@
+from datetime import UTC, timedelta
+
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
@@ -198,3 +201,114 @@ class ShortcutExpenseEndpointTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("amount", response.data)
         self.assertEqual(Expense.objects.count(), 0)
+
+
+class DashboardViewTests(TestCase):
+    def setUp(self):
+        self.url = reverse("dashboard")
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        response = self.client.get(self.url)
+
+        self.assertRedirects(response, f"{reverse('login')}?next={self.url}")
+
+    def test_logged_in_user_sees_dashboard(self):
+        user = User.objects.create_user(username="owner", password="secret-pass")
+        self.client.force_login(user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "expenses/dashboard.html")
+
+
+class LoggedInDashboardTestCase(TestCase):
+    def setUp(self):
+        user = User.objects.create_user(username="owner", password="secret-pass")
+        self.client.force_login(user)
+        self.month_start = timezone.localtime().replace(
+            day=1, hour=0, minute=0, second=0, microsecond=0
+        )
+
+    def create_expense(self, amount, category=None, occurred_at=None):
+        return Expense.objects.create(
+            amount=amount,
+            merchant="Jumbo",
+            category=category,
+            occurred_at=occurred_at or timezone.now(),
+        )
+
+
+class DashboardMonthTotalTests(LoggedInDashboardTestCase):
+    def get_month_total(self):
+        response = self.client.get(reverse("dashboard"))
+        return response.context["month_total"]
+
+    def test_month_total_sums_current_month_expenses(self):
+        self.create_expense(1000, occurred_at=self.month_start)
+        self.create_expense(2500)
+
+        self.assertEqual(self.get_month_total(), 3500)
+
+    def test_month_total_excludes_previous_month(self):
+        self.create_expense(1000)
+        self.create_expense(9999, occurred_at=self.month_start - timedelta(days=1))
+
+        self.assertEqual(self.get_month_total(), 1000)
+
+    def test_month_total_uses_local_time_zone(self):
+        late_last_month = self.month_start - timedelta(minutes=30)
+        self.create_expense(9999, occurred_at=late_last_month)
+
+        self.assertEqual(late_last_month.astimezone(UTC).month, self.month_start.month)
+        self.assertEqual(self.get_month_total(), 0)
+
+    def test_month_total_is_zero_without_expenses(self):
+        self.assertEqual(self.get_month_total(), 0)
+
+
+class DashboardCategoryTotalsTests(LoggedInDashboardTestCase):
+    def setUp(self):
+        super().setUp()
+        self.food = Category.objects.create(name="Food")
+        self.transport = Category.objects.create(name="Transport")
+
+    def get_category_totals(self):
+        response = self.client.get(reverse("dashboard"))
+        return list(response.context["category_totals"])
+
+    def test_category_totals_are_grouped_and_ordered(self):
+        self.create_expense(1000, self.food)
+        self.create_expense(2000, self.food)
+        self.create_expense(5000, self.transport)
+
+        self.assertEqual(
+            self.get_category_totals(),
+            [
+                {"category__name": "Transport", "total": 5000},
+                {"category__name": "Food", "total": 3000},
+            ],
+        )
+
+    def test_category_totals_include_uncategorized(self):
+        self.create_expense(1000, self.food)
+        self.create_expense(500)
+
+        self.assertEqual(
+            self.get_category_totals(),
+            [
+                {"category__name": "Food", "total": 1000},
+                {"category__name": None, "total": 500},
+            ],
+        )
+
+    def test_category_totals_exclude_previous_month(self):
+        self.create_expense(1000, self.food)
+        self.create_expense(
+            9999, self.food, occurred_at=self.month_start - timedelta(days=1)
+        )
+
+        self.assertEqual(
+            self.get_category_totals(),
+            [{"category__name": "Food", "total": 1000}],
+        )
