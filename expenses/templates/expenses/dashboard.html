@@ -10,12 +10,12 @@
     <p>Signed in as {{ user.username }}.</p>
     <p>Total this month: ${{ month_total }}</p>
     <h2>By category</h2>
-        <ul>
-            {% for row in category_totals %}
-                <li>{{ row.category__name|default_if_none:"Uncategorized" }}: ${{ row.total }}</li>
-            {% empty %}
-                <li>No expenses this month.</li>
-            {% endfor %}
-        </ul>
+    <ul>
+        {% for row in category_totals %}
+            <li>{{ row.category__name|default_if_none:"Uncategorized" }}: ${{ row.total }}</li>
+        {% empty %}
+            <li>No expenses this month.</li>
+        {% endfor %}
+    </ul>
 </body>
 </html>
