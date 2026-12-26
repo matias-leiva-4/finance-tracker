@@ -129,6 +129,8 @@ MAILERS = {
 }
 
 LOGIN_REDIRECT_URL = "dashboard"
+
+
 # HTTPS and security headers (production only; local runserver is plain HTTP)
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
