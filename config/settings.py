@@ -130,6 +130,25 @@ MAILERS = {
 
 LOGIN_REDIRECT_URL = "dashboard"
 
+# Logging
+# https://docs.djangoproject.com/en/6.1/topics/logging/
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": "INFO",
+        },
+    },
+}
+
 
 # HTTPS and security headers (production only; local runserver is plain HTTP)
 if not DEBUG:

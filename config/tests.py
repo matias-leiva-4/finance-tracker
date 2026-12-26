@@ -67,3 +67,14 @@ class ProductionSettingsTests(SimpleTestCase):
         )
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_errors_are_logged_to_stderr_when_debug_off(self):
+        result = self.run_python(
+            "-c",
+            "import django; django.setup(); import logging; "
+            "logging.getLogger('django.request').error('probe-500-error')",
+            secret_key=get_random_secret_key(),
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("probe-500-error", result.stderr)
