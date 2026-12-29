@@ -10,6 +10,7 @@ from rest_framework.test import APITestCase
 
 from expenses.serializers import ShortcutExpenseSerializer
 
+from .categorization import find_category
 from .models import Category, CategoryRule, Expense
 
 
@@ -312,3 +313,24 @@ class DashboardCategoryTotalsTests(LoggedInDashboardTestCase):
             self.get_category_totals(),
             [{"category__name": "Food", "total": 1000}],
         )
+
+
+class CategoryMatchingTests(TestCase):
+    def setUp(self):
+        self.groceries = Category.objects.create(name="Groceries")
+        CategoryRule.objects.create(pattern="Jumbo", category=self.groceries)
+
+    def test_match_is_case_insensitive(self):
+        self.assertEqual(find_category("JUMBO LAS CONDES"), self.groceries)
+
+    def test_pattern_can_appear_anywhere_in_merchant(self):
+        self.assertEqual(find_category("SUPERMERCADO JUMBO"), self.groceries)
+
+    def test_longest_matching_pattern_wins(self):
+        fast_food = Category.objects.create(name="Fast food")
+        CategoryRule.objects.create(pattern="jumbo express", category=fast_food)
+
+        self.assertEqual(find_category("JUMBO EXPRESS LAS CONDES"), fast_food)
+
+    def test_no_matching_rule_returns_none(self):
+        self.assertIsNone(find_category("LIDER"))
