@@ -203,6 +203,18 @@ class ShortcutExpenseEndpointTests(APITestCase):
         self.assertIn("amount", response.data)
         self.assertEqual(Expense.objects.count(), 0)
 
+    def test_new_expense_gets_category_from_matching_rule(self):
+        groceries = Category.objects.create(name="Groceries")
+        CategoryRule.objects.create(pattern="jumbo", category=groceries)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+
+        response = self.client.post(
+            self.url, {"amount": 4990, "merchant": "JUMBO LAS CONDES"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(Expense.objects.get().category, groceries)
+
 
 class DashboardViewTests(TestCase):
     def setUp(self):
@@ -334,3 +346,34 @@ class CategoryMatchingTests(TestCase):
 
     def test_no_matching_rule_returns_none(self):
         self.assertIsNone(find_category("LIDER"))
+
+
+class ExpenseAutoCategorizationTests(TestCase):
+    def setUp(self):
+        self.groceries = Category.objects.create(name="Groceries")
+
+    def test_explicit_category_is_kept(self):
+        CategoryRule.objects.create(pattern="jumbo", category=self.groceries)
+        other = Category.objects.create(name="Other")
+
+        expense = Expense.objects.create(
+            amount=4990,
+            merchant="JUMBO",
+            occurred_at=timezone.now(),
+            category=other,
+        )
+
+        expense.refresh_from_db()
+        self.assertEqual(expense.category, other)
+
+    def test_rules_are_not_applied_when_updating(self):
+        expense = Expense.objects.create(
+            amount=4990, merchant="JUMBO", occurred_at=timezone.now()
+        )
+        CategoryRule.objects.create(pattern="jumbo", category=self.groceries)
+
+        expense.amount = 5990
+        expense.save()
+
+        expense.refresh_from_db()
+        self.assertIsNone(expense.category)
