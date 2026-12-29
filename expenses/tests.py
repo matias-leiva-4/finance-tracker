@@ -377,3 +377,58 @@ class ExpenseAutoCategorizationTests(TestCase):
 
         expense.refresh_from_db()
         self.assertIsNone(expense.category)
+
+
+class CategorizeFromRulesActionTests(TestCase):
+    def setUp(self):
+        admin_user = User.objects.create_superuser(username="admin", password="unused")
+        self.client.force_login(admin_user)
+        self.groceries = Category.objects.create(name="Groceries")
+
+    def create_expense(self, merchant, category=None):
+        return Expense.objects.create(
+            amount=4990,
+            merchant=merchant,
+            occurred_at=timezone.now(),
+            category=category,
+        )
+
+    def run_action(self, *expenses):
+        return self.client.post(
+            reverse("admin:expenses_expense_changelist"),
+            {
+                "action": "categorize_from_rules",
+                "_selected_action": [expense.pk for expense in expenses],
+            },
+            follow=True,
+        )
+
+    def test_uncategorized_expense_gets_category_from_rule(self):
+        expense = self.create_expense("JUMBO")
+        CategoryRule.objects.create(pattern="jumbo", category=self.groceries)
+
+        self.run_action(expense)
+
+        expense.refresh_from_db()
+        self.assertEqual(expense.category, self.groceries)
+
+    def test_existing_category_is_not_overwritten(self):
+        other = Category.objects.create(name="Other")
+        expense = self.create_expense("JUMBO", category=other)
+        CategoryRule.objects.create(pattern="jumbo", category=self.groceries)
+
+        self.run_action(expense)
+
+        expense.refresh_from_db()
+        self.assertEqual(expense.category, other)
+
+    def test_message_reports_how_many_expenses_changed(self):
+        matching = self.create_expense("JUMBO")
+        not_matching = self.create_expense("LIDER")
+        CategoryRule.objects.create(pattern="jumbo", category=self.groceries)
+
+        response = self.run_action(matching, not_matching)
+
+        self.assertContains(response, "Gastos categorizados: 1.")
+        not_matching.refresh_from_db()
+        self.assertIsNone(not_matching.category)
