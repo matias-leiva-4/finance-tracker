@@ -432,3 +432,30 @@ class CategorizeFromRulesActionTests(TestCase):
         self.assertContains(response, "Gastos categorizados: 1.")
         not_matching.refresh_from_db()
         self.assertIsNone(not_matching.category)
+
+
+class ExpenseChangelistCategoryEditTests(TestCase):
+    def setUp(self):
+        admin_user = User.objects.create_superuser(username="admin", password="unused")
+        self.client.force_login(admin_user)
+
+    def test_category_can_be_edited_from_the_list(self):
+        groceries = Category.objects.create(name="Groceries")
+        expense = Expense.objects.create(
+            amount=4990, merchant="MP *BOTILLERIA", occurred_at=timezone.now()
+        )
+
+        response = self.client.post(
+            reverse("admin:expenses_expense_changelist"),
+            {
+                "form-TOTAL_FORMS": "1",
+                "form-INITIAL_FORMS": "1",
+                "form-0-id": expense.pk,
+                "form-0-category": groceries.pk,
+                "_save": "Guardar",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        expense.refresh_from_db()
+        self.assertEqual(expense.category, groceries)

@@ -19,6 +19,7 @@ class ExpenseAdmin(admin.ModelAdmin):
         "category",
         "source",
     )
+    list_editable = ("category",)
     list_filter = ("source", "category")
     search_fields = ("merchant",)
     date_hierarchy = "occurred_at"
