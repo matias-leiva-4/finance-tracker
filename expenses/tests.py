@@ -10,6 +10,7 @@ from rest_framework.test import APITestCase
 
 from expenses.serializers import ShortcutExpenseSerializer
 
+from .categorization import find_category
 from .models import Category, CategoryRule, Expense
 
 
@@ -202,6 +203,18 @@ class ShortcutExpenseEndpointTests(APITestCase):
         self.assertIn("amount", response.data)
         self.assertEqual(Expense.objects.count(), 0)
 
+    def test_new_expense_gets_category_from_matching_rule(self):
+        groceries = Category.objects.create(name="Groceries")
+        CategoryRule.objects.create(pattern="jumbo", category=groceries)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+
+        response = self.client.post(
+            self.url, {"amount": 4990, "merchant": "JUMBO LAS CONDES"}, format="json"
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(Expense.objects.get().category, groceries)
+
 
 class DashboardViewTests(TestCase):
     def setUp(self):
@@ -312,3 +325,137 @@ class DashboardCategoryTotalsTests(LoggedInDashboardTestCase):
             self.get_category_totals(),
             [{"category__name": "Food", "total": 1000}],
         )
+
+
+class CategoryMatchingTests(TestCase):
+    def setUp(self):
+        self.groceries = Category.objects.create(name="Groceries")
+        CategoryRule.objects.create(pattern="Jumbo", category=self.groceries)
+
+    def test_match_is_case_insensitive(self):
+        self.assertEqual(find_category("JUMBO LAS CONDES"), self.groceries)
+
+    def test_pattern_can_appear_anywhere_in_merchant(self):
+        self.assertEqual(find_category("SUPERMERCADO JUMBO"), self.groceries)
+
+    def test_longest_matching_pattern_wins(self):
+        fast_food = Category.objects.create(name="Fast food")
+        CategoryRule.objects.create(pattern="jumbo express", category=fast_food)
+
+        self.assertEqual(find_category("JUMBO EXPRESS LAS CONDES"), fast_food)
+
+    def test_no_matching_rule_returns_none(self):
+        self.assertIsNone(find_category("LIDER"))
+
+
+class ExpenseAutoCategorizationTests(TestCase):
+    def setUp(self):
+        self.groceries = Category.objects.create(name="Groceries")
+
+    def test_explicit_category_is_kept(self):
+        CategoryRule.objects.create(pattern="jumbo", category=self.groceries)
+        other = Category.objects.create(name="Other")
+
+        expense = Expense.objects.create(
+            amount=4990,
+            merchant="JUMBO",
+            occurred_at=timezone.now(),
+            category=other,
+        )
+
+        expense.refresh_from_db()
+        self.assertEqual(expense.category, other)
+
+    def test_rules_are_not_applied_when_updating(self):
+        expense = Expense.objects.create(
+            amount=4990, merchant="JUMBO", occurred_at=timezone.now()
+        )
+        CategoryRule.objects.create(pattern="jumbo", category=self.groceries)
+
+        expense.amount = 5990
+        expense.save()
+
+        expense.refresh_from_db()
+        self.assertIsNone(expense.category)
+
+
+class CategorizeFromRulesActionTests(TestCase):
+    def setUp(self):
+        admin_user = User.objects.create_superuser(username="admin", password="unused")
+        self.client.force_login(admin_user)
+        self.groceries = Category.objects.create(name="Groceries")
+
+    def create_expense(self, merchant, category=None):
+        return Expense.objects.create(
+            amount=4990,
+            merchant=merchant,
+            occurred_at=timezone.now(),
+            category=category,
+        )
+
+    def run_action(self, *expenses):
+        return self.client.post(
+            reverse("admin:expenses_expense_changelist"),
+            {
+                "action": "categorize_from_rules",
+                "_selected_action": [expense.pk for expense in expenses],
+            },
+            follow=True,
+        )
+
+    def test_uncategorized_expense_gets_category_from_rule(self):
+        expense = self.create_expense("JUMBO")
+        CategoryRule.objects.create(pattern="jumbo", category=self.groceries)
+
+        self.run_action(expense)
+
+        expense.refresh_from_db()
+        self.assertEqual(expense.category, self.groceries)
+
+    def test_existing_category_is_not_overwritten(self):
+        other = Category.objects.create(name="Other")
+        expense = self.create_expense("JUMBO", category=other)
+        CategoryRule.objects.create(pattern="jumbo", category=self.groceries)
+
+        self.run_action(expense)
+
+        expense.refresh_from_db()
+        self.assertEqual(expense.category, other)
+
+    def test_message_reports_how_many_expenses_changed(self):
+        matching = self.create_expense("JUMBO")
+        not_matching = self.create_expense("LIDER")
+        CategoryRule.objects.create(pattern="jumbo", category=self.groceries)
+
+        response = self.run_action(matching, not_matching)
+
+        self.assertContains(response, "Gastos categorizados: 1.")
+        not_matching.refresh_from_db()
+        self.assertIsNone(not_matching.category)
+
+
+class ExpenseChangelistCategoryEditTests(TestCase):
+    def setUp(self):
+        admin_user = User.objects.create_superuser(username="admin", password="unused")
+        self.client.force_login(admin_user)
+
+    def test_category_can_be_edited_from_the_list(self):
+        groceries = Category.objects.create(name="Groceries")
+        expense = Expense.objects.create(
+            amount=4990, merchant="MP *BOTILLERIA", occurred_at=timezone.now()
+        )
+
+        response = self.client.post(
+            reverse("admin:expenses_expense_changelist"),
+            {
+                "form-TOTAL_FORMS": "1",
+                "form-INITIAL_FORMS": "1",
+                "form-0-id": expense.pk,
+                "form-0-category": groceries.pk,
+                "_save": "Guardar",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        expense.refresh_from_db()
+        self.assertEqual(expense.category, groceries)

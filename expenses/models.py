@@ -59,6 +59,14 @@ class Expense(models.Model):
     def __str__(self):
         return f"{self.merchant}: {self.amount}"
 
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.category_id is None:
+            # Imported here: categorization imports CategoryRule from this module.
+            from .categorization import find_category
+
+            self.category = find_category(self.merchant)
+        super().save(*args, **kwargs)
+
 
 class CategoryRule(models.Model):
     pattern = models.CharField(max_length=100)
