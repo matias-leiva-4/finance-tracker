@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Monthly dashboard</title>
+    <title>Resumen mensual</title>
 </head>
 <body>
-    <h1>Monthly dashboard</h1>
-    <p>Signed in as {{ user.username }}.</p>
-    <p>Total this month: ${{ month_total }}</p>
-    <h2>By category</h2>
+    <h1>Resumen mensual</h1>
+    <p>Sesión iniciada como {{ user.username }}.</p>
+    <p>Total del mes: ${{ month_total }}</p>
+    <h2>Por categoría</h2>
     <ul>
         {% for row in category_totals %}
-            <li>{{ row.category__name|default_if_none:"Uncategorized" }}: ${{ row.total }}</li>
+            <li>{{ row.category__name|default_if_none:"Sin categoría" }}: ${{ row.total }}</li>
         {% empty %}
-            <li>No expenses this month.</li>
+            <li>No hay gastos este mes.</li>
         {% endfor %}
     </ul>
 </body>
