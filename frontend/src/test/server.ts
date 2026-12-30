@@ -1,0 +1,29 @@
+import { http, HttpResponse } from "msw/http";
+import { setupServer } from "msw/node";
+import type { components } from "../api/schema";
+
+type DashboardSummary = components["schemas"]["DashboardSummary"];
+
+export const DASHBOARD_URL = "/api/dashboard/";
+
+export const dashboardSummaryFixture: DashboardSummary = {
+  month_total: 13480,
+  category_totals: [
+    { category: "Supermercado", total: 8990 },
+    { category: null, total: 4490 },
+  ],
+};
+
+export const server = setupServer();
+
+/** Serves the dashboard endpoint with the given status and counts the hits. */
+export function serveDashboard(status: number, body: unknown = {}) {
+  const calls = { count: 0 };
+  server.use(
+    http.get(DASHBOARD_URL, () => {
+      calls.count += 1;
+      return HttpResponse.json(body as never, { status });
+    }),
+  );
+  return calls;
+}
