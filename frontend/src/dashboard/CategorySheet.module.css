@@ -1,8 +1,7 @@
-/* Phone: the sheet fills the rest of the screen and runs to the bottom edge, top corners rounded. */
+/* The sheet ends right after its last row, on the phone as on the Mac (owner, 2026-12-30). */
 .stage {
   position: relative;
   display: flex;
-  flex: 1;
   flex-direction: column;
 }
 
@@ -13,7 +12,7 @@
   z-index: 0;
   display: none;
   overflow: hidden;
-  border-radius: var(--glass-sheet-radius) var(--glass-sheet-radius) 0 0;
+  border-radius: var(--glass-sheet-radius);
 }
 
 .band {
@@ -41,14 +40,9 @@
 .sheet {
   position: relative;
   z-index: 1;
-  flex: 1;
   padding: var(--glass-sheet-padding);
-  padding-bottom: calc(
-    var(--glass-sheet-padding) + env(safe-area-inset-bottom)
-  );
   border: var(--border-width-hairline) solid var(--glass-sheet-rim);
-  border-bottom: 0;
-  border-radius: var(--glass-sheet-radius) var(--glass-sheet-radius) 0 0;
+  border-radius: var(--glass-sheet-radius);
   background: var(--glass-sheet-bg-fallback);
   box-shadow:
     inset 0 var(--border-width-hairline) 0 var(--glass-sheet-sheen),
@@ -76,23 +70,6 @@
 
   .bands {
     display: none;
-  }
-}
-
-/* Mac: the sheet floats, all four corners rounded. */
-@media (min-width: 40rem) {
-  .stage {
-    flex: 0 0 auto;
-  }
-
-  .bands,
-  .sheet {
-    border-radius: var(--glass-sheet-radius);
-  }
-
-  .sheet {
-    padding-bottom: var(--glass-sheet-padding);
-    border-bottom: var(--border-width-hairline) solid var(--glass-sheet-rim);
   }
 }
 
