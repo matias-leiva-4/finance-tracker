@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { ApiError } from "../api/client";
 import { useDashboardSummary } from "../api/useDashboardSummary";
 import { CategorySheet } from "./CategorySheet";
 import styles from "./DashboardScreen.module.css";
@@ -9,18 +10,44 @@ import { useEntrance } from "./useEntrance";
 
 /** "Cuánto gasté este mes": the month total as the hero, the breakdown on one glass sheet. */
 export function DashboardScreen() {
-  const { data, isError, isFetching, refetch } = useDashboardSummary();
+  const {
+    data,
+    dataUpdatedAt,
+    error,
+    errorUpdatedAt,
+    fetchStatus,
+    isError,
+    refetch,
+  } = useDashboardSummary();
   const screenRef = useRef<HTMLElement>(null);
-  const month = monthName(new Date());
-  // A failed refetch keeps the last good data on screen; the error state is only for no data at all.
   const hasData = data !== undefined;
-  const isLoading = !hasData && !isError;
+  // The API does not say which month its total is for, so the label names the month the data was fetched in:
+  // a December total stays "diciembre" after midnight on 1 January, even when the next refetch fails.
+  const month = monthName(hasData ? new Date(dataUpdatedAt) : new Date());
+
+  // A 403 has already sent the browser to the login page: stay in the loading state until it leaves.
+  const isLeavingForLogin = error instanceof ApiError && error.status === 403;
+  // A retry puts a query with no data back to "pending", and offline it is "paused". Once a load has failed,
+  // or while it waits for the network, keep the error and its button on screen instead of a bare skeleton.
+  const showError =
+    !hasData &&
+    !isLeavingForLogin &&
+    (isError || errorUpdatedAt > 0 || fetchStatus === "paused");
+  const isLoading = !hasData && !showError;
 
   useEntrance(screenRef, hasData);
 
   return (
     <main ref={screenRef} className={styles.screen} aria-busy={isLoading}>
-      {hasData || isLoading ? (
+      {showError ? (
+        <>
+          <MonthHero month={month} total={null} />
+          <LoadError
+            onRetry={() => void refetch()}
+            retrying={fetchStatus === "fetching"}
+          />
+        </>
+      ) : (
         <>
           <MonthHero month={month} total={data?.month_total} />
           <CategorySheet
@@ -32,11 +59,6 @@ export function DashboardScreen() {
               }
             }
           />
-        </>
-      ) : (
-        <>
-          <MonthHero month={month} total={null} />
-          <LoadError onRetry={() => void refetch()} retrying={isFetching} />
         </>
       )}
     </main>

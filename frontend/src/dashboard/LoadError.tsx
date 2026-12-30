@@ -13,7 +13,7 @@ export function LoadError({ onRetry, retrying }: LoadErrorProps) {
         <h1 className={styles.title}>No pudimos cargar tus gastos</h1>
         <p className={styles.body}>Revisa tu conexión e intenta de nuevo.</p>
       </div>
-      {/* aria-disabled keeps focus on the button while the retry runs. */}
+      {/* One button for both states: aria-disabled (not disabled) keeps it focused while the retry runs. */}
       <button
         type="button"
         className={styles.retry}
@@ -24,7 +24,7 @@ export function LoadError({ onRetry, retrying }: LoadErrorProps) {
           }
         }}
       >
-        Reintentar
+        {retrying ? "Reintentando…" : "Reintentar"}
       </button>
     </div>
   );

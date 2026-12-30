@@ -1,17 +1,35 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { focusManager, onlineManager } from "@tanstack/react-query";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { delay } from "msw";
+import { http, HttpResponse } from "msw/http";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { navigateTo } from "../api/navigation";
 import { mockMatchMedia, prefersReducedMotion } from "../test/matchMedia";
 import { renderWithClient } from "../test/renderWithClient";
-import { dashboardSummaryFixture, serveDashboard } from "../test/server";
+import {
+  DASHBOARD_URL,
+  dashboardSummaryFixture,
+  server,
+  serveDashboard,
+} from "../test/server";
 import { DashboardScreen } from "./DashboardScreen";
 
 vi.mock("../api/navigation", () => ({ navigateTo: vi.fn() }));
 
 const anyAmount = /\$\s?\d/;
 
+// Reset focus and network before rendering: resetting them after a test would refetch the previous
+// screen before cleanup unmounts it, and that request would land in the next test.
+beforeEach(() => {
+  vi.mocked(navigateTo).mockClear();
+  onlineManager.setOnline(true);
+  focusManager.setFocused(undefined);
+});
+
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("DashboardScreen", () => {
@@ -40,6 +58,10 @@ describe("DashboardScreen", () => {
     ]);
     expect(meters[0]).toHaveAccessibleName(/67\s%\sdel mes/);
     expect(meters[1]).toHaveAccessibleName(/33\s%\sdel mes/);
+    // The bar's visible width is the exact share, not the rounded one.
+    expect(
+      parseFloat((meters[0].firstElementChild as HTMLElement).style.width),
+    ).toBeCloseTo(66.69, 1);
   });
 
   it("shows $0 and the empty copy for a month without expenses, with no list", async () => {
@@ -136,5 +158,139 @@ describe("DashboardScreen", () => {
         /visibility|opacity|transform|translate/,
       );
     }
+  });
+
+  it("writes each row's share as visible text, heard once, with <1 % for a tiny share", async () => {
+    mockMatchMedia(prefersReducedMotion);
+    serveDashboard(200, {
+      month_total: 100000,
+      category_totals: [
+        { category: "Supermercado", total: 56000 },
+        { category: "Transporte", total: 43700 },
+        { category: "Farmacia", total: 300 },
+      ],
+    });
+
+    renderWithClient(<DashboardScreen />);
+
+    const rows = await screen.findAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent(/Supermercado\s*56\s%/);
+    expect(rows[1]).toHaveTextContent(/44\s%/);
+    expect(rows[2]).toHaveTextContent(/<1\s%/);
+    // The meter already announces the share, so the visible text is hidden from screen readers.
+    const visibleShare = within(rows[0]).getByText(/^56\s%$/);
+    expect(visibleShare.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(within(rows[2]).getByRole("meter")).toHaveAccessibleName(
+      /Farmacia: menos de 1\s%\sdel mes/,
+    );
+  });
+
+  it("names the month the shown data was fetched in, even after the month changes and the refetch fails", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 50));
+    serveDashboard(200, dashboardSummaryFixture);
+
+    renderWithClient(<DashboardScreen />);
+    await screen.findByText("$13.480");
+
+    vi.setSystemTime(new Date(2027, 0, 1, 0, 10));
+    const failing = serveDashboard(500);
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+
+    await waitFor(() => expect(failing.count).toBe(4));
+    expect(screen.getByText("$13.480")).toBeInTheDocument();
+    expect(screen.getByText("Gastado en diciembre")).toBeInTheDocument();
+    expect(screen.queryByText("Gastado en enero")).not.toBeInTheDocument();
+  });
+
+  it("keeps Reintentar mounted and focused while it retries, and shows that it is working", async () => {
+    serveDashboard(500);
+    renderWithClient(<DashboardScreen />);
+    const button = await screen.findByRole("button", { name: "Reintentar" });
+
+    server.use(
+      http.get(DASHBOARD_URL, async () => {
+        await delay(100);
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+    await userEvent.click(button);
+
+    const retrying = await screen.findByRole("button", {
+      name: "Reintentando…",
+    });
+    expect(retrying).toBe(button);
+    expect(retrying).toHaveFocus();
+    expect(retrying).toHaveAttribute("aria-disabled", "true");
+    expect(
+      screen.getByText("No pudimos cargar tus gastos"),
+    ).toBeInTheDocument();
+
+    expect(
+      await screen.findByRole(
+        "button",
+        { name: "Reintentar" },
+        { timeout: 2000 },
+      ),
+    ).toHaveFocus();
+  });
+
+  it("shows the error message, not a bare skeleton, when retrying offline, and recovers when back online", async () => {
+    serveDashboard(500);
+    renderWithClient(<DashboardScreen />);
+    const button = await screen.findByRole("button", { name: "Reintentar" });
+
+    act(() => onlineManager.setOnline(false));
+    const calls = serveDashboard(200, dashboardSummaryFixture);
+    await userEvent.click(button);
+
+    expect(
+      screen.getByText("No pudimos cargar tus gastos"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Cargando tus gastos…")).not.toBeInTheDocument();
+    expect(calls.count).toBe(0);
+
+    act(() => onlineManager.setOnline(true));
+    expect(await screen.findByText("$13.480")).toBeInTheDocument();
+  });
+
+  it("stays in the loading state on 403 until the browser leaves, redirecting once", async () => {
+    const calls = serveDashboard(403, { detail: "Forbidden" });
+
+    renderWithClient(<DashboardScreen />);
+
+    await waitFor(() => expect(navigateTo).toHaveBeenCalledTimes(1));
+    // Let the query settle into its error, which must not reach the screen.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(
+      screen.queryByText("No pudimos cargar tus gastos"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("main")).toHaveAttribute("aria-busy", "true");
+    expect(navigateTo).toHaveBeenCalledWith("/accounts/login/?next=/");
+    expect(navigateTo).toHaveBeenCalledTimes(1);
+    expect(calls.count).toBe(1);
+  });
+
+  it("renders a real category named Sin categoría beside the uncategorized row without a key clash", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    serveDashboard(200, {
+      month_total: 3000,
+      category_totals: [
+        { category: "Sin categoría", total: 2000 },
+        { category: null, total: 1000 },
+      ],
+    });
+
+    renderWithClient(<DashboardScreen />);
+
+    await screen.findByText("$3.000");
+    expect(screen.getAllByRole("listitem", { hidden: true })).toHaveLength(2);
+    const logged = consoleError.mock.calls.flat().map(String).join(" ");
+    expect(logged).not.toMatch(/same key/);
   });
 });
