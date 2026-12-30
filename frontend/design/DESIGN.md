@@ -163,8 +163,8 @@ tertiary is never used for paragraphs.
 
 | Token | Size | Line-height | Tracking | Use |
 |---|---|---|---|---|
-| `typography.numeral` | `clamp(4.25rem, 19cqi, 8.5rem)` | 0.92 | −0.055em | month total up to 8 characters (`$450.000`); ≥ 4× body on a phone |
-| `typography.numeral-long` | `clamp(3.5rem, 15cqi, 7rem)` | 0.92 | −0.05em | 9+ characters (`$1.250.000`) — T4 picks by `formatted.length` |
+| `typography.numeral` | `clamp(min(4.25rem, 22cqi), 19cqi, 8.5rem)` | 0.92 | −0.055em | month total up to 8 characters (`$450.000`); ≥ 4× body on a phone |
+| `typography.numeral-long` | `clamp(min(3.5rem, 17.5cqi), 15cqi, 7rem)` | 0.92 | −0.05em | 9+ characters (`$1.250.000`) — T4 picks by `formatted.length` |
 | `typography.title` | 20 px | 1.2 | −0.01em | "Por categoría", state headings |
 | `typography.body` | 17 px | 1.4 | 0 | row names, state body |
 | `typography.amount` | 17 px semibold | 1.3 | 0 | row amounts, with `font-variant-numeric: tabular-nums` |
@@ -193,7 +193,7 @@ case everywhere; es-CL month names are lowercase (`diciembre`).
    (`body`, `text.primary`), amount right (`amount`, `text.secondary`), then a 6 px meter (`chart.track`, fill
    `chart.<rank>`, width = category total ÷ month total). Row padding `space.inset.row`, hairline `border.subtle`
    between rows. `category: null` renders "Sin categoría" with `chart.none`. Rank = position in the API order
-   (already `-total`), ranks ≥ 4 use `chart.4`. Visually hidden share per row: "67 % del mes".
+   (already `-total`), ranks ≥ 4 use `chart.4`. Each row also shows its share as text after the name ("Supermercado 56 %", `caption` size, regular, `text.secondary`, `aria-hidden` because the meter announces it); a share above 0 that rounds to 0 reads "<1 %".
    On the phone the sheet runs to the bottom edge (`padding-bottom: env(safe-area-inset-bottom)`), top corners
    rounded; on the Mac all four corners are rounded.
 3. **Backdrop bands** (`aria-hidden`), behind the sheet only, starting `space.7` above its top edge: a flex row of
@@ -279,7 +279,8 @@ Tone: direct, calm, "tú". Sentence case. Verb-first buttons.
 | Month label | `Gastado en {mes}` — e.g. "Gastado en diciembre" |
 | Sheet title | `Por categoría` |
 | Null category | `Sin categoría` |
-| Share (visually hidden) | `{n} % del mes` |
+| Share (visible, `aria-hidden`) | `{n} %`, or `<1 %` for a share that rounds to 0 |
+| Share (meter name, heard) | `{categoría}: {n} % del mes`, or `{categoría}: menos de 1 % del mes` |
 | Loading (visually hidden) | `Cargando tus gastos…` |
 | Empty | `Aún no tienes gastos en {mes}.` |
 | Error title / body / button | `No pudimos cargar tus gastos` / `Revisa tu conexión e intenta de nuevo.` / `Reintentar` |
@@ -370,6 +371,22 @@ Built in `frontend/src/dashboard/` and reviewed on 2026-12-30 from the review da
    poster-scale em dash in `text.tertiary` at `typography.numeral`, `aria-hidden`. Below it the message (the `h1`, in
    `role="alert"`), the help line and "Reintentar". No amount is ever shown. `shoot.py` now exits 0 for error, dark and light.
 
+**After the independent verification (V1, 2026-12-30).**
+
+4. **Share as text: "Sí, mostrar el %"** (owner, example "Supermercado 56 %"). The verifier found the faintest meter
+   fills below 3:1 against their track (`chart.none` 1.39:1 in light), so sighted users had no readable share. Each row
+   now writes it after the name, quieter than the amount, which stays the row's strongest element. It is formatted as
+   an es-CL integer plus a no-break space and `%`, as §8 writes it; Intl's percent style is not used because ICU data
+   differs between engines (Node gives "56%"). The bars and the glass are unchanged.
+5. **Fixes from V1:** the month label names the month the data was **fetched** in (`dataUpdatedAt`), so a December
+   total never appears under "enero" when the January refetch fails (I1); the numeral's floor is
+   `min(4.25rem, 22cqi)` (long: `min(3.5rem, 17.5cqi)`), so `$888.888` and `$12.500.000` fit at 320 px (275 and 279 px
+   in a 286 px box, measured in Chromium) while 360 px and wider keep 68 and 56 px (M1); "Reintentar" stays mounted and
+   focused and reads "Reintentando…" while it works (M2); a retry while offline keeps the error and its message, and
+   recovers when the network returns (M3); a 403 stays in the loading state while the browser goes to the login page
+   (M4); the meter width is tested (M6); a real category named "Sin categoría" no longer shares a React key with the
+   uncategorized row (M7).
+
 **Gate 14 (studio crit), scored alone:** `crit_board.py` found no earlier scored page to compare with. Rescored after
 the glass went to 65 %.
 
@@ -379,9 +396,9 @@ the glass went to 65 %.
 | Memorability | 4 | three seconds on it leaves "a huge white number on ink" |
 | Imagery & craft | 4 | at 65 % the dark glass glows celeste under the biggest category and grey under the rest; the sheet ends with its content; the faintest meters (`chart.4`, `chart.none`) stay low-contrast against the track |
 | Type & rhythm | 4 | heavy news grotesk against SF, a 4.5–6.9× scale jump, a quieter even list below |
-| Completeness | 5 | every string is real es-CL copy; all four states are built |
+| Completeness | 5 | every string is real es-CL copy; all four states are built, and every share is written, not only drawn |
 | Interaction | 3 | an Operate read-out (I2): retry and press feedback are the only interactions, by design |
-| **Total** | **24 / 30** | below A+ only because interaction is I2 by design (was 23 at 85 % and 82 %) |
+| **Total** | **24 / 30** | rescored after V1: unchanged. The written share and the fixes make the screen more correct, not more memorable; below A+ only because interaction is I2 by design (was 23 at 85 % and 82 %) |
 
 **Studio test.** 1) A studio would sign the number and the restraint; the first change they would ask for is a stronger
 glow in dark mode. 2) Without a logo it reads as an iOS-native money app, not as any one competitor. 3) The month
