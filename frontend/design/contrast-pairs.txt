@@ -1,0 +1,30 @@
+#! design/contrast-pairs.txt: pairs contrast.py --tokens cannot know about: text on the LIQUID GLASS sheet.
+#! The glass is translucent, so each pair is text on the worst-case composite: glass.fill alpha-blended (no blur) over the brightest
+#! (dark mode) or darkest (light mode) thing the layout lets sit behind it: the base page or a backdrop band. Blur only averages
+#! toward these values, so an unblurred composite is the conservative case. The hero number never sits under glass (layout rule).
+#! Run: python3 scripts/contrast.py --pairs frontend/design/contrast-pairs.txt   (exit 1 = a pair fails WCAG AA)
+#! dark: glass.fill = #11212D at 85%
+#eaeff1 #0f1f2a text.primary on glass over surface.base (dark)
+#ccd0cf #0f1f2a text.secondary on glass over surface.base (dark)
+#9ba8ab #0f1f2a text.tertiary on glass over surface.base (dark)
+#eaeff1 #223a4a text.primary on glass over backdrop.1 celeste (dark)
+#ccd0cf #223a4a text.secondary on glass over backdrop.1 celeste (dark)
+#9ba8ab #223a4a text.tertiary on glass over backdrop.1 celeste (dark)
+#eaeff1 #263540 text.primary on glass over backdrop.2 (dark)
+#ccd0cf #263540 text.secondary on glass over backdrop.2 (dark)
+#9ba8ab #263540 text.tertiary on glass over backdrop.2 (dark)
+#! light: glass.fill = white at 62%
+#06141b #fbfcfd text.primary on glass over surface.base (light)
+#253745 #fbfcfd text.secondary on glass over surface.base (light)
+#4a5c6a #fbfcfd text.tertiary on glass over surface.base (light)
+#06141b #e5f4fc text.primary on glass over backdrop.1 (light)
+#253745 #e5f4fc text.secondary on glass over backdrop.1 (light)
+#4a5c6a #e5f4fc text.tertiary on glass over backdrop.1 (light)
+#06141b #e3e7e9 text.primary on glass over backdrop.2 darkest band (light)
+#253745 #e3e7e9 text.secondary on glass over backdrop.2 darkest band (light)
+#4a5c6a #e3e7e9 text.tertiary on glass over backdrop.2 darkest band (light)
+#! the retry button label (text.link) inside the error state, on the glass composites
+#80c8ee #0f1f2a text.link on glass over surface.base (dark)
+#80c8ee #223a4a text.link on glass over backdrop.1 celeste (dark)
+#005e83 #fbfcfd text.link on glass over surface.base (light)
+#005e83 #e3e7e9 text.link on glass over backdrop.2 darkest band (light)
