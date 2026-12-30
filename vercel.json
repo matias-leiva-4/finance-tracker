@@ -11,14 +11,25 @@
       "installCommand": "npm ci",
       "buildCommand": "npm run build",
       "outputDirectory": "dist",
+      "headers": [
+        {
+          "source": "/(.*)",
+          "headers": [
+            { "key": "X-Frame-Options", "value": "DENY" },
+            { "key": "X-Content-Type-Options", "value": "nosniff" },
+            { "key": "Referrer-Policy", "value": "same-origin" },
+            { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" }
+          ]
+        }
+      ],
       "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
     }
   },
   "rewrites": [
-    { "source": "/api/:path*", "destination": { "service": "django" } },
-    { "source": "/admin/:path*", "destination": { "service": "django" } },
-    { "source": "/accounts/:path*", "destination": { "service": "django" } },
-    { "source": "/static/:path*", "destination": { "service": "django" } },
+    { "source": "/api(/.*)?", "destination": { "service": "django" } },
+    { "source": "/admin(/.*)?", "destination": { "service": "django" } },
+    { "source": "/accounts(/.*)?", "destination": { "service": "django" } },
+    { "source": "/static(/.*)?", "destination": { "service": "django" } },
     { "source": "/(.*)", "destination": { "service": "web" } }
   ]
 }

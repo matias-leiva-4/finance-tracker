@@ -13,7 +13,24 @@ export default defineConfig({
     ),
   },
   test: {
-    environment: "jsdom",
-    setupFiles: ["./src/test/setup.ts"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "app",
+          include: ["src/**/*.test.{ts,tsx}"],
+          environment: "jsdom",
+          setupFiles: ["./src/test/setup.ts"],
+        },
+      },
+      {
+        // Deployment config checks run in plain Node, without the browser setup.
+        test: {
+          name: "deploy",
+          include: ["deploy/**/*.test.ts"],
+          environment: "node",
+        },
+      },
+    ],
   },
 });
