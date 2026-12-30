@@ -260,6 +260,10 @@ retry button; `background: button.hairline.bg-pressed`. Rows are not interactive
 - **Contrast is proven on composites**, not on the translucent token: §2 and §11. Changing `glass.fill` alpha or a
   `backdrop.*` colour requires re-running `contrast.py --pairs`.
 - The hero number never sits under glass, at rest or while scrolling (no sticky glass header in v1).
+- **Text roles on the dark glass:** only `text.primary` and `text.secondary`. **`text.tertiary` is never placed on the
+  dark glass, and neither is `text.link`.** At `glass.fill` 65 % they fall below AA over the celeste band (2.96:1 and
+  3.93:1), so the month label, captions and the retry button stay on the page surface. Guarded by
+  `src/dashboard/glassTextRoles.test.ts` (fails if `CategorySheet.module.css` uses either variable). Owner, 2026-12-30.
 
 ## 7. Iconography & imagery
 
@@ -352,12 +356,16 @@ Built in `frontend/src/dashboard/` and reviewed on 2026-12-30 from the review da
 1. **Sheet height: "Ajustada al contenido".** The sheet ends right after its last row on the phone too, with all four
    corners rounded in every state that shows it (loading, loaded, empty). The bottom safe-area inset moved from inside
    the glass to the screen's bottom padding (`env(safe-area-inset-bottom) + space.10`).
-2. **Glass glow: "Más brillo".** Dark `glass.fill` went from 85 % to **82 %** (`color.alpha.glass-dark`), the most
-   translucent value at which every text role still passes AA over the worst-case composite: `text.tertiary` on glass
-   over `backdrop.1` celeste is exactly 4.50:1 at 82 % and 4.38:1 at 81 %. `contrast.py --tokens` 64/64 and
-   `--pairs` 22/22 pass. Light mode is unchanged: white at 62 % already lets the bands tint the sheet visibly. The
-   bound comes from `text.tertiary`, which the sheet does not use today; if the pairs were limited to the roles on the
-   glass (`text.primary`, `text.secondary`), 65 % would pass (secondary 4.65:1). That is the owner's call.
+2. **Glass glow: "Más brillo".** Dark `glass.fill` is **65 %** (`color.alpha.glass-dark`; it was 85 %, then 82 %,
+   which was barely visible). The bound is now `text.secondary` over the brightest band: 4.65:1 on the worst-case
+   composite `#385b71` (62 % would give 4.32:1). This needs the rule in §6: `text.tertiary` and `text.link` are never on
+   the dark glass; their dark-glass pairs were removed from `contrast-pairs.txt` with the reason. `contrast.py --tokens`
+   64/64 and `--pairs` 17/17 pass. Light mode is unchanged (white at 62 %). Non-text on the glass, at 82 % → 65 %:
+   the meter fills against their opaque track do not depend on the glass (chart.1 6.67:1, chart.2 6.36:1, chart.3
+   3.53:1, chart.4 2.54:1, chart.none 1.77:1, the last two below 3:1 as before, with the amount beside each meter giving
+   the value); the track against the glass over the celeste band goes from 1.11:1 to 1.70:1 and over `backdrop.4` from
+   1.17:1 to 1.02:1; the sheet rim against the glass goes from 1.48:1 to 1.38:1 over the celeste band (worse) and stays
+   about 1.5:1 elsewhere. The rim is a specular edge, not a required boundary: the sheet is separated by its tint.
 3. **Error state: "Mantener \"Gastado en\" + \"—\"".** The hero keeps its shape: the label "Gastado en {mes}" and a
    poster-scale em dash in `text.tertiary` at `typography.numeral`, `aria-hidden`. Below it the message (the `h1`, in
    `role="alert"`), the help line and "Reintentar". No amount is ever shown. `shoot.py` now exits 0 for error, dark and light.

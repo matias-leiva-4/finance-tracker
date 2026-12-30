@@ -79,7 +79,7 @@
     "alpha": {
       "$description": "Translucent primitives for the liquid-glass material. Contrast is proven on worst-case composites in design/contrast-pairs.txt, never on these values alone.",
       "glass-light":     { "$value": "oklch(1 0 0 / 0.62)", "$description": "white at 62% over the light page" },
-      "glass-dark":      { "$value": "oklch(0.240 0.032 242.2 / 0.82)", "$description": "#11212D at 82% over the ink page: the most translucent value at which text.tertiary keeps 4.5:1 over the brightest band (owner chose \"Más brillo\", 2026-12-30)" },
+      "glass-dark":      { "$value": "oklch(0.240 0.032 242.2 / 0.65)", "$description": "#11212D at 65% over the ink page (owner: \"Más brillo\", 2026-12-30). Bound by text.secondary over the brightest band (4.65:1); text.tertiary and text.link are never placed on the dark glass (DESIGN.md §6)" },
       "rim-light":       { "$value": "oklch(1 0 0 / 0.75)" },
       "rim-dark":        { "$value": "oklch(0.95 0.006 220 / 0.14)" },
       "sheen-light":     { "$value": "oklch(1 0 0 / 0.9)" },

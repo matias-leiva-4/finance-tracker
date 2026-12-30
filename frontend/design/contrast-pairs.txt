@@ -3,16 +3,16 @@
 #! (dark mode) or darkest (light mode) thing the layout lets sit behind it: the base page or a backdrop band. Blur only averages
 #! toward these values, so an unblurred composite is the conservative case. The hero number never sits under glass (layout rule).
 #! Run: python3 scripts/contrast.py --pairs frontend/design/contrast-pairs.txt   (exit 1 = a pair fails WCAG AA)
-#! dark: glass.fill = #11212D at 82% (was 85%; owner chose "Más brillo", 2026-12-30)
-#eaeff1 #0f1f2a text.primary on glass over surface.base (dark)
-#ccd0cf #0f1f2a text.secondary on glass over surface.base (dark)
-#9ba8ab #0f1f2a text.tertiary on glass over surface.base (dark)
-#eaeff1 #253f50 text.primary on glass over backdrop.1 celeste (dark)
-#ccd0cf #253f50 text.secondary on glass over backdrop.1 celeste (dark)
-#9ba8ab #253f50 text.tertiary on glass over backdrop.1 celeste (dark)
-#eaeff1 #2a3944 text.primary on glass over backdrop.2 (dark)
-#ccd0cf #2a3944 text.secondary on glass over backdrop.2 (dark)
-#9ba8ab #2a3944 text.tertiary on glass over backdrop.2 (dark)
+#! dark: glass.fill = #11212D at 65% (owner: "Más brillo", 2026-12-30; was 85%, then 82%)
+#! text.tertiary and text.link are NOT checked on the dark glass: no component places them there (DESIGN.md §6),
+#! and at 65% they fall below AA over backdrop.1 (tertiary 2.96:1, link 3.93:1). The rule is guarded by
+#! frontend/src/dashboard/glassTextRoles.test.ts. Their light-mode pairs stay.
+#eaeff1 #0d1c27 text.primary on glass over surface.base (dark)
+#ccd0cf #0d1c27 text.secondary on glass over surface.base (dark)
+#eaeff1 #385b71 text.primary on glass over backdrop.1 celeste (dark)
+#ccd0cf #385b71 text.secondary on glass over backdrop.1 celeste (dark)
+#eaeff1 #415059 text.primary on glass over backdrop.2 (dark)
+#ccd0cf #415059 text.secondary on glass over backdrop.2 (dark)
 #! light: glass.fill = white at 62%
 #06141b #fbfcfd text.primary on glass over surface.base (light)
 #253745 #fbfcfd text.secondary on glass over surface.base (light)
@@ -24,7 +24,5 @@
 #253745 #e3e7e9 text.secondary on glass over backdrop.2 darkest band (light)
 #4a5c6a #e3e7e9 text.tertiary on glass over backdrop.2 darkest band (light)
 #! the retry button label (text.link) inside the error state, on the glass composites
-#80c8ee #0f1f2a text.link on glass over surface.base (dark)
-#80c8ee #253f50 text.link on glass over backdrop.1 celeste (dark)
 #005e83 #fbfcfd text.link on glass over surface.base (light)
 #005e83 #e3e7e9 text.link on glass over backdrop.2 darkest band (light)
