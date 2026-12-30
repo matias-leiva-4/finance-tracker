@@ -332,7 +332,7 @@ Built in `frontend/src/dashboard/` and reviewed on 2026-12-30 from the review da
 
 | Gate | Grade | One line |
 |---|---|---|
-| 0 Scripts | pass, with one open item | `slop_lint.py frontend/src` grade **B** (3 MED, all `glassmorphism` on the one sheet: earned, the data bands sit behind it) · `contrast.py --pairs` exit 0, 22/22 AA · `shoot.py` exit 0 for loaded and empty, dark and light; **exit 1 for error** (see below) |
+| 0 Scripts | pass | `slop_lint.py frontend/src` grade **B** (3 MED, all `glassmorphism` on the one sheet: earned, the data bands sit behind it) · `contrast.py --pairs` exit 0, 22/22 AA · `shoot.py` exit 0 for loaded, empty and error, dark and light (error was exit 1 before decision 3) |
 | 1 Brief & register honoured | A− | the number is the screen at 68 px on the phone (4.5× body) and 103 px on the Mac (6.9×); one entrance; press feedback |
 | 6 Accessibility | A− | one `h1` holds label and total; `role="meter"` per row named "Supermercado: 67 % del mes"; `aria-busy` + hidden "Cargando tus gastos…"; error in `role="alert"`; focus ring from `color.focus`; 50 px retry target; no sideways scroll at 375 px |
 | 13 Slop & originality | B+ | the glass is tinted by the month's own categories; nothing else competes with the number |
@@ -346,22 +346,21 @@ Built in `frontend/src/dashboard/` and reviewed on 2026-12-30 from the review da
 - The sheet title uses Schibsted Grotesk, as §3 and `typography.title` say. The T4 brief said "only for the number";
   §3 and the tokens were followed.
 
-**Open item — error state vs the R2 floor.** `shoot.py` reports "no bold move" for the error state on both widths:
-§4 sets it as a 20 px title, a body line and the hairline button, with the number hidden so it never shows a fake `$0`.
-A possible change is to keep the label and set a poster-scale "—" in `text.tertiary` where the number goes; that is a
-design decision for the owner, so it was not made here.
+**Owner decisions after the first review (2026-12-30).** These supersede §2 (`glass.fill` 85 %) and §4 (the sheet
+"runs to the bottom edge" and the error row) where they disagree.
 
-**Gate 14 (studio crit), scored alone:** `crit_board.py` found no earlier scored page to compare with.
-
-| Axis | Score | Why |
-|---|---|---|
-| Idea | 4 | the glass glows with the month's own spending mix; only this data can light it |
-| Memorability | 4 | three seconds on it leaves "a huge white number on ink" |
-| Imagery & craft | 3 | numerals, meters and the rim are finished, but in dark mode the 85 % glass fill lets so little band colour through that the glow is barely visible |
-| Type & rhythm | 4 | heavy news grotesk against SF, a 4.5–6.9× scale jump, a quieter even list below |
-| Completeness | 5 | every string is real es-CL copy; all four states are built |
-| Interaction | 3 | an Operate read-out (I2): retry and press feedback are the only interactions, by design |
-| **Total** | **23 / 30** | below A+; the two weakest axes need a token change (dark `glass.fill` alpha, which means re-running `contrast.py --pairs`) and a product decision (I2), so they are left to the owner |
+1. **Sheet height: "Ajustada al contenido".** The sheet ends right after its last row on the phone too, with all four
+   corners rounded in every state that shows it (loading, loaded, empty). The bottom safe-area inset moved from inside
+   the glass to the screen's bottom padding (`env(safe-area-inset-bottom) + space.10`).
+2. **Glass glow: "Más brillo".** Dark `glass.fill` went from 85 % to **82 %** (`color.alpha.glass-dark`), the most
+   translucent value at which every text role still passes AA over the worst-case composite: `text.tertiary` on glass
+   over `backdrop.1` celeste is exactly 4.50:1 at 82 % and 4.38:1 at 81 %. `contrast.py --tokens` 64/64 and
+   `--pairs` 22/22 pass. Light mode is unchanged: white at 62 % already lets the bands tint the sheet visibly. The
+   bound comes from `text.tertiary`, which the sheet does not use today; if the pairs were limited to the roles on the
+   glass (`text.primary`, `text.secondary`), 65 % would pass (secondary 4.65:1). That is the owner's call.
+3. **Error state: "Mantener \"Gastado en\" + \"—\"".** The hero keeps its shape: the label "Gastado en {mes}" and a
+   poster-scale em dash in `text.tertiary` at `typography.numeral`, `aria-hidden`. Below it the message (the `h1`, in
+   `role="alert"`), the help line and "Reintentar". No amount is ever shown. `shoot.py` now exits 0 for error, dark and light.
 
 **Studio test.** 1) A studio would sign the number and the restraint; the first change they would ask for is a stronger
 glow in dark mode. 2) Without a logo it reads as an iOS-native money app, not as any one competitor. 3) The month
