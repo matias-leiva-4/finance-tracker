@@ -4,10 +4,16 @@
 
 | Path | Service | Why |
 |------|---------|-----|
-| `/api/*`, `/admin/*`, `/accounts/*`, `/static/*` | `django` (repo root, `config.wsgi.application`) | Django's URLs already include these prefixes, and Vercel forwards the original path. |
+| `/api`, `/admin`, `/accounts`, `/static`, and everything below them, with or without a trailing slash | `django` (repo root, `config.wsgi.application`) | Django's URLs already include these prefixes, and Vercel forwards the original path. |
 | everything else | `web` (`frontend/`, Vite static build in `dist`) | React owns `/` and every client route; unknown paths fall back to `index.html`. |
 
 Both apps share one origin, so the dashboard API can authenticate with Django's session cookie.
+
+The Django sources use the form `/api(/.*)?`. Vercel compiles `source` with path-to-regexp in strict mode, so the shorter `/api/:path*` does **not** match a trailing slash: `/api/dashboard/` would go to React. Every Django URL here ends in `/`.
+
+The `web` service adds the security headers Django used to send on `/`: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and `Cross-Origin-Opener-Policy: same-origin`. They are scoped to `web`, so Django's own responses are not doubled.
+
+`frontend/deploy/vercelRoutes.test.ts` compiles this `vercel.json` with Vercel's `@vercel/routing-utils` and checks which service gets each path and which headers `web` adds. It runs with `npm test` in `frontend/`. Run it after every change to `vercel.json`.
 
 Vercel Services is in **Beta**. Treat the first preview deploy as the real test of this file. The list of claims that only a preview can prove is in [Unverified until a preview deploy](#unverified-until-a-preview-deploy).
 
@@ -58,19 +64,46 @@ Open the preview URL in a browser that is logged in to Vercel, but **not** logge
 - [ ] **Build log**: both services build. `web` runs `npm ci` and `npm run build`. `django` runs `collectstatic`.
 - [ ] **`/`** shows the React app. The tab title is `Finanzas`.
 - [ ] **A deep link** such as `/cualquier/ruta` also shows the React app, not a 404. This proves the SPA fallback works.
+- [ ] **Security headers**: in the browser's developer tools (Network tab), the response for `/` carries `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and `Cross-Origin-Opener-Policy: same-origin`.
 - [ ] **`/api/dashboard/`** returns **403** with a DRF JSON body (`{"detail": ...}`). It comes from Django, not from Vercel.
+- [ ] **Trailing slashes** reach Django in both forms:
+  - `/api/dashboard/`, `/admin/` and `/accounts/login/` (with the slash) show Django, never the React app;
+  - `/admin` and `/accounts/login` (no slash) are redirected by Django to the same path with a slash.
+
+  A React page on any of them means the rewrite sources stopped matching.
 - [ ] **`/admin/`** shows the Django admin login **with its CSS**. The CSS proves `/static/` reaches Django's collected files.
 - [ ] **`/accounts/login/`** shows the Django login page. Log in.
 - [ ] After login you land on **`/`**, which is `LOGIN_REDIRECT_URL`. The React app loads the dashboard without redirecting you back to the login page.
 - [ ] **`/api/dashboard/`** now returns **200** with JSON.
-- [ ] **Shortcut route** reaches Django. Without a token it must answer **401** with DRF JSON:
+- [ ] **Shortcut POST, against the preview URL only.** Never send test expenses to production. The preview writes to its own Neon branch.
+  1. Create a token for your user in the preview database:
 
-  ```sh
-  curl -i -X POST https://<preview-host>/api/expenses/shortcut/ \
-    -H 'x-vercel-protection-bypass: <bypass secret>'
-  ```
+     ```sh
+     DATABASE_URL='<preview pooled url>' python manage.py drf_create_token <username>
+     ```
 
-  A Vercel HTML page or a React page means the request did not reach Django.
+  2. Without a token, the endpoint must answer **401** with DRF JSON:
+
+     ```sh
+     curl -i -X POST https://<preview-host>/api/expenses/shortcut/
+     ```
+
+  3. With the token, it must answer **201** and return the new expense with `"source": "shortcut"`:
+
+     ```sh
+     curl -i -X POST https://<preview-host>/api/expenses/shortcut/ \
+       -H 'Authorization: Token <preview token>' \
+       -d amount=1000 -d merchant='Prueba preview'
+     ```
+
+  4. Open the preview's `/admin/` and confirm the expense is there.
+
+  **If Deployment Protection blocks it.** Previews are usually behind Vercel Authentication. A blocked `curl` gets an answer from Vercel, not Django: a `401` HTML page, or a redirect to `vercel.com`. That proves nothing about the route. In that case:
+  - open **Settings → Deployment Protection**;
+  - create a **Protection Bypass for Automation** secret;
+  - repeat steps 2 and 3 with `-H 'x-vercel-protection-bypass: <bypass secret>'` added.
+
+  Only DRF JSON (`{"detail": ...}` or the created expense) shows the request reached Django. A React page means the rewrite did not match.
 
 If any check fails, don't merge. Open the deployment's **Build Logs** and **Runtime Logs**. Django logs errors to stderr when debug is off.
 
@@ -99,15 +132,17 @@ Nothing below could be checked locally. Only a preview deploy proves it.
 4. `frontend/` and its `node_modules` stay out of the Django function bundle, which is limited to 500 MB.
 5. The per-service `installCommand` and `buildCommand` run inside `frontend/`. The docs imply it but don't say it.
 6. The service-scoped rewrite `/(.*)` to `/index.html` serves real files such as `/assets/*.js` first and falls back only for unknown paths. The docs give "precedence ... to the filesystem prior to rewrites" for top-level rewrites only.
-7. `/api/:path*` style sources match the bare prefix too (`/api`, `/admin`). This was checked locally with `path-to-regexp` 6, not with Vercel's router.
+7. The `/api(/.*)?` sources send the bare prefix (`/api`), the trailing-slash form (`/api/dashboard/`) and the no-slash form (`/api/dashboard`) to Django. This is checked locally with Vercel's published compiler, `@vercel/routing-utils` (`frontend/deploy/vercelRoutes.test.ts`), not with Vercel's live router. An earlier check used path-to-regexp's non-strict default and missed that `/api/:path*` fails on trailing slashes.
 8. The dashboard preset needs no change for `services`.
 9. Behaviour after an Instant Rollback (row two of the rollback table) comes from general Vercel behaviour, not the Services docs.
+10. The `web` service's `headers` reach every React response, including the `index.html` fallback, and never reach Django's responses. The same test checks the compiled rules, not the live router.
 
 ## Sources
 
 - https://vercel.com/docs/services: "Use `services` for new projects."
 - https://vercel.com/docs/services/experimental: "Vercel rejects deployments that use `experimentalServices` in projects created on or after July 6, 2026."
 - https://vercel.com/docs/services/routing: "The service receives the original request path. `GET /api/users` reaches `my_backend` as `/api/users`, not `/users`."
-- https://vercel.com/docs/services/config-reference: per-service `root`, `framework`, `installCommand`, `buildCommand`, `outputDirectory`, `rewrites`.
+- https://vercel.com/docs/services/routing: "Each service can define its own `headers`, `redirects`, `rewrites`, and `routes` using the top-level syntax. These rules run after Vercel selects the service and can use query parameters from the top-level rewrite."
+- https://vercel.com/docs/services/config-reference: per-service `root`, `framework`, `installCommand`, `buildCommand`, `outputDirectory`, `headers`, `rewrites`.
 - https://vercel.com/docs/frameworks/full-stack/django: "When your Django project has `STATIC_ROOT` configured, Vercel automatically runs `collectstatic` during the build and serves the collected files from the Vercel CDN."
 - https://vercel.com/docs/frameworks/frontend/vite: the SPA rewrite `{ "source": "/(.*)", "destination": "/index.html" }`.
