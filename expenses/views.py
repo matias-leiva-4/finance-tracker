@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from .dashboard import month_summary
 from .models import Expense
-from .serializers import ShortcutExpenseSerializer
+from .serializers import DashboardSummarySerializer, ShortcutExpenseSerializer
 
 
 class ShortcutExpenseCreateView(CreateAPIView):
@@ -35,13 +35,5 @@ class DashboardSummaryView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        summary = month_summary()
-        return Response(
-            {
-                "month_total": summary["month_total"],
-                "category_totals": [
-                    {"category": row["category__name"], "total": row["total"]}
-                    for row in summary["category_totals"]
-                ],
-            }
-        )
+        serializer = DashboardSummarySerializer(month_summary())
+        return Response(serializer.data)
