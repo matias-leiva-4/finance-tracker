@@ -324,3 +324,49 @@ behind the glass at real data before trusting the effect. Open items: owner appr
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-12-30 | initial direction and tokens (T1) |
+
+## 13. Review of record — the dashboard screen (T4, phase 7)
+
+Built in `frontend/src/dashboard/` and reviewed on 2026-12-30 from the review data mode
+(`VITE_DEMO=loaded|empty|error|loading`, development only; see `src/demo/demoFetch.ts`).
+
+| Gate | Grade | One line |
+|---|---|---|
+| 0 Scripts | pass, with one open item | `slop_lint.py frontend/src` grade **B** (3 MED, all `glassmorphism` on the one sheet: earned, the data bands sit behind it) · `contrast.py --pairs` exit 0, 22/22 AA · `shoot.py` exit 0 for loaded and empty, dark and light; **exit 1 for error** (see below) |
+| 1 Brief & register honoured | A− | the number is the screen at 68 px on the phone (4.5× body) and 103 px on the Mac (6.9×); one entrance; press feedback |
+| 6 Accessibility | A− | one `h1` holds label and total; `role="meter"` per row named "Supermercado: 67 % del mes"; `aria-busy` + hidden "Cargando tus gastos…"; error in `role="alert"`; focus ring from `color.focus`; 50 px retry target; no sideways scroll at 375 px |
+| 13 Slop & originality | B+ | the glass is tinted by the month's own categories; nothing else competes with the number |
+
+**Decisions made while building (against §4–§5, for the owner to confirm):**
+- The entrance animates the number, the rows and the meters only. The label and the sheet are already on screen in the
+  loading state, so tweening them from `autoAlpha: 0` would make them blink out and back in when data arrives.
+- The backdrop bands sit exactly behind the sheet instead of starting `space.7` above it: above the glass they would
+  show as sharp stripes, and §1 says the bands are "invisible as shapes".
+- Under a failed **refetch** the last good data stays on screen; the error state is only for "no data at all".
+- The sheet title uses Schibsted Grotesk, as §3 and `typography.title` say. The T4 brief said "only for the number";
+  §3 and the tokens were followed.
+
+**Open item — error state vs the R2 floor.** `shoot.py` reports "no bold move" for the error state on both widths:
+§4 sets it as a 20 px title, a body line and the hairline button, with the number hidden so it never shows a fake `$0`.
+A possible change is to keep the label and set a poster-scale "—" in `text.tertiary` where the number goes; that is a
+design decision for the owner, so it was not made here.
+
+**Gate 14 (studio crit), scored alone:** `crit_board.py` found no earlier scored page to compare with.
+
+| Axis | Score | Why |
+|---|---|---|
+| Idea | 4 | the glass glows with the month's own spending mix; only this data can light it |
+| Memorability | 4 | three seconds on it leaves "a huge white number on ink" |
+| Imagery & craft | 3 | numerals, meters and the rim are finished, but in dark mode the 85 % glass fill lets so little band colour through that the glow is barely visible |
+| Type & rhythm | 4 | heavy news grotesk against SF, a 4.5–6.9× scale jump, a quieter even list below |
+| Completeness | 5 | every string is real es-CL copy; all four states are built |
+| Interaction | 3 | an Operate read-out (I2): retry and press feedback are the only interactions, by design |
+| **Total** | **23 / 30** | below A+; the two weakest axes need a token change (dark `glass.fill` alpha, which means re-running `contrast.py --pairs`) and a product decision (I2), so they are left to the owner |
+
+**Studio test.** 1) A studio would sign the number and the restraint; the first change they would ask for is a stronger
+glow in dark mode. 2) Without a logo it reads as an iOS-native money app, not as any one competitor. 3) The month
+total, which is the brief's memorable thing. 4) The boldness is spent once, on the number. 5) Removed: the sheet
+tween of the entrance (see above).
+
+**Not verified:** a real iPhone (Safari `-webkit-backdrop-filter`, safe-area insets on a notched screen),
+`prefers-reduced-transparency` in a browser that supports it, landscape, and the largest text sizes.
