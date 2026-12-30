@@ -1,45 +1,8 @@
-/* The sheet ends right after its last row, on the phone as on the Mac (owner, 2026-12-30). */
-.stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Bands sit exactly behind the glass; the blur turns them into the month's light. */
-.bands {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: none;
-  overflow: hidden;
-  border-radius: var(--glass-sheet-radius);
-}
-
-.band {
-  flex-basis: 0;
-  background: var(--color-backdrop-none);
-}
-
-.band[data-rank="1"] {
-  background: var(--color-backdrop-1);
-}
-
-.band[data-rank="2"] {
-  background: var(--color-backdrop-2);
-}
-
-.band[data-rank="3"] {
-  background: var(--color-backdrop-3);
-}
-
-.band[data-rank="4"] {
-  background: var(--color-backdrop-4);
-}
-
-/* Solid by default: the glass is an enhancement. */
+/* Solid by default: the clear glass is an enhancement. The sheet ends right after its last row, on the phone as
+   on the Mac (owner, 2026-12-30). */
 .sheet {
   position: relative;
-  z-index: 1;
+  isolation: isolate;
   padding: var(--glass-sheet-padding);
   border: var(--border-width-hairline) solid var(--glass-sheet-rim);
   border-radius: var(--glass-sheet-radius);
@@ -49,28 +12,42 @@
     var(--shadow-glass);
 }
 
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .sheet {
-    background: var(--glass-sheet-bg);
-    -webkit-backdrop-filter: blur(var(--glass-sheet-blur));
-    backdrop-filter: blur(var(--glass-sheet-blur));
-  }
-
-  .bands {
-    display: flex;
-  }
+/* The bent edges. Its middle is transparent: the page's own waves show through there, sharp and in place. */
+.lens {
+  position: absolute;
+  inset: calc(-1 * var(--border-width-hairline));
+  z-index: -2;
+  display: none;
+  width: calc(100% + 2 * var(--border-width-hairline));
+  height: calc(100% + 2 * var(--border-width-hairline));
+  border-radius: var(--glass-sheet-radius);
+  pointer-events: none;
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .sheet {
-    background: var(--glass-sheet-bg-fallback);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+/* Set by useClearGlass once the lens is drawn. */
+.sheet[data-glass="clear"] {
+  border-color: transparent;
+  background: none;
+  box-shadow: var(--shadow-glass);
+}
 
-  .bands {
-    display: none;
-  }
+.sheet[data-glass="clear"] .lens {
+  display: block;
+}
+
+/* The tint and the light rim, over the bent edges and under the text. */
+.sheet[data-glass="clear"]::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--border-width-hairline));
+  z-index: -1;
+  border-radius: var(--glass-sheet-radius);
+  background: var(--glass-sheet-clear-tint);
+  box-shadow:
+    inset 0 0 0 var(--border-width-hairline) var(--glass-sheet-clear-rim),
+    inset 0 var(--border-width-hairline) var(--border-width-hairline)
+      var(--glass-sheet-clear-specular);
+  pointer-events: none;
 }
 
 .title {
@@ -101,6 +78,10 @@
 
 .row + .row {
   border-top: var(--border-width-hairline) solid var(--category-row-divider);
+}
+
+.sheet[data-glass="clear"] .row {
+  border-color: var(--glass-sheet-clear-line);
 }
 
 .label {
@@ -145,6 +126,11 @@
   overflow: hidden;
   border-radius: var(--radius-meter);
   background: var(--category-row-meter-track);
+}
+
+.sheet[data-glass="clear"] .meter {
+  outline: var(--border-width-hairline) solid var(--glass-sheet-clear-line);
+  background: var(--category-row-meter-track-clear);
 }
 
 .fill {

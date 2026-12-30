@@ -36,7 +36,8 @@
   border: var(--button-hairline-border-width) solid
     var(--button-hairline-border);
   border-radius: var(--button-hairline-radius);
-  background: transparent;
+  /* Solid: over the waves, text.link would fall below 4.5:1. */
+  background: var(--color-surface-base);
   color: var(--button-hairline-fg);
   font-family: var(--typography-label-family);
   font-size: var(--typography-label-size);

@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { formatCLP } from "../format/formatCLP";
 import styles from "./MonthHero.module.css";
 
@@ -5,17 +6,19 @@ import styles from "./MonthHero.module.css";
 const LONG_NUMERAL_LENGTH = 9;
 
 type MonthHeroProps = {
+  /** The hero's box, the same element in every state. */
+  ref?: Ref<HTMLDivElement>;
   month: string;
   /** Undefined while loading, null when the month could not load. */
   total: number | null | undefined;
 };
 
 /** The memorable thing: the month label and the month total at poster scale, in one heading. */
-export function MonthHero({ month, total }: MonthHeroProps) {
+export function MonthHero({ ref, month, total }: MonthHeroProps) {
   if (total === null) {
     // The error keeps the hero's shape without inventing a number. The message (LoadError) is the heading.
     return (
-      <div className={styles.hero}>
+      <div ref={ref} className={styles.hero}>
         <div className={styles.heading}>
           <span className={styles.label}>Gastado en {month}</span>
           <span className={styles.unavailable} aria-hidden="true">
@@ -33,7 +36,7 @@ export function MonthHero({ month, total }: MonthHeroProps) {
       : styles.numeral;
 
   return (
-    <div className={styles.hero}>
+    <div ref={ref} className={styles.hero}>
       <h1 className={styles.heading}>
         <span className={styles.label}>Gastado en {month}</span>
         {formatted === undefined ? (

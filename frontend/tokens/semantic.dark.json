@@ -42,9 +42,12 @@
       "info":    { "fill": { "$value": "{color.brand.6}" }, "surface": { "$value": "{color.neutral-dark.3}" }, "text": { "$value": "{color.brand.5}" } }
     },
     "glass": {
-      "fill":  { "$value": "{color.alpha.glass-dark}" },
       "rim":   { "$value": "{color.alpha.rim-dark}" },
-      "sheen": { "$value": "{color.alpha.sheen-dark}" }
+      "sheen": { "$value": "{color.alpha.sheen-dark}" },
+      "clear-tint":     { "$value": "{color.alpha.clear-tint-dark}" },
+      "clear-rim":      { "$value": "{color.alpha.clear-rim-dark}" },
+      "clear-specular": { "$value": "{color.alpha.clear-specular-dark}" },
+      "clear-line":     { "$value": "{color.alpha.clear-line-dark}" }
     },
     "chart": {
       "1":     { "$value": "{color.brand.6}" },
@@ -52,14 +55,15 @@
       "3":     { "$value": "{color.neutral-dark.8}" },
       "4":     { "$value": "{color.neutral-dark.7}" },
       "none":  { "$value": "{color.neutral-dark.6}" },
-      "track": { "$value": "{color.neutral-dark.4}" }
+      "track": { "$value": "{color.neutral-dark.4}" },
+      "track-clear": { "$value": "{color.neutral-dark.1}", "$description": "the track on the clear sheet, with a clear-line outline" }
     },
     "backdrop": {
-      "1":    { "$value": "{color.brand.6}" },
-      "2":    { "$value": "{color.neutral-dark.9}" },
-      "3":    { "$value": "{color.neutral-dark.7}" },
-      "4":    { "$value": "{color.neutral-dark.6}" },
-      "none": { "$value": "{color.neutral-dark.5}" }
+      "wave-1": { "$value": "{color.wave-dark.1}" },
+      "wave-2": { "$value": "{color.wave-dark.2}" },
+      "wave-3": { "$value": "{color.wave-dark.3}" },
+      "wave-4": { "$value": "{color.wave-dark.4}" },
+      "wave-5": { "$value": "{color.wave-dark.5}" }
     },
     "focus":     { "$value": "{color.brand.6}" },
     "selection": { "$value": "{color.neutral-dark.5}" },

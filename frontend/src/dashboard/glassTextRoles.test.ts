@@ -9,8 +9,8 @@ const sheetCss = readFileSync(
   "utf8",
 );
 
-// DESIGN.md §6: the dark glass is translucent enough that only text.primary and text.secondary keep AA over the
-// brightest band. text.tertiary and text.link are never placed on it.
+// DESIGN.md §6: over the brightest wave seen through the dark sheet, text.tertiary falls to 3.61:1 and text.link
+// keeps only 4.80:1. Neither is placed on the sheet.
 describe("text roles on the glass sheet", () => {
   it.each(["--color-text-tertiary", "--color-text-link"])(
     "CategorySheet.module.css never uses %s",

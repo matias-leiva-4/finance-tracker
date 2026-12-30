@@ -1,3 +1,11 @@
+/* The backdrop fills this box and scrolls with it, so the sheet and the waves never move apart. */
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 100dvh;
+}
+
 .screen {
   display: flex;
   flex-direction: column;

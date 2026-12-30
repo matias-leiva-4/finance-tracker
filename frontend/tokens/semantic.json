@@ -7,13 +7,13 @@
       "raised":  { "$value": "{color.white}", "$description": "solid panels" },
       "sunken":  { "$value": "{color.neutral.2}", "$description": "skeleton wells" },
       "overlay": { "$value": "{color.white}" },
-      "glass":   { "$value": "{color.neutral.2}", "$description": "SOLID fallback of the glass sheet: prefers-reduced-transparency and no backdrop-filter. Never translucent." },
+      "glass":   { "$value": "{color.neutral.2}", "$description": "SOLID fallback of the glass sheet: prefers-reduced-transparency, no canvas, or a failed drawing. Never translucent. Also the login sheet." },
       "inverse": { "$value": "{color.neutral.12}" }
     },
     "text": {
       "primary":        { "$value": "{color.neutral.12}", "$description": "the hero number, row names" },
       "secondary":      { "$value": "{color.neutral.11}", "$description": "row amounts, body" },
-      "tertiary":       { "$value": "{color.neutral.10}", "$description": "month label, captions; >= 4.5:1 on every surface and glass composite" },
+      "tertiary":       { "$value": "{color.neutral.10}", "$description": "month label, captions; >= 4.5:1 on every surface; never on the waves or the clear sheet" },
       "disabled":       { "$value": "{color.neutral.8}" },
       "on-action":      { "$value": "{color.white}" },
       "on-inverse":     { "$value": "{color.neutral.1}" },
@@ -42,26 +42,30 @@
       "info":    { "fill": { "$value": "{color.brand.9}" },   "surface": { "$value": "{color.brand.2}" },   "text": { "$value": "{color.brand.11}" } }
     },
     "glass": {
-      "fill":  { "$value": "{color.alpha.glass-light}", "$description": "translucent tint under backdrop-filter" },
       "rim":   { "$value": "{color.alpha.rim-light}", "$description": "1px edge" },
-      "sheen": { "$value": "{color.alpha.sheen-light}", "$description": "inset top highlight, the specular edge" }
+      "sheen": { "$value": "{color.alpha.sheen-light}", "$description": "inset top highlight, the specular edge" },
+      "clear-tint":     { "$value": "{color.alpha.clear-tint-light}" },
+      "clear-rim":      { "$value": "{color.alpha.clear-rim-light}" },
+      "clear-specular": { "$value": "{color.alpha.clear-specular-light}" },
+      "clear-line":     { "$value": "{color.alpha.clear-line-light}" }
     },
     "chart": {
       "$description": "Category meters, ranked: 1 = the biggest category (accent), then slate steps; 'none' = Sin categoría.",
       "1":     { "$value": "{color.brand.10}" },
       "2":     { "$value": "{color.neutral.10}" },
-      "3":     { "$value": "{color.neutral.8}" },
-      "4":     { "$value": "{color.neutral.7}" },
-      "none":  { "$value": "{color.neutral.6}" },
-      "track": { "$value": "{color.neutral.4}" }
+      "3":     { "$value": "{color.neutral.9}" },
+      "4":     { "$value": "{color.neutral.8}" },
+      "none":  { "$value": "{color.neutral.7}" },
+      "track": { "$value": "{color.neutral.4}" },
+      "track-clear": { "$value": "{color.white}", "$description": "the track on the clear sheet, with a clear-line outline" }
     },
     "backdrop": {
-      "$description": "Bands painted BEHIND the glass sheet, one per category, width = its share. Kept light so dark text on the glass composite stays AA (see contrast-pairs.txt).",
-      "1":    { "$value": "{color.brand.4}" },
-      "2":    { "$value": "{color.neutral.6}" },
-      "3":    { "$value": "{color.neutral.5}" },
-      "4":    { "$value": "{color.neutral.4}" },
-      "none": { "$value": "{color.neutral.3}" }
+      "$description": "The ink waves behind the whole dashboard, first wave first. Decorative.",
+      "wave-1": { "$value": "{color.wave.1}" },
+      "wave-2": { "$value": "{color.wave.2}" },
+      "wave-3": { "$value": "{color.wave.3}" },
+      "wave-4": { "$value": "{color.wave.4}" },
+      "wave-5": { "$value": "{color.wave.5}" }
     },
     "focus":     { "$value": "{color.brand.10}" },
     "selection": { "$value": "{color.brand.3}" },

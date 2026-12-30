@@ -48,6 +48,22 @@
       "11": { "$value": "#005e83" },
       "12": { "$value": "#023347" }
     },
+    "wave": {
+      "$description": "The ink waves behind the dashboard, light mode, from the first wave down. Neighbours stay close in lightness so an edge never reads as a line across text.",
+      "1": { "$value": "#dbe8ef" },
+      "2": { "$value": "#b9dbeb" },
+      "3": { "$value": "#9fcfe6" },
+      "4": { "$value": "#ccd9e0" },
+      "5": { "$value": "#e8eff3" }
+    },
+    "wave-dark": {
+      "$description": "The ink waves, dark mode. Step 3 is the brightest and the bound: text.secondary on it is 4.5:1 or more even with no glass tint.",
+      "1": { "$value": "#0f2a38" },
+      "2": { "$value": "#1d4559" },
+      "3": { "$value": "#2a5d74" },
+      "4": { "$value": "#16303f" },
+      "5": { "$value": "#0b1d27" }
+    },
     "danger": {
       "3":  { "$value": "#ffe4e1" },
       "9":  { "$value": "#c13c3b" },
@@ -77,13 +93,19 @@
       "11": { "$value": "#f2c46b" }
     },
     "alpha": {
-      "$description": "Translucent primitives for the liquid-glass material. Contrast is proven on worst-case composites in design/contrast-pairs.txt, never on these values alone.",
-      "glass-light":     { "$value": "oklch(1 0 0 / 0.62)", "$description": "white at 62% over the light page" },
-      "glass-dark":      { "$value": "oklch(0.240 0.032 242.2 / 0.65)", "$description": "#11212D at 65% over the ink page (owner: \"Más brillo\", 2026-12-30). Bound by text.secondary over the brightest band (4.65:1); text.tertiary and text.link are never placed on the dark glass (DESIGN.md §6)" },
+      "$description": "Translucent primitives for the glass material. Contrast is proven on worst-case composites in design/contrast-pairs.txt, never on these values alone.",
       "rim-light":       { "$value": "oklch(1 0 0 / 0.75)" },
       "rim-dark":        { "$value": "oklch(0.95 0.006 220 / 0.14)" },
       "sheen-light":     { "$value": "oklch(1 0 0 / 0.9)" },
       "sheen-dark":      { "$value": "oklch(0.95 0.006 220 / 0.22)" },
+      "clear-tint-light":     { "$value": "rgb(255 255 255 / 0.28)", "$description": "the clear sheet's tint, light mode" },
+      "clear-tint-dark":      { "$value": "rgb(6 20 27 / 0.18)", "$description": "the clear sheet's tint, dark mode: the owner's ink" },
+      "clear-rim-light":      { "$value": "rgb(255 255 255 / 0.8)" },
+      "clear-rim-dark":       { "$value": "rgb(234 239 241 / 0.28)" },
+      "clear-specular-light": { "$value": "rgb(255 255 255 / 1)" },
+      "clear-specular-dark":  { "$value": "rgb(255 255 255 / 0.5)" },
+      "clear-line-light":     { "$value": "rgb(74 92 106 / 0.24)", "$description": "dividers and meter outlines on the clear sheet" },
+      "clear-line-dark":      { "$value": "rgb(155 168 171 / 0.4)" },
       "scrim":           { "$value": "oklch(0.18 0.025 231 / 0.5)" }
     }
   },
@@ -111,6 +133,10 @@
     },
     "target": { "min": { "$value": "44px" } },
     "meter": { "$value": "6px" },
+    "glass": {
+      "bezel":      { "$value": "36px", "$description": "how far the bend reaches in from the sheet's edge" },
+      "refraction": { "$value": "40px", "$description": "how far outside the sheet the outermost pixel looks; at most the waves' overscan" }
+    },
     "content": { "max": { "$value": "34rem", "$description": "the dashboard is one column on the Mac too" } }
   },
   "radius": {
@@ -125,10 +151,6 @@
       "$type": "dimension",
       "hairline": { "$value": "1px" }
     }
-  },
-  "blur": {
-    "$type": "dimension",
-    "glass": { "$value": "28px" }
   },
   "font": {
     "family": {

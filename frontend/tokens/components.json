@@ -1,10 +1,6 @@
 {
   "$description": "Component tokens for the dashboard. Alias semantics only.",
   "glass-sheet": {
-    "bg": {
-      "$type": "color",
-      "$value": "{color.glass.fill}"
-    },
     "bg-fallback": {
       "$type": "color",
       "$value": "{color.surface.glass}"
@@ -17,10 +13,6 @@
       "$type": "color",
       "$value": "{color.glass.sheen}"
     },
-    "blur": {
-      "$type": "dimension",
-      "$value": "{blur.glass}"
-    },
     "radius": {
       "$type": "dimension",
       "$value": "{radius.sheet}"
@@ -28,6 +20,30 @@
     "padding": {
       "$type": "dimension",
       "$value": "{space.inset.sheet}"
+    },
+    "clear-tint": {
+      "$type": "color",
+      "$value": "{color.glass.clear-tint}"
+    },
+    "clear-rim": {
+      "$type": "color",
+      "$value": "{color.glass.clear-rim}"
+    },
+    "clear-specular": {
+      "$type": "color",
+      "$value": "{color.glass.clear-specular}"
+    },
+    "clear-line": {
+      "$type": "color",
+      "$value": "{color.glass.clear-line}"
+    },
+    "bezel": {
+      "$type": "dimension",
+      "$value": "{size.glass.bezel}"
+    },
+    "refraction": {
+      "$type": "dimension",
+      "$value": "{size.glass.refraction}"
     }
   },
   "category-row": {
@@ -46,6 +62,10 @@
     "meter-track": {
       "$type": "color",
       "$value": "{color.chart.track}"
+    },
+    "meter-track-clear": {
+      "$type": "color",
+      "$value": "{color.chart.track-clear}"
     }
   },
   "button": {
