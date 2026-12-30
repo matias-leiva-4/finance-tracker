@@ -238,7 +238,7 @@
         "system-ui",
         "sans-serif"
       ],
-      "fontSize": "clamp(4.25rem, 19cqi, 8.5rem)",
+      "fontSize": "clamp(min(4.25rem, 22cqi), 19cqi, 8.5rem)",
       "fontWeight": 800,
       "lineHeight": 0.92,
       "letterSpacing": "-0.055em"
@@ -251,7 +251,7 @@
         "system-ui",
         "sans-serif"
       ],
-      "fontSize": "clamp(3.5rem, 15cqi, 7rem)",
+      "fontSize": "clamp(min(3.5rem, 17.5cqi), 15cqi, 7rem)",
       "fontWeight": 800,
       "lineHeight": 0.92,
       "letterSpacing": "-0.05em"
@@ -554,7 +554,7 @@
         "system-ui",
         "sans-serif"
       ],
-      "fontSize": "clamp(4.25rem, 19cqi, 8.5rem)",
+      "fontSize": "clamp(min(4.25rem, 22cqi), 19cqi, 8.5rem)",
       "fontWeight": 800,
       "lineHeight": 0.92,
       "letterSpacing": "-0.055em"
@@ -567,7 +567,7 @@
         "system-ui",
         "sans-serif"
       ],
-      "fontSize": "clamp(3.5rem, 15cqi, 7rem)",
+      "fontSize": "clamp(min(3.5rem, 17.5cqi), 15cqi, 7rem)",
       "fontWeight": 800,
       "lineHeight": 0.92,
       "letterSpacing": "-0.05em"

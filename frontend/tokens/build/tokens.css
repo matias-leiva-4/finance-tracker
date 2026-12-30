@@ -209,12 +209,12 @@
   --typography-label-lh: 1.2;
   --typography-label-tracking: 0;
   --typography-numeral-family: "Schibsted Grotesk Variable", "Schibsted Grotesk", -apple-system, system-ui, sans-serif;
-  --typography-numeral-size: clamp(4.25rem, 19cqi, 8.5rem);
+  --typography-numeral-size: clamp(min(4.25rem, 22cqi), 19cqi, 8.5rem);
   --typography-numeral-weight: 800;
   --typography-numeral-lh: 0.92;
   --typography-numeral-tracking: -0.055em;
   --typography-numeral-long-family: "Schibsted Grotesk Variable", "Schibsted Grotesk", -apple-system, system-ui, sans-serif;
-  --typography-numeral-long-size: clamp(3.5rem, 15cqi, 7rem);
+  --typography-numeral-long-size: clamp(min(3.5rem, 17.5cqi), 15cqi, 7rem);
   --typography-numeral-long-weight: 800;
   --typography-numeral-long-lh: 0.92;
   --typography-numeral-long-tracking: -0.05em;
