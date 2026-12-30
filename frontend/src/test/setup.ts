@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
+import { allowsMotion, mockMatchMedia } from "./matchMedia";
 import { server } from "./server";
 
 // Browsers resolve relative request URLs against the page; Node's Request does not.
@@ -15,8 +16,11 @@ globalThis.Request = class extends NodeRequest {
 };
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+// Default to a browser that allows motion; tests override it per case.
+mockMatchMedia(allowsMotion);
 afterEach(() => {
   cleanup();
+  mockMatchMedia(allowsMotion);
   server.resetHandlers();
 });
 afterAll(() => server.close());

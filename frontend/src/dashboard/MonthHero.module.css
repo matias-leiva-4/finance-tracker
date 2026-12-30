@@ -1,0 +1,58 @@
+.hero {
+  container-type: inline-size;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  font-weight: inherit;
+}
+
+.label {
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--typography-caption-weight);
+  line-height: var(--typography-caption-lh);
+  letter-spacing: var(--typography-caption-tracking);
+  color: var(--color-text-tertiary);
+}
+
+/* The line box clips the number while it rises into place. */
+.line {
+  display: block;
+  overflow: clip;
+}
+
+.numeral,
+.numeralLong {
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+}
+
+.numeral {
+  font-family: var(--typography-numeral-family);
+  font-size: var(--typography-numeral-size);
+  font-weight: var(--typography-numeral-weight);
+  line-height: var(--typography-numeral-lh);
+  letter-spacing: var(--typography-numeral-tracking);
+}
+
+.numeralLong {
+  font-family: var(--typography-numeral-long-family);
+  font-size: var(--typography-numeral-long-size);
+  font-weight: var(--typography-numeral-long-weight);
+  line-height: var(--typography-numeral-long-lh);
+  letter-spacing: var(--typography-numeral-long-tracking);
+}
+
+/* No shimmer: a still block the height of the numeral. */
+.skeleton {
+  display: block;
+  width: 60%;
+  height: calc(var(--typography-numeral-size) * var(--typography-numeral-lh));
+  border-radius: var(--skeleton-radius);
+  background: var(--skeleton-bg);
+}

@@ -1,0 +1,72 @@
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-7);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--typography-title-family);
+  font-size: var(--typography-title-size);
+  font-weight: var(--typography-title-weight);
+  line-height: var(--typography-title-lh);
+  letter-spacing: var(--typography-title-tracking);
+  color: var(--color-text-primary);
+}
+
+.body {
+  margin: 0;
+  font-family: var(--typography-body-family);
+  font-size: var(--typography-body-size);
+  line-height: var(--typography-body-lh);
+  color: var(--color-text-secondary);
+}
+
+.retry {
+  min-width: var(--size-target-min);
+  min-height: var(--button-hairline-height);
+  padding-inline: var(--space-7);
+  border: var(--button-hairline-border-width) solid
+    var(--button-hairline-border);
+  border-radius: var(--button-hairline-radius);
+  background: transparent;
+  color: var(--button-hairline-fg);
+  font-family: var(--typography-label-family);
+  font-size: var(--typography-label-size);
+  font-weight: var(--typography-label-weight);
+  line-height: var(--typography-label-lh);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--duration-press) var(--ease-press),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .retry:hover {
+    background: var(--color-action-secondary);
+  }
+}
+
+.retry:active {
+  transform: scale(0.97);
+  background: var(--button-hairline-bg-pressed);
+}
+
+.retry[aria-disabled="true"] {
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retry {
+    transition: none;
+  }
+}

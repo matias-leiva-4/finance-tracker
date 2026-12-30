@@ -1,0 +1,19 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  box-sizing: content-box;
+  min-height: calc(100dvh - env(safe-area-inset-top) - var(--space-10));
+  max-width: var(--size-content-max);
+  margin-inline: auto;
+  padding-top: calc(env(safe-area-inset-top) + var(--space-10));
+  padding-inline: max(var(--space-margin-page), env(safe-area-inset-left))
+    max(var(--space-margin-page), env(safe-area-inset-right));
+}
+
+@media (min-width: 40rem) {
+  .screen {
+    min-height: auto;
+    padding-bottom: var(--space-10);
+  }
+}
