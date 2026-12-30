@@ -101,13 +101,28 @@
   border-top: var(--border-width-hairline) solid var(--category-row-divider);
 }
 
-.name {
+.label {
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.name {
   font-family: var(--typography-body-family);
   font-size: var(--typography-body-size);
   font-weight: var(--typography-body-weight);
   line-height: var(--typography-body-lh);
   color: var(--color-text-primary);
+}
+
+/* Quieter than the amount, which stays the row's strongest element; text.secondary is allowed on the glass (§6). */
+.share {
+  white-space: nowrap;
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--typography-caption-lh);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
 }
 
 .amount {

@@ -2,7 +2,12 @@ import { useId } from "react";
 import type { components } from "../api/schema";
 import { formatCLP } from "../format/formatCLP";
 import styles from "./CategorySheet.module.css";
-import { shareOfMonth, toPercent } from "./shareOfMonth";
+import {
+  formatShare,
+  shareOfMonth,
+  spokenShare,
+  toPercent,
+} from "./shareOfMonth";
 
 type CategoryTotal = components["schemas"]["CategoryTotal"];
 
@@ -18,6 +23,11 @@ type CategorySheetProps = {
     | { monthTotal: number; categoryTotals: readonly CategoryTotal[] }
     | undefined;
 };
+
+/** A stable key: a real category may be named "Sin categoría", so null gets its own namespace. */
+function keyOf(category: string | null): string {
+  return category === null ? "uncategorized" : `category:${category}`;
+}
 
 /** Colour rank by API order (already ranked by total); null is "Sin categoría". */
 function rankOf(category: string | null, index: number): string {
@@ -35,7 +45,7 @@ export function CategorySheet({ month, summary }: CategorySheetProps) {
         <div className={styles.bands} aria-hidden="true">
           {rows.map(({ category, total }, index) => (
             <span
-              key={category ?? UNCATEGORIZED}
+              key={keyOf(category)}
               className={styles.band}
               data-rank={rankOf(category, index)}
               style={{ flexGrow: total }}
@@ -62,8 +72,18 @@ export function CategorySheet({ month, summary }: CategorySheetProps) {
               const share = shareOfMonth(total, summary.monthTotal);
               const percent = toPercent(share);
               return (
-                <li key={name} className={styles.row} data-enter="row">
-                  <span className={styles.name}>{name}</span>
+                <li
+                  key={keyOf(category)}
+                  className={styles.row}
+                  data-enter="row"
+                >
+                  <span className={styles.label}>
+                    <span className={styles.name}>{name}</span>{" "}
+                    {/* The meter announces the share; this copy is for the eyes only. */}
+                    <span className={styles.share} aria-hidden="true">
+                      {formatShare(share)}
+                    </span>
+                  </span>
                   <span className={styles.amount}>{formatCLP(total)}</span>
                   <span
                     className={styles.meter}
@@ -71,7 +91,7 @@ export function CategorySheet({ month, summary }: CategorySheetProps) {
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={percent}
-                    aria-label={`${name}: ${percent}\u00a0% del mes`}
+                    aria-label={`${name}: ${spokenShare(share)} del mes`}
                   >
                     <span
                       className={styles.fill}
