@@ -1,3 +1,4 @@
+import re
 import tempfile
 from datetime import UTC, timedelta
 from html.parser import HTMLParser
@@ -658,3 +659,29 @@ class LoginStaticFilesTests(SimpleTestCase):
 
             self.assertTrue((Path(static_root) / "tokens.css").is_file())
             self.assertTrue((Path(static_root) / "expenses" / "login.css").is_file())
+
+    def test_collectstatic_publishes_the_login_font_and_its_licence(self):
+        with tempfile.TemporaryDirectory() as static_root:
+            with override_settings(STATIC_ROOT=static_root):
+                call_command("collectstatic", "--noinput", verbosity=0)
+
+            fonts = Path(static_root) / "expenses" / "fonts"
+            self.assertTrue((fonts / "montserrat-latin-wght-normal.woff2").is_file())
+            self.assertIn(
+                "SIL Open Font License",
+                (fonts / "OFL.txt").read_text(encoding="utf-8"),
+            )
+
+    def test_login_css_loads_its_fonts_from_this_site_only(self):
+        # Every url() in login.css must be a file collectstatic publishes, never a third-party server.
+        with tempfile.TemporaryDirectory() as static_root:
+            with override_settings(STATIC_ROOT=static_root):
+                call_command("collectstatic", "--noinput", verbosity=0)
+
+            css_dir = Path(static_root) / "expenses"
+            css = (css_dir / "login.css").read_text(encoding="utf-8")
+            urls = re.findall(r"url\(\s*['\"]?([^'\")]+)", css)
+            self.assertTrue(urls, "login.css loads no font file")
+            for url in urls:
+                self.assertNotRegex(url, r"^(https?:)?//")
+                self.assertTrue((css_dir / url).is_file(), url)
