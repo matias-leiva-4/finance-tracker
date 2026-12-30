@@ -18,11 +18,8 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
-from expenses.views import DashboardView
-
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
     path("api/", include("expenses.urls")),
-    path("", DashboardView.as_view(), name="dashboard"),
 ]

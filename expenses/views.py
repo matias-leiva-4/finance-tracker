@@ -1,6 +1,4 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils import timezone
-from django.views.generic import TemplateView
 from drf_spectacular.utils import extend_schema
 from rest_framework.authentication import SessionAuthentication, TokenAuthentication
 from rest_framework.generics import CreateAPIView
@@ -20,15 +18,6 @@ class ShortcutExpenseCreateView(CreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(occurred_at=timezone.now(), source=Expense.Source.SHORTCUT)
-
-
-class DashboardView(LoginRequiredMixin, TemplateView):
-    template_name = "expenses/dashboard.html"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(month_summary())
-        return context
 
 
 class DashboardSummaryView(APIView):

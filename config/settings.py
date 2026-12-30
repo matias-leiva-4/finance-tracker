@@ -129,7 +129,7 @@ MAILERS = {
     },
 }
 
-LOGIN_REDIRECT_URL = "dashboard"
+LOGIN_REDIRECT_URL = "/"
 
 # Logging
 # https://docs.djangoproject.com/en/6.1/topics/logging/
