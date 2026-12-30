@@ -459,3 +459,48 @@ class ExpenseChangelistCategoryEditTests(TestCase):
         self.assertEqual(response.status_code, 302)
         expense.refresh_from_db()
         self.assertEqual(expense.category, groceries)
+
+
+class DashboardSummaryEndpointTests(APITestCase):
+    url = "/api/dashboard/"
+
+    def setUp(self):
+        self.user = User.objects.create_user(username="owner", password="unused")
+
+    def test_anonymous_request_is_rejected(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_shortcut_token_is_not_accepted(self):
+        token = Token.objects.create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_logged_in_user_gets_month_summary(self):
+        groceries = Category.objects.create(name="Groceries")
+        Expense.objects.create(
+            amount=13481,
+            merchant="Jumbo",
+            occurred_at=timezone.now(),
+            category=groceries,
+        )
+        Expense.objects.create(amount=1, merchant="Test", occurred_at=timezone.now())
+        self.client.force_login(self.user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "month_total": 13482,
+                "category_totals": [
+                    {"category": "Groceries", "total": 13481},
+                    {"category": None, "total": 1},
+                ],
+            },
+        )
