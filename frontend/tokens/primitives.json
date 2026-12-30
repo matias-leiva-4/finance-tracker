@@ -134,12 +134,12 @@
     "family": {
       "$type": "fontFamily",
       "display": {
-        "$value": ["Schibsted Grotesk Variable", "Schibsted Grotesk", "-apple-system", "system-ui", "sans-serif"],
-        "$description": "The hero number and the month label only. Self-hosted (OFL)."
+        "$value": ["Bebas Neue", "-apple-system", "system-ui", "sans-serif"],
+        "$description": "The month total, the error dash and the sheet title 'Por categoría' only. Bebas Neue: one weight (400), capitals only. Self-hosted (OFL-1.1). Owner, 2026-12-30: 'dale, usemos Bebas Neue + Montserrat'."
       },
       "text": {
-        "$value": ["-apple-system", "BlinkMacSystemFont", "system-ui", "Segoe UI", "sans-serif"],
-        "$description": "SF Pro on iPhone and Mac on purpose: the screen is opened from Apple Pay and must read like the OS."
+        "$value": ["Montserrat Variable", "Montserrat", "-apple-system", "BlinkMacSystemFont", "system-ui", "Segoe UI", "sans-serif"],
+        "$description": "Everything else, on the dashboard and on the Django login page. Self-hosted variable Latin subset (OFL-1.1)."
       }
     },
     "weight": {
