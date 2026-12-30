@@ -66,6 +66,7 @@
   "decisions": [
     { "date": "2026-12-30", "decision": "dark signature mode from the owner palette; light follows prefers-color-scheme", "context": "4 of the owner's 6 colours are ink; market is light ×4", "alternatives": ["light only", "dark only"], "consequences": "two palettes to keep AA; both verified" },
     { "date": "2026-12-30", "decision": "SF Pro for UI text, Schibsted Grotesk for the number only", "context": "opened from Apple Pay; iPhone first", "alternatives": ["one brand face everywhere"], "consequences": "one webfont, two weights" },
-    { "date": "2026-12-30", "decision": "glass contrast proven on worst-case composites in contrast-pairs.txt", "context": "contrast.py cannot read translucency", "alternatives": ["check the solid fallback only"], "consequences": "changing glass alpha or band colours needs a re-run" }
+    { "date": "2026-12-30", "decision": "glass contrast proven on worst-case composites in contrast-pairs.txt", "context": "contrast.py cannot read translucency", "alternatives": ["check the solid fallback only"], "consequences": "changing glass alpha or band colours needs a re-run" },
+    { "date": "2026-12-30", "decision": "clear glass over drawn ink waves (owner: 'dale, vamos con el clear sobre olas de tinta')", "context": "owner asked for iOS-style clear liquid glass", "alternatives": ["frosted sheet over category bands", "clear sheet over the bands (2.25:1, rejected)"], "consequences": "refraction drawn on a canvas because Safari ignores backdrop-filter: url(); solid sheet as fallback" }
   ]
 }

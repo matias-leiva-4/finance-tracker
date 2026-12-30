@@ -9,7 +9,7 @@ Every font, icon and image the design uses, where it comes from, and what must b
 | Anchor type | type as image — the month total in Schibsted Grotesk Heavy |
 | Subject | the owner's own month: the total and its categories |
 | People | none |
-| Light | none (no photography); the only "light" is the glass sheet's rim and the blurred category bands behind it |
+| Light | none (no photography); the only "light" is the clear sheet's rim; behind it, five waves of ink drawn in code from the tokens (`src/glass/inkWaves.ts`), no image file |
 | Treatment | owner's ink and slate palette, one celeste accent |
 | Ratios | not applicable |
 | Banned | stock photos of cards, coins, piggy banks, phones on tables; 3D coins; gradient meshes; emoji |

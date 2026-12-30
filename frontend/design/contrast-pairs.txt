@@ -1,28 +1,30 @@
-#! design/contrast-pairs.txt: pairs contrast.py --tokens cannot know about: text on the LIQUID GLASS sheet.
-#! The glass is translucent, so each pair is text on the worst-case composite: glass.fill alpha-blended (no blur) over the brightest
-#! (dark mode) or darkest (light mode) thing the layout lets sit behind it: the base page or a backdrop band. Blur only averages
-#! toward these values, so an unblurred composite is the conservative case. The hero number never sits under glass (layout rule).
+#! design/contrast-pairs.txt: pairs contrast.py --tokens cannot know about: text on the CLEAR GLASS sheet and on the bare ink waves.
+#! The sheet is not blurred, so each pair is text on one real colour: glass.clear-tint alpha-blended over the page or over a wave.
+#! The refracted edge only moves these colours around, it never makes new ones. The rim's highlight is 1px, outside the text.
+#! The same ratios were measured from rendered pixels in Chromium and WebKit (DESIGN.md section 14).
 #! Run: python3 scripts/contrast.py --pairs frontend/design/contrast-pairs.txt   (exit 1 = a pair fails WCAG AA)
-#! dark: glass.fill = #11212D at 65% (owner: "Más brillo", 2026-12-30; was 85%, then 82%)
-#! text.tertiary and text.link are NOT checked on the dark glass: no component places them there (DESIGN.md §6),
-#! and at 65% they fall below AA over backdrop.1 (tertiary 2.96:1, link 3.93:1). The rule is guarded by
-#! frontend/src/dashboard/glassTextRoles.test.ts. Their light-mode pairs stay.
-#eaeff1 #0d1c27 text.primary on glass over surface.base (dark)
-#ccd0cf #0d1c27 text.secondary on glass over surface.base (dark)
-#eaeff1 #385b71 text.primary on glass over backdrop.1 celeste (dark)
-#ccd0cf #385b71 text.secondary on glass over backdrop.1 celeste (dark)
-#eaeff1 #415059 text.primary on glass over backdrop.2 (dark)
-#ccd0cf #415059 text.secondary on glass over backdrop.2 (dark)
-#! light: glass.fill = white at 62%
-#06141b #fbfcfd text.primary on glass over surface.base (light)
-#253745 #fbfcfd text.secondary on glass over surface.base (light)
-#4a5c6a #fbfcfd text.tertiary on glass over surface.base (light)
-#06141b #e5f4fc text.primary on glass over backdrop.1 (light)
-#253745 #e5f4fc text.secondary on glass over backdrop.1 (light)
-#4a5c6a #e5f4fc text.tertiary on glass over backdrop.1 (light)
-#06141b #e3e7e9 text.primary on glass over backdrop.2 darkest band (light)
-#253745 #e3e7e9 text.secondary on glass over backdrop.2 darkest band (light)
-#4a5c6a #e3e7e9 text.tertiary on glass over backdrop.2 darkest band (light)
-#! the retry button label (text.link) inside the error state, on the glass composites
-#005e83 #fbfcfd text.link on glass over surface.base (light)
-#005e83 #e3e7e9 text.link on glass over backdrop.2 darkest band (light)
+#! text.tertiary and text.link are NOT checked on the waves: no component places them there (DESIGN.md section 6). On the brightest
+#! dark wave they reach 3.61:1 and 4.80:1 through the sheet, 2.94:1 and 3.91:1 bare. "Reintentar" has a solid fill for this reason.
+#! dark sheet: clear-tint = #06141B at 18%
+#eaeff1 #06141b text.primary on the sheet over surface.base (dark)
+#ccd0cf #06141b text.secondary on the sheet over surface.base (dark)
+#eaeff1 #0d2633 text.primary on the sheet over wave-1 (dark)
+#ccd0cf #0d2633 text.secondary on the sheet over wave-1 (dark)
+#eaeff1 #193c4e text.primary on the sheet over wave-2 (dark)
+#ccd0cf #193c4e text.secondary on the sheet over wave-2 (dark)
+#eaeff1 #245064 text.primary on the sheet over wave-3, the brightest (dark)
+#ccd0cf #245064 text.secondary on the sheet over wave-3, the brightest (dark)
+#eaeff1 #132b39 text.primary on the sheet over wave-4 (dark)
+#ccd0cf #132b39 text.secondary on the sheet over wave-4 (dark)
+#! light sheet: clear-tint = white at 28%
+#06141b #badced text.primary on the sheet over wave-3, the darkest (light)
+#253745 #badced text.secondary on the sheet over wave-3, the darkest (light)
+#06141b #dae4e9 text.primary on the sheet over wave-4 (light)
+#253745 #dae4e9 text.secondary on the sheet over wave-4 (light)
+#! the error message stands on the bare waves
+#eaeff1 #2a5d74 text.primary on bare wave-3 (dark)
+#ccd0cf #2a5d74 text.secondary on bare wave-3 (dark)
+#06141b #9fcfe6 text.primary on bare wave-3 (light)
+#253745 #9fcfe6 text.secondary on bare wave-3 (light)
+#80c8ee #06141b text.link inside the solid retry button (dark)
+#005e83 #f4f7f9 text.link inside the solid retry button (light)

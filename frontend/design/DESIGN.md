@@ -8,7 +8,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1.0, **awaiting the owner's approval of the direction** |
+| Version | 0.2.0. Direction approved 2026-12-30; **the sheet is clear glass over ink waves** since the owner's decision of the same day (§6, §14) |
 | Owner | Owner of the repository (directs); agents write (S7) |
 | Last reviewed | 2026-12-30 |
 | Applies to | web app (`frontend/`), later the Django login template (T6) |
@@ -37,7 +37,7 @@ screens were measured with `shoot.py --profile` (stepbro.site, Tenpo, Fintual, M
 | The owner reads it one-handed in a few seconds at a till | no interaction needed to get the answer; 17 px iOS body; amounts right-aligned with tabular figures | rows, `typography.amount` |
 | All five references use grotesk type and capsule or hairline controls | grotesk display, capsule hairline button | `font.family.display`, `button.hairline` |
 | Monarch-style dashboards let charts compete with the total | no chart, no donut: a ranked list with one thin meter per row | category rows |
-| The owner asked for liquid glass; glass over a flat colour is just a tinted card | the glass sheet sits over bands painted from the month's own categories, so what refracts through it is the data | `color.backdrop.*` |
+| The owner asked for liquid glass; glass over a flat colour is just a tinted card | the sheet sits over a drawn scene, waves in the owner's blues, so there is something to see through it and to bend at its edges | `color.backdrop.wave-*` |
 
 **Attributes / anti-attributes:**
 
@@ -48,14 +48,13 @@ screens were measured with `shoot.py --profile` (stepbro.site, Tenpo, Fintual, M
 | Native to the iPhone | Web template | Montserrat for UI text (the owner's choice, §3), capsule controls, a glass sheet with a 30 px radius concentric with the screen corner |
 
 **Direction: "Tinta y vidrio" (ink and glass)** — the typographic gravity of a newspaper's one-fact front page ×
-the owner's blue-slate ink palette × an iOS 26 glass sheet that the month's categories shine through.
+the owner's blue-slate ink palette × a sheet of clear iOS glass over waves of ink.
 
 The month total is set in Bebas Neue at poster scale, flush left, on the owner's darkest ink
-(`#06141B`). Below it, one liquid-glass sheet holds the breakdown: a ranked list, a name and an amount per row, and a
-thin meter showing that category's share of the month. Behind the sheet, invisible as shapes, sit vertical bands, one
-per category, as wide as its share and coloured by rank (celeste for the biggest, then the owner's slates). The glass
-blurs them into a soft horizontal light: a month dominated by Supermercado makes the glass glow celeste; a spread-out
-month makes it grey. The glass is tinted by your month.
+(`#06141B`). Below it the ink moves: five waves in the owner's blues start where the number ends and run behind the
+whole page. One clear sheet lies on them and holds the breakdown: a ranked list, a name and an amount per row, and a
+thin meter showing that category's share of the month. The sheet does not blur. The waves pass through it sharp and in
+place, and bend along its rim. (Until 0.1.0 the sheet was frosted over bands coloured by category; §14.)
 
 **Design language** (`design-language.md` §4): `dark;achromatic;grotesk;medium;pill;type;left;choreographed;hairline`
 Market: `light;achromatic;grotesk;medium;pill;none;asymmetric;functional;hairline` — from 5 pages: https://www.stepbro.site/ https://www.tenpo.cl/ https://fintual.cl/ https://www.somosmach.com/ https://www.monarch.com/
@@ -78,7 +77,7 @@ Nearest calibration point: none of the six. Measured after the build: pending T4
 | R3 | https://www.somosmach.com/ (CL) | UI | informal Chilean money copy in "tú"; `$` with dot thousands, no decimals | microcopy, number format |
 | R4 | https://fintual.cl/ (CL) | UI | calm, airy pacing for money; no alarm colours | anti-attributes |
 | R5 | https://www.monarch.com/ (global) | UI | spending by category as the core read-out — and the lesson that a chart beside the total weakens both | ranked list, no chart |
-| R6 | Maison de Verre, Pierre Chareau, Paris 1932 (glass-block facade) | architecture | glass that passes light and colour but not shapes: what is behind reads as a glow | the data bands behind the glass |
+| R6 | Maison de Verre, Pierre Chareau, Paris 1932 (glass-block facade) | architecture | glass as the material of a wall, with light passing through it (taken for the frosted version; the clear sheet now shows the shapes too) | the glass sheet |
 | R7 | SBB / Swiss railway departure boards | signage | a number set to be read in one glance from far away; tight figures, nothing decorative around it | hero numeral |
 | R8 | A newspaper front page that runs a single figure as its headline (Schibsted's Aftenposten / VG tradition) | print | headline weight for one fact; the figure carries the page | typeface choice, scale |
 
@@ -89,7 +88,7 @@ chosen: the owner asked for liquid glass and for the number as the hero (S6b–c
 thing you remember. Choose it if the glass ever feels slow on the phone.
 
 **Imagery art direction:** no photographs, no illustration. Anchor type: **type as image** — the month total.
-Photographs needed: no — the anchor is the number; the only other "image" is the blurred data bands, drawn from tokens.
+Photographs needed: no — the anchor is the number; the only other "image" is the ink waves, drawn from tokens.
 
 **Register techniques used** (`expression-register.md` §7, R2 row): poster-scale display type for one element; one
 orchestrated entrance; press feedback. Off-row, justified: a translucent material (liquid glass) — owner's request,
@@ -131,24 +130,26 @@ as anchor steps (marked "owner" in `primitives.json`).
 |---|---|---|---|
 | `surface.base` | `#f4f7f9` | `#06141B` | page |
 | `surface.glass` | `#ecf1f3` | `#11212D` | **solid** fallback of the glass sheet |
-| `glass.fill` | white / 62 % | `#11212D` / 85 % | translucent sheet tint under `backdrop-filter` |
-| `glass.rim` / `glass.sheen` | white / 75 % · / 90 % | ink-white / 14 % · / 22 % | 1 px edge and inset top highlight (the specular edge) |
+| `glass.clear-tint` | white / 28 % | `#06141B` / 18 % | the clear sheet's tint |
+| `glass.clear-rim` / `glass.clear-specular` | white / 80 % · / 100 % | ink-white / 28 % · white / 50 % | the clear sheet's 1 px rim and its top highlight |
+| `glass.clear-line` | slate / 24 % | slate / 40 % | row dividers and meter outlines on the clear sheet |
+| `glass.rim` / `glass.sheen` | white / 75 % · / 90 % | ink-white / 14 % · / 22 % | edge and top highlight of the **solid** sheet (fallback and login) |
 | `text.primary` | `#06141B` | `#eaeff1` | the number, row names |
 | `text.secondary` | `#253745` | `#CCD0CF` | amounts, state body |
 | `text.tertiary` | `#4A5C6A` | `#9BA8AB` | month label, captions |
 | `text.link` | `#005e83` | `#80c8ee` | retry label |
 | `action.primary` | `#00739f` | `#80c8ee` | hairline button border, focus |
 | `chart.1…4`, `chart.none`, `chart.track` | celeste, then slates | celeste, then slates | row meters, ranked; `none` = Sin categoría |
-| `backdrop.1…4`, `backdrop.none` | pale celeste, light slates | celeste, slates | bands behind the glass, ranked like the meters |
+| `chart.track-clear` | white | `#06141B` | the meter track on the clear sheet |
+| `backdrop.wave-1…5` | `#dbe8ef #b9dbeb #9fcfe6 #ccd9e0 #e8eff3` | `#0f2a38 #1d4559 #2a5d74 #16303f #0b1d27` | the ink waves, from the top down |
 | `border.subtle` | `#d9dfe2` | `#253745` | row dividers |
 
 **Dark mode rules:** elevation by lightness (the glass rim and sheen, no shadow), text off-white `#eaeff1`, accent at
 `brand.6`. Dark is its own palette, not an inversion.
 
 **Contrast policy:** WCAG 2.2 AA for every text role, verified twice: `contrast.py --tokens` (every text role × every
-surface, both modes) and `contrast.py --pairs design/contrast-pairs.txt` (every text role on the **worst-case glass
-composite**: the glass tint alpha-blended without blur over the brightest band in dark mode and the darkest band in
-light mode; blur only averages toward these values). Results in §11. APCA is advisory here: dark `text.tertiary`
+surface, both modes) and `contrast.py --pairs design/contrast-pairs.txt` (text on the clear tint over each wave, and on
+the bare waves). The same ratios were then measured on rendered pixels (§14). Results in §11. APCA is advisory here: dark `text.tertiary`
 (owner's `#9BA8AB`) reads APCA Lc 53 — fine for the 15 px medium month label by WCAG (7.6:1), not for long text, so
 tertiary is never used for paragraphs.
 
@@ -198,17 +199,16 @@ case everywhere; es-CL month names are lowercase (`diciembre`).
    (already `-total`), ranks ≥ 4 use `chart.4`. Each row also shows its share as text after the name ("Supermercado 56 %", `caption` size, regular, `text.secondary`, `aria-hidden` because the meter announces it); a share above 0 that rounds to 0 reads "<1 %".
    On the phone the sheet runs to the bottom edge (`padding-bottom: env(safe-area-inset-bottom)`), top corners
    rounded; on the Mac all four corners are rounded.
-3. **Backdrop bands** (`aria-hidden`), behind the sheet only, starting `space.7` above its top edge: a flex row of
-   one `div` per category, `flex-grow` = its total, colour `backdrop.<rank>`. Not rendered when the month is empty
-   or when the fallback is active.
+3. **Ink waves** (`aria-hidden`, no pointer events), behind the whole page in every state. They start at the
+   waterline, the bottom of the hero, and scroll with the page. §6 has the rules.
 
 **States:**
 
 | State | Hero | Sheet |
 |---|---|---|
 | Loading | label shown; a `skeleton` block the height of the numeral, 60 % wide | title + 3 skeleton rows; no shimmer; `aria-busy="true"` and visually hidden "Cargando tus gastos…" |
-| Loaded | label + total | rows over the bands |
-| Empty month (`month_total: 0`, no rows) | label + `$0` (the true value) | no bands; body text: "Aún no tienes gastos en diciembre." |
+| Loaded | label + total | rows on the clear sheet |
+| Empty month (`month_total: 0`, no rows) | label + `$0` (the true value) | body text: "Aún no tienes gastos en diciembre." |
 | Error | label hidden; in its place `title` "No pudimos cargar tus gastos", `body` "Revisa tu conexión e intenta de nuevo.", hairline button "Reintentar" | not rendered — never a fake `$0` |
 
 ## 5. Motion
@@ -233,7 +233,7 @@ case everywhere; es-CL month names are lowercase (`diciembre`).
 - Built inside `gsap.matchMedia()`: the timeline exists only under `(prefers-reduced-motion: no-preference)`. Under
   `reduce` nothing animates: the content is simply there.
 - Only `gsap.from()` / `fromTo()` on transform and opacity (`autoAlpha`), so content is visible at rest if
-  JavaScript or GSAP fails (`motion.md` §7b). Never animate `backdrop-filter`, blur or the bands.
+  JavaScript or GSAP fails (`motion.md` §7b). Never animate the waves, the lens or the sheet.
 
 ```
 tl = gsap.timeline({ defaults: { ease: "expo.out" } })
@@ -250,22 +250,33 @@ of a second and read as a slot machine.
 **Press feedback:** CSS only — `:active { transform: scale(0.97) }` over `duration.press` / `ease.press` on the
 retry button; `background: button.hairline.bg-pressed`. Rows are not interactive in v1, so they get no press state.
 
-## 6. The liquid glass (rules)
+## 6. The clear glass and the ink waves (rules)
 
 - **One glass surface:** the category sheet. Not the number, not the button, not a header.
-- CSS: `background: var(--glass-sheet-bg); -webkit-backdrop-filter: blur(var(--glass-sheet-blur));
-  backdrop-filter: blur(var(--glass-sheet-blur)); border: var(--border-width-hairline) solid var(--glass-sheet-rim);
-  box-shadow: inset 0 1px 0 var(--glass-sheet-sheen), var(--shadow-glass); border-radius: var(--glass-sheet-radius)`.
-- **Fallbacks** (both: solid `--glass-sheet-bg-fallback`, bands not rendered):
-  `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))` and
-  `@media (prefers-reduced-transparency: reduce)`.
-- **Contrast is proven on composites**, not on the translucent token: §2 and §11. Changing `glass.fill` alpha or a
-  `backdrop.*` colour requires re-running `contrast.py --pairs`.
+- **Clear, never frosted.** No `backdrop-filter`. The middle of the sheet is really transparent: the page's own waves
+  show through it, so they line up with the waves outside by construction. Only the outer `glass-sheet.bezel` (36 px)
+  is painted, on a canvas under the text (`src/glass/drawLens.ts`).
+- **The bend reads outwards** (`glass-sheet.refraction`, 40 px at the rim). Reading inwards, as the prototype did,
+  mirrors the scene, and a wave crest near the edge turns into a stray blob.
+- **Why a canvas:** `backdrop-filter: url()` has no effect in Safari (WebKit bug 245510), and an SVG displacement
+  filter rendered broken in WebKit. Canvas and page use the same geometry (`inkWaves.ts`) and the same tokens.
+- **The waves** hang from the waterline and depend only on it and on the page width. A new row or a taller page never
+  moves them. They have no outlines, and neighbours stay close in lightness, so an edge never reads as a line struck
+  through text. A set is five waves; a very long page repeats it after a calm stretch.
+- **Solid by default.** The CSS sheet is the solid one (`--glass-sheet-bg-fallback`). It gets `data-glass="clear"` only
+  after the lens is drawn, so without canvas, after a failed drawing, or under `prefers-reduced-transparency`, the
+  solid sheet stays. Text never depends on the effect.
+- **Draw once** per size, position or colour scheme. Never per frame, never on scroll.
+- **Contrast is proven on composites and on pixels** (§2, §14). Changing a `backdrop.wave-*` colour or
+  `glass.clear-tint` requires re-running `contrast.py --pairs`.
+- **Meters on the clear sheet** use `chart.track-clear` with a `glass.clear-line` outline, so the whole track shows
+  over every wave.
 - The hero number never sits under glass, at rest or while scrolling (no sticky glass header in v1).
-- **Text roles on the dark glass:** only `text.primary` and `text.secondary`. **`text.tertiary` is never placed on the
-  dark glass, and neither is `text.link`.** At `glass.fill` 65 % they fall below AA over the celeste band (2.96:1 and
-  3.93:1), so the month label, captions and the retry button stay on the page surface. Guarded by
-  `src/dashboard/glassTextRoles.test.ts` (fails if `CategorySheet.module.css` uses either variable). Owner, 2026-12-30.
+- **Text roles:** only `text.primary` and `text.secondary` on the sheet and on the bare waves. **`text.tertiary` and
+  `text.link` stay off both.** Re-measured for the clear sheet over the brightest dark wave: tertiary 3.61:1 (fails),
+  link 4.80:1 (passes with little room, and nothing needs it); on the bare wave 2.94:1 and 3.91:1. So the rule stays,
+  the month label sits above the waves, and "Reintentar" has a solid `surface.base` fill. Guarded on the sheet by
+  `src/dashboard/glassTextRoles.test.ts`.
 
 ## 7. Iconography & imagery
 
@@ -305,7 +316,7 @@ Amounts: always `Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP"
 - No count-up animation of the total.
 - No red/green money colours; no badges, streaks or progress-to-budget rings.
 - No chart or donut next to the number; no card per category.
-- No glass on the number; no animated blur; no second glass surface.
+- No glass on the number; no blur; no animated waves; no second glass surface.
 - No gradient text, no glow blobs, no imported blue/indigo/violet (`ui-ux-pro-max` suggested `#1E40AF` + a green CTA: rejected, off the owner's palette).
 - No Inter, no Caveat/Quicksand (also suggested by `ui-ux-pro-max`: wrong voice for money).
 
@@ -333,8 +344,11 @@ behind the glass at real data before trusting the effect. Open items: owner appr
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-12-30 | initial direction and tokens (T1) |
+| 0.2.0 | 2026-12-30 | clear glass over ink waves replaces the frosted glass and the category bands (T8, §14) |
 
 ## 13. Review of record — the dashboard screen (T4, phase 7)
+
+> History. What it says about the frosted glass, its glow and the category bands was replaced by §14.
 
 Built in `frontend/src/dashboard/` and reviewed on 2026-12-30 from the review data mode
 (`VITE_DEMO=loaded|empty|error|loading`, development only; see `src/demo/demoFetch.ts`).
@@ -417,3 +431,64 @@ tween of the entrance (see above).
 
 **Not verified:** a real iPhone (Safari `-webkit-backdrop-filter`, safe-area insets on a notched screen),
 `prefers-reduced-transparency` in a browser that supports it, landscape, and the largest text sizes.
+
+## 14. Review of record — clear glass over ink waves (T8, 2026-12-30)
+
+**Owner's decision.** Asked for "el liquid glass dcomo ios en clear"; after seeing three samples: "dale, vamos con el
+clear sobre olas de tinta". This replaces the frosted sheet, the category bands and decision 2 of §13 ("Más brillo").
+
+**Choices made while building, for the owner to see:**
+- The rim reads outwards, not inwards as in the sample (§6): the inward version left dark blobs under some row counts.
+- The sample's thin celeste lines on the wave crests are gone: across a row name they looked like a strikethrough.
+- The third dark wave is `#2a5d74`, a touch darker than the sample's `#2c6078`, so `text.secondary` passes on it bare.
+- Light mode: the three faintest meter fills (`chart.3`, `chart.4`, `chart.none`) went one slate step darker.
+
+**Text, worst pixel actually rendered** (text hidden, every pixel inside its box compared; Chromium and WebKit; 320 px,
+375 px, landscape and desktop; loaded, 1 row, 14 rows, empty, error, loading):
+
+| Text | Dark | Light |
+|---|---|---|
+| `text.primary` on the sheet | 7.54:1 | 12.94:1 |
+| `text.secondary` on the sheet | 5.61:1 | 8.50:1 |
+| the total | 12.86:1 | 14.81:1 |
+| month label | 7.64:1 | 6.44:1 |
+| error title / help line / "Reintentar" | 8.85 / 6.59 / 10.16:1 | 12.81 / 8.41 / 6.66:1 |
+
+**Meters, before → after** (before = frosted sheet, Chromium; "sheet" = the pixels 2 to 3 px outside the bar, worst case):
+
+| Pair | Dark | Light |
+|---|---|---|
+| fill 1 on its track | 6.67 → 10.16 | 3.95 → 5.31 |
+| fill 2 on its track | 6.36 → 9.68 | 5.15 → 6.93 |
+| fill 3 on its track | 3.53 → 5.37 | 2.68 → 5.05 |
+| fill 4 on its track | 2.54 → 3.86 | 1.82 → 3.61 |
+| fill "Sin categoría" on its track | 1.77 → 2.70 | 1.39 → 2.45 |
+| fills against the sheet (1, 2, 3, 4, none) | 3.89, 3.71, 2.06, 1.52, 1.03 → 4.75, 4.53, 2.51, 2.39, 1.26 | 4.51, 6.16, 3.21, 2.18, 1.66 → **3.68, 4.80**, 3.50, 2.76, 1.70 |
+| track against the sheet, worst pixel | 1.00 → 1.06 | 1.08 → 1.12 |
+| track outline against the sheet | none → 1.72 | none → 1.36 |
+
+Two values went down, both in light mode: fills 1 and 2 against the sheet, because the waves are darker than the old
+frosted white. Both stay above 3:1 and both gained against their track. "Sin categoría" is still below 3:1 against its
+track; its share is written beside it.
+
+**Drawing time at 3x** (Apple silicon Mac): 335 px phone sheet, median 15 ms in WebKit and 16 ms in Chromium;
+landscape 22 and 20 ms; phone sheet with the CPU slowed 4×, 63 ms. One drawing per change; two on a normal load (the
+loading sheet, then the loaded one), plus one if a late font changes the row height; none on scroll or when only the page height changes. After a rotation, a refetch
+from 5 to 7 rows and a theme change, the lens was pixel-identical to one drawn on a fresh load, in both engines.
+
+**Gate 14 (studio crit), rescored:**
+
+| Axis | Score | Why |
+|---|---|---|
+| Idea | 3 | was 4: the glass no longer carries the month's own data. Ink and clear glass is a coherent image, but the waves would suit another app |
+| Memorability | 5 | was 4: the number standing on moving ink is recognisable in one glance |
+| Imagery & craft | 4 | the bend is clean at every size tested; not 5 until it is seen on a real iPhone |
+| Type & rhythm | 4 | unchanged |
+| Completeness | 5 | the backdrop holds in loading, loaded, empty and error, with a solid fallback |
+| Interaction | 3 | unchanged: a read-out (I2) by design |
+| **Total** | **24 / 30** | unchanged in total: it gained presence and lost the data-tinted idea |
+
+Scored by the agent that built it, without an outside view.
+
+**Not verified:** a real iPhone (Safari, memory, toolbar movement); `prefers-reduced-transparency` in WebKit (checked in
+Chromium only); the largest text sizes.
