@@ -618,20 +618,31 @@ class LoginPageTests(TestCase):
         self.assertEqual(page.inputs["next"]["type"], "hidden")
         self.assertEqual(page.inputs["next"]["value"], "/")
 
-    def test_wrong_password_shows_the_error_in_an_alert_region(self):
-        User.objects.create_user(username="owner", password="secret-pass")
-
+    def assert_invalid_login_alert(self, username, password):
         response = self.client.post(
-            reverse("login"), {"username": "owner", "password": "wrong-pass"}
+            reverse("login"), {"username": username, "password": password}
         )
 
         self.assertEqual(response.status_code, 200)
         page = parse_login_page(response)
         self.assertEqual(len(page.alerts), 1)
-        self.assertIn(
-            "Por favor, introduzca un nombre de usuario y clave correctos.",
-            page.alerts[0],
+        self.assertEqual(page.alerts[0].strip(), "Usuario o contraseña incorrectos")
+        self.assertNotContains(response, "Por favor, introduzca")
+
+    def test_wrong_password_shows_the_error_in_an_alert_region(self):
+        User.objects.create_user(username="owner", password="secret-pass")
+
+        self.assert_invalid_login_alert("owner", "wrong-pass")
+
+    def test_unknown_user_gets_the_same_error(self):
+        self.assert_invalid_login_alert("nobody", "secret-pass")
+
+    def test_inactive_user_gets_the_same_error(self):
+        User.objects.create_user(
+            username="owner", password="secret-pass", is_active=False
         )
+
+        self.assert_invalid_login_alert("owner", "secret-pass")
 
     def test_page_without_errors_has_no_alert_region(self):
         response = self.client.get(reverse("login"))
