@@ -1,0 +1,169 @@
+{
+  "$description": "Primitive (option) tokens for the finance-tracker dashboard. Never referenced directly by UI code. Brand hue is the owner's blue-slate (OKLCH H ~240); the owner's six colours are kept verbatim as anchor steps (marked 'owner').",
+  "color": {
+    "$type": "color",
+    "white": { "$value": "#ffffff" },
+    "neutral": {
+      "$description": "Light-mode neutrals, tinted toward the brand hue. 1-2 backgrounds, 3-5 component states, 6-8 borders and charts, 9-10 solids and tertiary text, 11-12 text.",
+      "1":  { "$value": "#f4f7f9", "$description": "oklch(0.975 0.004 220)" },
+      "2":  { "$value": "#ecf1f3", "$description": "oklch(0.955 0.006 225)" },
+      "3":  { "$value": "#e3e9eb", "$description": "oklch(0.93 0.007 225)" },
+      "4":  { "$value": "#d9dfe2", "$description": "oklch(0.90 0.008 228)" },
+      "5":  { "$value": "#CCD0CF", "$description": "owner" },
+      "6":  { "$value": "#b6bfc4", "$description": "oklch(0.80 0.012 225)" },
+      "7":  { "$value": "#9BA8AB", "$description": "owner" },
+      "8":  { "$value": "#7a8992", "$description": "oklch(0.62 0.022 235)" },
+      "9":  { "$value": "#60717e", "$description": "oklch(0.54 0.028 240)" },
+      "10": { "$value": "#4A5C6A", "$description": "owner" },
+      "11": { "$value": "#253745", "$description": "owner" },
+      "12": { "$value": "#06141B", "$description": "owner" }
+    },
+    "neutral-dark": {
+      "$description": "Dark-mode neutrals: a separate palette built on the owner's ink steps, not an inversion.",
+      "1":  { "$value": "#06141B", "$description": "owner; page background" },
+      "2":  { "$value": "#11212D", "$description": "owner; raised and glass tint" },
+      "3":  { "$value": "#1a2b38", "$description": "oklch(0.28 0.033 242)" },
+      "4":  { "$value": "#253745", "$description": "owner; hairlines, meter track" },
+      "5":  { "$value": "#324553", "$description": "oklch(0.38 0.034 242)" },
+      "6":  { "$value": "#4A5C6A", "$description": "owner; strong border" },
+      "7":  { "$value": "#637480", "$description": "oklch(0.55 0.028 238)" },
+      "8":  { "$value": "#7c8c94", "$description": "oklch(0.63 0.022 230)" },
+      "9":  { "$value": "#9BA8AB", "$description": "owner; tertiary text" },
+      "10": { "$value": "#b4bcbe", "$description": "oklch(0.79 0.010 210)" },
+      "11": { "$value": "#CCD0CF", "$description": "owner; secondary text" },
+      "12": { "$value": "#eaeff1", "$description": "oklch(0.95 0.006 220); primary text, the hero number" }
+    },
+    "brand": {
+      "$description": "Celeste accent scale, OKLCH H 232 (8 degrees from the brand hue 240). Chroma peaks at step 9.",
+      "1":  { "$value": "#f2fafe" },
+      "2":  { "$value": "#e5f5fd" },
+      "3":  { "$value": "#d2edfc" },
+      "4":  { "$value": "#bbe1f7" },
+      "5":  { "$value": "#a0d7f4" },
+      "6":  { "$value": "#80c8ee", "$description": "dark-mode action and top category" },
+      "7":  { "$value": "#5fb6e2" },
+      "8":  { "$value": "#379ecc" },
+      "9":  { "$value": "#0085b5" },
+      "10": { "$value": "#00739f", "$description": "light-mode action and top category" },
+      "11": { "$value": "#005e83" },
+      "12": { "$value": "#023347" }
+    },
+    "danger": {
+      "3":  { "$value": "#ffe4e1" },
+      "9":  { "$value": "#c13c3b" },
+      "11": { "$value": "#972527" }
+    },
+    "danger-dark": {
+      "3":  { "$value": "#421c19" },
+      "9":  { "$value": "#e0605a" },
+      "11": { "$value": "#fb9890" }
+    },
+    "success": {
+      "3":  { "$value": "#ddf3e4" },
+      "9":  { "$value": "#2f8a55" },
+      "11": { "$value": "#1d5e38" }
+    },
+    "success-dark": {
+      "3":  { "$value": "#14301f" },
+      "11": { "$value": "#8fd6a8" }
+    },
+    "warning": {
+      "3":  { "$value": "#ffebc2" },
+      "9":  { "$value": "#b7791f" },
+      "11": { "$value": "#774b00" }
+    },
+    "warning-dark": {
+      "3":  { "$value": "#3a2a0c" },
+      "11": { "$value": "#f2c46b" }
+    },
+    "alpha": {
+      "$description": "Translucent primitives for the liquid-glass material. Contrast is proven on worst-case composites in design/contrast-pairs.txt, never on these values alone.",
+      "glass-light":     { "$value": "oklch(1 0 0 / 0.62)", "$description": "white at 62% over the light page" },
+      "glass-dark":      { "$value": "oklch(0.240 0.032 242.2 / 0.85)", "$description": "#11212D at 85% over the ink page" },
+      "rim-light":       { "$value": "oklch(1 0 0 / 0.75)" },
+      "rim-dark":        { "$value": "oklch(0.95 0.006 220 / 0.14)" },
+      "sheen-light":     { "$value": "oklch(1 0 0 / 0.9)" },
+      "sheen-dark":      { "$value": "oklch(0.95 0.006 220 / 0.22)" },
+      "scrim":           { "$value": "oklch(0.18 0.025 231 / 0.5)" }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "$description": "4px base on an 8pt iOS rhythm. Steps used by this screen only.",
+    "0":  { "$value": "0px" },
+    "1":  { "$value": "2px" },
+    "2":  { "$value": "4px" },
+    "3":  { "$value": "8px" },
+    "4":  { "$value": "12px" },
+    "5":  { "$value": "16px" },
+    "6":  { "$value": "20px" },
+    "7":  { "$value": "24px" },
+    "8":  { "$value": "32px" },
+    "9":  { "$value": "40px" },
+    "10": { "$value": "56px" },
+    "11": { "$value": "72px" }
+  },
+  "size": {
+    "$type": "dimension",
+    "control": {
+      "md": { "$value": "44px" },
+      "lg": { "$value": "50px", "$description": "iOS large button height" }
+    },
+    "target": { "min": { "$value": "44px" } },
+    "meter": { "$value": "6px" },
+    "content": { "max": { "$value": "34rem", "$description": "the dashboard is one column on the Mac too" } }
+  },
+  "radius": {
+    "$type": "dimension",
+    "0":    { "$value": "0px" },
+    "sm":   { "$value": "10px" },
+    "xl":   { "$value": "30px", "$description": "concentric with the iPhone screen corner" },
+    "full": { "$value": "9999px" }
+  },
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "hairline": { "$value": "1px" }
+    }
+  },
+  "blur": {
+    "$type": "dimension",
+    "glass": { "$value": "28px" }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "display": {
+        "$value": ["Schibsted Grotesk Variable", "Schibsted Grotesk", "-apple-system", "system-ui", "sans-serif"],
+        "$description": "The hero number and the month label only. Self-hosted (OFL)."
+      },
+      "text": {
+        "$value": ["-apple-system", "BlinkMacSystemFont", "system-ui", "Segoe UI", "sans-serif"],
+        "$description": "SF Pro on iPhone and Mac on purpose: the screen is opened from Apple Pay and must read like the OS."
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular":  { "$value": 400 },
+      "medium":   { "$value": 500 },
+      "semibold": { "$value": 600 },
+      "bold":     { "$value": 700 },
+      "heavy":    { "$value": 800 }
+    }
+  },
+  "duration": {
+    "$type": "duration",
+    "press":    { "$value": "90ms" },
+    "fast":     { "$value": "160ms" },
+    "base":     { "$value": "240ms" },
+    "sheet":    { "$value": "560ms" },
+    "numeral":  { "$value": "720ms" },
+    "stagger":  { "$value": "40ms" }
+  },
+  "ease": {
+    "$type": "cubicBezier",
+    "standard": { "$value": [0.2, 0, 0, 1] },
+    "enter":    { "$value": [0.16, 1, 0.3, 1], "$description": "GSAP equivalent: expo.out" },
+    "press":    { "$value": [0.3, 0, 0.2, 1] }
+  }
+}

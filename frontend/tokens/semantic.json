@@ -1,0 +1,140 @@
+{
+  "$description": "Semantic tokens, light mode. UI code references ONLY these and component tokens.",
+  "color": {
+    "$type": "color",
+    "surface": {
+      "base":    { "$value": "{color.neutral.1}", "$description": "page background" },
+      "raised":  { "$value": "{color.white}", "$description": "solid panels" },
+      "sunken":  { "$value": "{color.neutral.2}", "$description": "skeleton wells" },
+      "overlay": { "$value": "{color.white}" },
+      "glass":   { "$value": "{color.neutral.2}", "$description": "SOLID fallback of the glass sheet: prefers-reduced-transparency and no backdrop-filter. Never translucent." },
+      "inverse": { "$value": "{color.neutral.12}" }
+    },
+    "text": {
+      "primary":        { "$value": "{color.neutral.12}", "$description": "the hero number, row names" },
+      "secondary":      { "$value": "{color.neutral.11}", "$description": "row amounts, body" },
+      "tertiary":       { "$value": "{color.neutral.10}", "$description": "month label, captions; >= 4.5:1 on every surface and glass composite" },
+      "disabled":       { "$value": "{color.neutral.8}" },
+      "on-action":      { "$value": "{color.white}" },
+      "on-inverse":     { "$value": "{color.neutral.1}" },
+      "on-destructive": { "$value": "{color.white}" },
+      "link":           { "$value": "{color.brand.11}" }
+    },
+    "border": {
+      "subtle": { "$value": "{color.neutral.4}", "$description": "row dividers" },
+      "strong": { "$value": "{color.neutral.8}" },
+      "focus":  { "$value": "{color.brand.10}" }
+    },
+    "action": {
+      "primary":           { "$value": "{color.brand.10}" },
+      "primary-hover":     { "$value": "{color.brand.11}" },
+      "primary-pressed":   { "$value": "{color.brand.12}" },
+      "secondary":         { "$value": "{color.neutral.3}" },
+      "secondary-hover":   { "$value": "{color.neutral.4}" },
+      "secondary-pressed": { "$value": "{color.neutral.5}" },
+      "destructive":       { "$value": "{color.danger.9}" },
+      "destructive-hover": { "$value": "{color.danger.11}" }
+    },
+    "status": {
+      "success": { "fill": { "$value": "{color.success.9}" }, "surface": { "$value": "{color.success.3}" }, "text": { "$value": "{color.success.11}" } },
+      "warning": { "fill": { "$value": "{color.warning.9}" }, "surface": { "$value": "{color.warning.3}" }, "text": { "$value": "{color.warning.11}" } },
+      "danger":  { "fill": { "$value": "{color.danger.9}" },  "surface": { "$value": "{color.danger.3}" },  "text": { "$value": "{color.danger.11}" } },
+      "info":    { "fill": { "$value": "{color.brand.9}" },   "surface": { "$value": "{color.brand.2}" },   "text": { "$value": "{color.brand.11}" } }
+    },
+    "glass": {
+      "fill":  { "$value": "{color.alpha.glass-light}", "$description": "translucent tint under backdrop-filter" },
+      "rim":   { "$value": "{color.alpha.rim-light}", "$description": "1px edge" },
+      "sheen": { "$value": "{color.alpha.sheen-light}", "$description": "inset top highlight, the specular edge" }
+    },
+    "chart": {
+      "$description": "Category meters, ranked: 1 = the biggest category (accent), then slate steps; 'none' = Sin categoría.",
+      "1":     { "$value": "{color.brand.10}" },
+      "2":     { "$value": "{color.neutral.10}" },
+      "3":     { "$value": "{color.neutral.8}" },
+      "4":     { "$value": "{color.neutral.7}" },
+      "none":  { "$value": "{color.neutral.6}" },
+      "track": { "$value": "{color.neutral.4}" }
+    },
+    "backdrop": {
+      "$description": "Bands painted BEHIND the glass sheet, one per category, width = its share. Kept light so dark text on the glass composite stays AA (see contrast-pairs.txt).",
+      "1":    { "$value": "{color.brand.4}" },
+      "2":    { "$value": "{color.neutral.6}" },
+      "3":    { "$value": "{color.neutral.5}" },
+      "4":    { "$value": "{color.neutral.4}" },
+      "none": { "$value": "{color.neutral.3}" }
+    },
+    "focus":     { "$value": "{color.brand.10}" },
+    "selection": { "$value": "{color.brand.3}" },
+    "scrim":     { "$value": "{color.alpha.scrim}" },
+    "skeleton":  { "$value": "{color.neutral.3}" }
+  },
+  "space": {
+    "$type": "dimension",
+    "inset": {
+      "row":   { "$value": "{space.4}" },
+      "sheet": { "$value": "{space.6}" }
+    },
+    "stack": {
+      "xs": { "$value": "{space.2}" },
+      "sm": { "$value": "{space.3}" },
+      "md": { "$value": "{space.5}" },
+      "lg": { "$value": "{space.8}" },
+      "xl": { "$value": "{space.10}" }
+    },
+    "inline": {
+      "sm": { "$value": "{space.3}" },
+      "md": { "$value": "{space.5}" }
+    },
+    "margin": {
+      "page": { "$value": "clamp(1rem, 5.3vw, 1.5rem)", "$description": "20px on a 375-390pt iPhone" }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sheet":    { "$value": "{radius.xl}" },
+    "control":  { "$value": "{radius.full}", "$description": "capsule buttons, as iOS 26" },
+    "meter":    { "$value": "{radius.full}" },
+    "skeleton": { "$value": "{radius.sm}" }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "glass": {
+      "$value": [
+        { "offsetX": "0px", "offsetY": "1px", "blur": "2px", "spread": "0px", "color": "oklch(0.3 0.03 240 / 0.06)" },
+        { "offsetX": "0px", "offsetY": "12px", "blur": "32px", "spread": "-8px", "color": "oklch(0.3 0.03 240 / 0.16)" }
+      ]
+    }
+  },
+  "typography": {
+    "$type": "typography",
+    "$description": "Operate scale, ratio ~1.2 on a 17px iOS body. The numeral sits outside the scale on purpose: it is the screen's one bold move.",
+    "numeral": {
+      "$value": { "fontFamily": "{font.family.display}", "fontSize": "clamp(4.25rem, 19cqi, 8.5rem)", "fontWeight": "{font.weight.heavy}", "lineHeight": 0.92, "letterSpacing": "-0.055em" },
+      "$description": "Hero month total up to 8 characters ($450.000). Needs container-type: inline-size on the hero. >= 4x body on a phone."
+    },
+    "numeral-long": {
+      "$value": { "fontFamily": "{font.family.display}", "fontSize": "clamp(3.5rem, 15cqi, 7rem)", "fontWeight": "{font.weight.heavy}", "lineHeight": 0.92, "letterSpacing": "-0.05em" },
+      "$description": "9+ characters ($1.250.000)."
+    },
+    "title": {
+      "$value": { "fontFamily": "{font.family.display}", "fontSize": "1.25rem", "fontWeight": "{font.weight.bold}", "lineHeight": 1.2, "letterSpacing": "-0.01em" },
+      "$description": "sheet heading 'Por categoría', state headings"
+    },
+    "body": {
+      "$value": { "fontFamily": "{font.family.text}", "fontSize": "1.0625rem", "fontWeight": "{font.weight.regular}", "lineHeight": 1.4, "letterSpacing": "0" },
+      "$description": "17px, the iOS body size"
+    },
+    "amount": {
+      "$value": { "fontFamily": "{font.family.text}", "fontSize": "1.0625rem", "fontWeight": "{font.weight.semibold}", "lineHeight": 1.3, "letterSpacing": "0" },
+      "$description": "row amounts; set font-variant-numeric: tabular-nums"
+    },
+    "label": {
+      "$value": { "fontFamily": "{font.family.text}", "fontSize": "1.0625rem", "fontWeight": "{font.weight.semibold}", "lineHeight": 1.2, "letterSpacing": "0" },
+      "$description": "button label"
+    },
+    "caption": {
+      "$value": { "fontFamily": "{font.family.text}", "fontSize": "0.9375rem", "fontWeight": "{font.weight.medium}", "lineHeight": 1.35, "letterSpacing": "0" },
+      "$description": "15px: the month label above the number, state body"
+    }
+  }
+}

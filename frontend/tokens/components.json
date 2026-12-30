@@ -1,0 +1,89 @@
+{
+  "$description": "Component tokens for the dashboard. Alias semantics only.",
+  "glass-sheet": {
+    "bg": {
+      "$type": "color",
+      "$value": "{color.glass.fill}"
+    },
+    "bg-fallback": {
+      "$type": "color",
+      "$value": "{color.surface.glass}"
+    },
+    "rim": {
+      "$type": "color",
+      "$value": "{color.glass.rim}"
+    },
+    "sheen": {
+      "$type": "color",
+      "$value": "{color.glass.sheen}"
+    },
+    "blur": {
+      "$type": "dimension",
+      "$value": "{blur.glass}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.sheet}"
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": "{space.inset.sheet}"
+    }
+  },
+  "category-row": {
+    "divider": {
+      "$type": "color",
+      "$value": "{color.border.subtle}"
+    },
+    "padding-y": {
+      "$type": "dimension",
+      "$value": "{space.inset.row}"
+    },
+    "meter-height": {
+      "$type": "dimension",
+      "$value": "{size.meter}"
+    },
+    "meter-track": {
+      "$type": "color",
+      "$value": "{color.chart.track}"
+    }
+  },
+  "button": {
+    "hairline": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.action.primary}"
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.text.link}"
+      },
+      "bg-pressed": {
+        "$type": "color",
+        "$value": "{color.selection}"
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "{size.control.lg}"
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{radius.control}"
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{border.width.hairline}"
+      }
+    }
+  },
+  "skeleton": {
+    "bg": {
+      "$type": "color",
+      "$value": "{color.skeleton}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.skeleton}"
+    }
+  }
+}
