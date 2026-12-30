@@ -1,0 +1,117 @@
+openapi: 3.0.3
+info:
+  title: Finance Tracker API
+  version: 1.0.0
+paths:
+  /api/dashboard/:
+    get:
+      operationId: dashboard_retrieve
+      tags:
+      - dashboard
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardSummary'
+          description: ''
+  /api/expenses/shortcut/:
+    post:
+      operationId: expenses_shortcut_create
+      tags:
+      - expenses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShortcutExpense'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShortcutExpense'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShortcutExpense'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShortcutExpense'
+          description: ''
+components:
+  schemas:
+    CategoryTotal:
+      type: object
+      properties:
+        category:
+          type: string
+          nullable: true
+        total:
+          type: integer
+      required:
+      - category
+      - total
+    DashboardSummary:
+      type: object
+      properties:
+        month_total:
+          type: integer
+        category_totals:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryTotal'
+      required:
+      - category_totals
+      - month_total
+    ShortcutExpense:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        amount:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        merchant:
+          type: string
+          maxLength: 250
+        occurred_at:
+          type: string
+          format: date-time
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+      required:
+      - amount
+      - id
+      - merchant
+      - occurred_at
+      - source
+    SourceEnum:
+      enum:
+      - shortcut
+      - email
+      - manual
+      type: string
+      description: |-
+        * `shortcut` - iOS Shortcut
+        * `email` - Email
+        * `manual` - Manual
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"

@@ -1,8 +1,10 @@
 import os
 import subprocess
 import sys
+from io import StringIO
 from pathlib import Path
 
+from django.core.management import call_command
 from django.core.management.utils import get_random_secret_key
 from django.test import SimpleTestCase
 
@@ -78,3 +80,18 @@ class ProductionSettingsTests(SimpleTestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("probe-500-error", result.stderr)
+
+
+class OpenAPISchemaTests(SimpleTestCase):
+    def test_committed_schema_matches_the_api(self):
+        generated = StringIO()
+        call_command("spectacular", "--validate", "--fail-on-warn", stdout=generated)
+
+        committed = (BASE_DIR / "schema.yml").read_text()
+
+        self.assertEqual(
+            generated.getvalue(),
+            committed,
+            "schema.yml is out of date: run "
+            "python manage.py spectacular --file schema.yml --validate --fail-on-warn",
+        )
