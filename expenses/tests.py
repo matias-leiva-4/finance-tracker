@@ -482,6 +482,20 @@ class DashboardSummaryMonthTests(APITestCase):
             [{"category": "Food", "total": 1000}],
         )
 
+    def test_equal_totals_are_ordered_by_category_name(self):
+        zeta = Category.objects.create(name="Zeta")
+        alfa = Category.objects.create(name="Alfa")
+        self.create_expense(1000, zeta)
+        self.create_expense(1000, alfa)
+
+        self.assertEqual(
+            self.get_summary()["category_totals"],
+            [
+                {"category": "Alfa", "total": 1000},
+                {"category": "Zeta", "total": 1000},
+            ],
+        )
+
 
 class RootUrlHandoffTests(TestCase):
     def test_login_redirects_to_root(self):
