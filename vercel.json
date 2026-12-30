@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "django": {
+      "root": ".",
+      "framework": "django"
+    },
+    "web": {
+      "root": "frontend/",
+      "framework": "vite",
+      "installCommand": "npm ci",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
+      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": { "service": "django" } },
+    { "source": "/admin/:path*", "destination": { "service": "django" } },
+    { "source": "/accounts/:path*", "destination": { "service": "django" } },
+    { "source": "/static/:path*", "destination": { "service": "django" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}
