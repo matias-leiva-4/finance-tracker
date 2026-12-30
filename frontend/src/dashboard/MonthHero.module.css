@@ -32,7 +32,8 @@
   color: var(--color-text-primary);
 }
 
-.numeral {
+.numeral,
+.unavailable {
   font-family: var(--typography-numeral-family);
   font-size: var(--typography-numeral-size);
   font-weight: var(--typography-numeral-weight);
@@ -46,6 +47,12 @@
   font-weight: var(--typography-numeral-long-weight);
   line-height: var(--typography-numeral-long-lh);
   letter-spacing: var(--typography-numeral-long-tracking);
+}
+
+/* The decorative dash in the error state: the hero's scale, a quieter ink. */
+.unavailable {
+  display: block;
+  color: var(--color-text-tertiary);
 }
 
 /* No shimmer: a still block the height of the numeral. */

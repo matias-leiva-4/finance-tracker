@@ -34,7 +34,10 @@ export function DashboardScreen() {
           />
         </>
       ) : (
-        <LoadError onRetry={() => void refetch()} retrying={isFetching} />
+        <>
+          <MonthHero month={month} total={null} />
+          <LoadError onRetry={() => void refetch()} retrying={isFetching} />
+        </>
       )}
     </main>
   );

@@ -56,7 +56,9 @@ describe("DashboardScreen", () => {
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
-  it("shows the error with no amount, and Reintentar refetches until the data renders", async () => {
+  it("keeps the hero shape on error: label, a decorative dash, the message, no amount, and Reintentar refetches", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 30, 12));
     serveDashboard(500);
 
     renderWithClient(<DashboardScreen />);
@@ -64,6 +66,14 @@ describe("DashboardScreen", () => {
     expect(
       await screen.findByText("No pudimos cargar tus gastos"),
     ).toBeInTheDocument();
+    expect(screen.getByText("Gastado en diciembre")).toBeInTheDocument();
+    // The poster-scale dash stands where the number goes, hidden from assistive tech.
+    const dash = screen.getByText("—");
+    expect(dash.closest('[aria-hidden="true"]')).not.toBeNull();
+    // Screen readers still hear the message.
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "No pudimos cargar tus gastos",
+    );
     expect(
       screen.getByText("Revisa tu conexión e intenta de nuevo."),
     ).toBeInTheDocument();

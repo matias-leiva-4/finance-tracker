@@ -6,12 +6,26 @@ const LONG_NUMERAL_LENGTH = 9;
 
 type MonthHeroProps = {
   month: string;
-  /** Undefined while loading. */
-  total: number | undefined;
+  /** Undefined while loading, null when the month could not load. */
+  total: number | null | undefined;
 };
 
 /** The memorable thing: the month label and the month total at poster scale, in one heading. */
 export function MonthHero({ month, total }: MonthHeroProps) {
+  if (total === null) {
+    // The error keeps the hero's shape without inventing a number. The message (LoadError) is the heading.
+    return (
+      <div className={styles.hero}>
+        <div className={styles.heading}>
+          <span className={styles.label}>Gastado en {month}</span>
+          <span className={styles.unavailable} aria-hidden="true">
+            —
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   const formatted = total === undefined ? undefined : formatCLP(total);
   const numeralClass =
     formatted !== undefined && formatted.length >= LONG_NUMERAL_LENGTH
