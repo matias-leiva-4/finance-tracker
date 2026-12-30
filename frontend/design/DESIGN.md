@@ -45,12 +45,12 @@ screens were measured with `shoot.py --profile` (stepbro.site, Tenpo, Fintual, M
 |---|---|---|
 | Immediate | Busy | one number at poster scale; no cards, charts or badges competing |
 | Calm, private | Alarming, gamified | owner's ink and slate; one celeste accent for the biggest category and the one action; no red or green for money |
-| Native to the iPhone | Web template | SF Pro for UI text, capsule controls, a glass sheet with a 30 px radius concentric with the screen corner |
+| Native to the iPhone | Web template | Montserrat for UI text (the owner's choice, §3), capsule controls, a glass sheet with a 30 px radius concentric with the screen corner |
 
 **Direction: "Tinta y vidrio" (ink and glass)** — the typographic gravity of a newspaper's one-fact front page ×
 the owner's blue-slate ink palette × an iOS 26 glass sheet that the month's categories shine through.
 
-The month total is set in Schibsted Grotesk Heavy at poster scale, flush left, on the owner's darkest ink
+The month total is set in Bebas Neue at poster scale, flush left, on the owner's darkest ink
 (`#06141B`). Below it, one liquid-glass sheet holds the breakdown: a ranked list, a name and an amount per row, and a
 thin meter showing that category's share of the month. Behind the sheet, invisible as shapes, sit vertical bands, one
 per category, as wide as its share and coloured by rank (celeste for the biggest, then the owner's slates). The glass
@@ -156,23 +156,25 @@ tertiary is never used for paragraphs.
 
 | Role | Family | Why this face | Weights loaded |
 |---|---|---|---|
-| Display (the number, sheet title) | **Schibsted Grotesk** (OFL, variable) | a news grotesk drawn for headlines: heavy weights with tight, upright figures, so the total reads like a front-page fact; grotesk is the market's unanimous class; not on the watch list | 700, 800 (variable) |
-| Text / UI | **SF Pro via `-apple-system`** | on purpose (platform exception): the screen is opened from Apple Pay and should read like the OS around it; Dynamic-Type-like sizes; Mac gets SF too | system |
+| Display (the number, the error dash, the sheet title) | **Bebas Neue** (OFL-1.1, `@fontsource/bebas-neue`) | the owner's choice (2026-12-30, from four sampled pairings: "dale, usemos Bebas Neue + Montserrat"). A condensed display face with one weight and capitals only: the total stands tall and narrow, so it reads at poster scale in less width; its figures are tabular (every 8-character total is 2.988 em) | 400 only, Latin; `font-synthesis: none` so the browser never fakes a bold |
+| Text / UI | **Montserrat** (OFL-1.1, `@fontsource-variable/montserrat`) | the owner's choice, fixed by the owner with the display face; it replaces the earlier "SF on purpose" reason (the screen no longer imitates the OS). A geometric sans that pairs with Bebas Neue's geometry; it has lining tabular figures (`lining-nums tabular-nums` on amounts and shares). It is wider than SF, checked with long names at 320 px | variable 100–900, Latin subset only (40 KB); 400, 500, 600 and 700 used |
 
-**Scale:** Operate, ratio ≈ 1.2 on a 17 px iOS body. The numeral is outside the scale: it is the one bold move.
+**Scale:** Operate, ratio ≈ 1.2 on a 17 px Montserrat body. The numeral is outside the scale: it is the one bold move.
 
 | Token | Size | Line-height | Tracking | Use |
 |---|---|---|---|---|
-| `typography.numeral` | `clamp(min(4.25rem, 22cqi), 19cqi, 8.5rem)` | 0.92 | −0.055em | month total up to 8 characters (`$450.000`); ≥ 4× body on a phone |
-| `typography.numeral-long` | `clamp(min(3.5rem, 17.5cqi), 15cqi, 7rem)` | 0.92 | −0.05em | 9+ characters (`$1.250.000`) — T4 picks by `formatted.length` |
-| `typography.title` | 20 px | 1.2 | −0.01em | "Por categoría", state headings |
+| `typography.numeral` | `clamp(2.5rem, 30cqi, 10.25rem)`, Bebas 400 | 0.92 | 0 | month total up to 8 characters (`$450.000`): 86 px at 320, 100 px at 375, 163 px on the Mac. Proportional to the hero width, about 100 px at 375 by the owner's word: "y tambien haria un poco mas pequeño lo gastado en el mes, si resalta harto, pero unos px mas pequeños estaria bien" |
+| `typography.numeral-long` | `clamp(2rem, 24cqi, 8.25rem)`, Bebas 400 | 0.92 | 0 | 9+ characters (`$1.250.000`), picked by `formatted.length`; `$12.500.000` is 273 px in the 286 px hero at 320 |
+| `typography.title` | 20 px Montserrat bold | 1.2 | −0.01em | state headings ("No pudimos cargar tus gastos") |
+| `typography.sheet-title` | 26 px Bebas 400 | 1 | 0.02em | "Por categoría", shown in capitals by the face; the text stays sentence case |
+| `typography.heading` | 28 px Montserrat bold | 1.15 | −0.01em | the Django login `h1` "Iniciar sesión", sentence case (owner: "no me gusta como se ve el iniciar sesion tan grande lo haria mas pequeño usaria Montserrat") |
 | `typography.body` | 17 px | 1.4 | 0 | row names, state body |
-| `typography.amount` | 17 px semibold | 1.3 | 0 | row amounts, with `font-variant-numeric: tabular-nums` |
+| `typography.amount` | 17 px semibold | 1.3 | 0 | row amounts, with `font-variant-numeric: lining-nums tabular-nums` |
 | `typography.label` | 17 px semibold | 1.2 | 0 | button |
 | `typography.caption` | 15 px medium | 1.35 | 0 | month label |
 
 **Rules:** `cqi` needs `container-type: inline-size` on the hero wrapper. The number never wraps (`white-space:
-nowrap`). Fallback face is `-apple-system` at the same weight, so a font failure still looks deliberate. Sentence
+nowrap`). Both stacks fall back to the system face (`-apple-system`, `system-ui`), so a font failure still reads; Bebas Neue's line height is set for its glyphs (cap and `$` reach 0.745 em), so a fallback may sit differently in the clip box. Sentence
 case everywhere; es-CL month names are lowercase (`diciembre`).
 
 ## 4. Spacing, sizing, layout
@@ -293,8 +295,10 @@ Amounts: always `Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP"
   `prefers-color-scheme: dark` unless `data-theme="light"`, or always with `data-theme="dark"` on `<html>`.
 - Set `<meta name="color-scheme" content="light dark">` and `<meta name="theme-color">` per scheme
   (`surface.base`); `viewport-fit=cover` for the safe-area insets.
-- Font: self-host Schibsted Grotesk (e.g. `@fontsource-variable/schibsted-grotesk`, latin subset). The dependency
-  goes in `frontend/package.json`, which T2 owns — T4 adds it.
+- Fonts are self-hosted, never from a font CDN. React: `@fontsource/bebas-neue/latin-400.css`, and one `@font-face`
+  in `src/styles/global.css` for Montserrat's variable Latin file (the package's own CSS would ship every subset).
+  Django's login page cannot read `node_modules`, so `expenses/static/expenses/fonts/` holds the same Montserrat
+  file and its `OFL.txt`, loaded from `login.css` with `font-display: swap`. The login page uses no Bebas Neue.
 
 ## 10. Never list
 
@@ -348,8 +352,7 @@ Built in `frontend/src/dashboard/` and reviewed on 2026-12-30 from the review da
 - The backdrop bands sit exactly behind the sheet instead of starting `space.7` above it: above the glass they would
   show as sharp stripes, and §1 says the bands are "invisible as shapes".
 - Under a failed **refetch** the last good data stays on screen; the error state is only for "no data at all".
-- The sheet title uses Schibsted Grotesk, as §3 and `typography.title` say. The T4 brief said "only for the number";
-  §3 and the tokens were followed.
+- The sheet title uses the display face, as §3 says (since decision 6: Bebas Neue, `typography.sheet-title`).
 
 **Owner decisions after the first review (2026-12-30).** These supersede §2 (`glass.fill` 85 %) and §4 (the sheet
 "runs to the bottom edge" and the error row) where they disagree.
@@ -387,6 +390,13 @@ Built in `frontend/src/dashboard/` and reviewed on 2026-12-30 from the review da
    (M4); the meter width is tested (M6); a real category named "Sin categoría" no longer shares a React key with the
    uncategorized row (M7).
 
+6. **Typeface: Bebas Neue + Montserrat** (owner, 2026-12-30, column B of the sampled pairings): "dale, usemos Bebas
+   Neue + Montserrat, pero no me gusta como se ve el iniciar sesion tan grande lo haria mas pequeño usaria Montserrat".
+   Montserrat is a brand choice the owner fixed, not a default. Bebas Neue sets the total, the error dash and "Por
+   categoría"; Montserrat everything else, and the whole login page, whose `h1` "Iniciar sesión" is now 28 px bold in
+   sentence case. And on the total: "y tambien haria un poco mas pequeño lo gastado en el mes, si resalta harto, pero
+   unos px mas pequeños estaria bien" — about 100 px at 375 px, proportional at other widths.
+
 **Gate 14 (studio crit), scored alone:** `crit_board.py` found no earlier scored page to compare with. Rescored after
 the glass went to 65 %.
 
@@ -395,7 +405,7 @@ the glass went to 65 %.
 | Idea | 4 | the glass glows with the month's own spending mix; only this data can light it |
 | Memorability | 4 | three seconds on it leaves "a huge white number on ink" |
 | Imagery & craft | 4 | at 65 % the dark glass glows celeste under the biggest category and grey under the rest; the sheet ends with its content; the faintest meters (`chart.4`, `chart.none`) stay low-contrast against the track |
-| Type & rhythm | 4 | heavy news grotesk against SF, a 4.5–6.9× scale jump, a quieter even list below |
+| Type & rhythm | 4 | tall condensed Bebas against round Montserrat, a 5.9× scale jump at 375 px, a quieter even list below |
 | Completeness | 5 | every string is real es-CL copy; all four states are built, and every share is written, not only drawn |
 | Interaction | 3 | an Operate read-out (I2): retry and press feedback are the only interactions, by design |
 | **Total** | **24 / 30** | rescored after V1: unchanged. The written share and the fixes make the screen more correct, not more memorable; below A+ only because interaction is I2 by design (was 23 at 85 % and 82 %) |
