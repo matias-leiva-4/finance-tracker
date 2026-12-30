@@ -75,11 +75,13 @@
 
 .title {
   margin: 0 0 var(--space-3);
-  font-family: var(--typography-title-family);
-  font-size: var(--typography-title-size);
-  font-weight: var(--typography-title-weight);
-  line-height: var(--typography-title-lh);
-  letter-spacing: var(--typography-title-tracking);
+  font-family: var(--typography-sheet-title-family);
+  font-size: var(--typography-sheet-title-size);
+  font-weight: var(--typography-sheet-title-weight);
+  line-height: var(--typography-sheet-title-lh);
+  letter-spacing: var(--typography-sheet-title-tracking);
+  /* Bebas Neue has one weight: never let the browser fake a bold. */
+  font-synthesis: none;
   color: var(--color-text-primary);
 }
 
@@ -121,7 +123,7 @@
   font-size: var(--typography-caption-size);
   font-weight: var(--font-weight-regular);
   line-height: var(--typography-caption-lh);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-text-secondary);
 }
 
@@ -130,7 +132,7 @@
   font-size: var(--typography-amount-size);
   font-weight: var(--typography-amount-weight);
   line-height: var(--typography-amount-lh);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   text-align: end;
   white-space: nowrap;
   color: var(--color-text-secondary);

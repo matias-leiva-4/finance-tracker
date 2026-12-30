@@ -14,7 +14,8 @@
     "gen:api": "openapi-typescript ../schema.yml -o src/api/schema.d.ts"
   },
   "dependencies": {
-    "@fontsource-variable/schibsted-grotesk": "^6.0.2",
+    "@fontsource-variable/montserrat": "^6.0.2",
+    "@fontsource/bebas-neue": "^6.0.1",
     "@gsap/react": "^2.1.2",
     "@tanstack/react-query": "^5.109.0",
     "gsap": "^3.15.1",

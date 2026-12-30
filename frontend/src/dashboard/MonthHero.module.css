@@ -26,6 +26,13 @@
 }
 
 .numeral,
+.numeralLong,
+.unavailable {
+  /* Bebas Neue has one weight: never let the browser fake a bold. */
+  font-synthesis: none;
+}
+
+.numeral,
 .numeralLong {
   display: inline-block;
   white-space: nowrap;
