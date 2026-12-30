@@ -336,7 +336,7 @@ Built in `frontend/src/dashboard/` and reviewed on 2026-12-30 from the review da
 
 | Gate | Grade | One line |
 |---|---|---|
-| 0 Scripts | pass | `slop_lint.py frontend/src` grade **B** (3 MED, all `glassmorphism` on the one sheet: earned, the data bands sit behind it) · `contrast.py --pairs` exit 0, 22/22 AA · `shoot.py` exit 0 for loaded, empty and error, dark and light (error was exit 1 before decision 3) |
+| 0 Scripts | pass | `slop_lint.py frontend/src` grade **B** (3 MED, all `glassmorphism` on the one sheet: earned, the data bands sit behind it) · `contrast.py --pairs` exit 0, 17/17 AA (dark-glass tertiary and link pairs removed, §6) · `shoot.py` exit 0 for loaded, empty and error, dark and light (error was exit 1 before decision 3) |
 | 1 Brief & register honoured | A− | the number is the screen at 68 px on the phone (4.5× body) and 103 px on the Mac (6.9×); one entrance; press feedback |
 | 6 Accessibility | A− | one `h1` holds label and total; `role="meter"` per row named "Supermercado: 67 % del mes"; `aria-busy` + hidden "Cargando tus gastos…"; error in `role="alert"`; focus ring from `color.focus`; 50 px retry target; no sideways scroll at 375 px |
 | 13 Slop & originality | B+ | the glass is tinted by the month's own categories; nothing else competes with the number |
@@ -369,6 +369,19 @@ Built in `frontend/src/dashboard/` and reviewed on 2026-12-30 from the review da
 3. **Error state: "Mantener \"Gastado en\" + \"—\"".** The hero keeps its shape: the label "Gastado en {mes}" and a
    poster-scale em dash in `text.tertiary` at `typography.numeral`, `aria-hidden`. Below it the message (the `h1`, in
    `role="alert"`), the help line and "Reintentar". No amount is ever shown. `shoot.py` now exits 0 for error, dark and light.
+
+**Gate 14 (studio crit), scored alone:** `crit_board.py` found no earlier scored page to compare with. Rescored after
+the glass went to 65 %.
+
+| Axis | Score | Why |
+|---|---|---|
+| Idea | 4 | the glass glows with the month's own spending mix; only this data can light it |
+| Memorability | 4 | three seconds on it leaves "a huge white number on ink" |
+| Imagery & craft | 4 | at 65 % the dark glass glows celeste under the biggest category and grey under the rest; the sheet ends with its content; the faintest meters (`chart.4`, `chart.none`) stay low-contrast against the track |
+| Type & rhythm | 4 | heavy news grotesk against SF, a 4.5–6.9× scale jump, a quieter even list below |
+| Completeness | 5 | every string is real es-CL copy; all four states are built |
+| Interaction | 3 | an Operate read-out (I2): retry and press feedback are the only interactions, by design |
+| **Total** | **24 / 30** | below A+ only because interaction is I2 by design (was 23 at 85 % and 82 %) |
 
 **Studio test.** 1) A studio would sign the number and the restraint; the first change they would ask for is a stronger
 glow in dark mode. 2) Without a logo it reads as an iOS-native money app, not as any one competitor. 3) The month
