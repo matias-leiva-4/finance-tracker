@@ -20,7 +20,7 @@
   --color-action-secondary: #e3e9eb;
   --color-action-secondary-hover: #d9dfe2;
   --color-action-secondary-pressed: #CCD0CF;
-  --color-alpha-glass-dark: oklch(0.240 0.032 242.2 / 0.85); /* #11212D at 85% over the ink page */
+  --color-alpha-glass-dark: oklch(0.240 0.032 242.2 / 0.82); /* #11212D at 82% over the ink page: the most translucent value at which text.tertiary keeps 4.5:1 over the brightest band (owner chose "Más brillo", 2026-12-30) */
   --color-alpha-glass-light: oklch(1 0 0 / 0.62); /* white at 62% over the light page */
   --color-alpha-rim-dark: oklch(0.95 0.006 220 / 0.14);
   --color-alpha-rim-light: oklch(1 0 0 / 0.75);
@@ -254,7 +254,7 @@
   --color-chart-none: #4A5C6A;
   --color-chart-track: #253745;
   --color-focus: #80c8ee;
-  --color-glass-fill: oklch(0.240 0.032 242.2 / 0.85); /* translucent tint under backdrop-filter */
+  --color-glass-fill: oklch(0.240 0.032 242.2 / 0.82); /* translucent tint under backdrop-filter */
   --color-glass-rim: oklch(0.95 0.006 220 / 0.14); /* 1px edge */
   --color-glass-sheen: oklch(0.95 0.006 220 / 0.22); /* inset top highlight, the specular edge */
   --color-selection: #324553;
@@ -283,7 +283,7 @@
   --color-text-primary: #eaeff1; /* the hero number, row names */
   --color-text-secondary: #CCD0CF; /* row amounts, body */
   --color-text-tertiary: #9BA8AB; /* month label, captions; >= 4.5:1 on every surface and glass composite */
-  --glass-sheet-bg: oklch(0.240 0.032 242.2 / 0.85);
+  --glass-sheet-bg: oklch(0.240 0.032 242.2 / 0.82);
   --glass-sheet-bg-fallback: #11212D;
   --glass-sheet-rim: oklch(0.95 0.006 220 / 0.14);
   --glass-sheet-sheen: oklch(0.95 0.006 220 / 0.22);
@@ -321,7 +321,7 @@
     --color-chart-none: #4A5C6A;
     --color-chart-track: #253745;
     --color-focus: #80c8ee;
-    --color-glass-fill: oklch(0.240 0.032 242.2 / 0.85); /* translucent tint under backdrop-filter */
+    --color-glass-fill: oklch(0.240 0.032 242.2 / 0.82); /* translucent tint under backdrop-filter */
     --color-glass-rim: oklch(0.95 0.006 220 / 0.14); /* 1px edge */
     --color-glass-sheen: oklch(0.95 0.006 220 / 0.22); /* inset top highlight, the specular edge */
     --color-selection: #324553;
@@ -350,7 +350,7 @@
     --color-text-primary: #eaeff1; /* the hero number, row names */
     --color-text-secondary: #CCD0CF; /* row amounts, body */
     --color-text-tertiary: #9BA8AB; /* month label, captions; >= 4.5:1 on every surface and glass composite */
-    --glass-sheet-bg: oklch(0.240 0.032 242.2 / 0.85);
+    --glass-sheet-bg: oklch(0.240 0.032 242.2 / 0.82);
     --glass-sheet-bg-fallback: #11212D;
     --glass-sheet-rim: oklch(0.95 0.006 220 / 0.14);
     --glass-sheet-sheen: oklch(0.95 0.006 220 / 0.22);
