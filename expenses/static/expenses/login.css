@@ -1,0 +1,222 @@
+/*
+ * Django's login page in the "Tinta y vidrio" direction (frontend/design/DESIGN.md).
+ * Every value comes from tokens.css, which is linked before this file.
+ * It mirrors the dashboard: a small label over poster-scale type, flush left,
+ * then the sheet below it.
+ */
+
+/* Craft floor */
+:root {
+  color-scheme: light dark;
+  accent-color: var(--color-action-primary);
+  caret-color: var(--color-action-primary);
+  -webkit-text-size-adjust: 100%;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: var(--color-selection);
+  color: var(--color-text-primary);
+}
+
+:focus-visible {
+  outline: calc(var(--border-width-hairline) * 2) solid var(--color-focus);
+  outline-offset: var(--space-1);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button,
+label {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+body {
+  margin: var(--space-0);
+  min-block-size: 100dvh;
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  font-family: var(--typography-body-family);
+  font-size: var(--typography-body-size);
+  font-weight: var(--typography-body-weight);
+  line-height: var(--typography-body-lh);
+}
+
+p {
+  margin: var(--space-0);
+}
+
+/* Page */
+.login {
+  inline-size: 100%;
+  max-inline-size: var(--size-content-max);
+  margin-inline: auto;
+  padding-block: calc(env(safe-area-inset-top) + var(--space-10)) calc(env(safe-area-inset-bottom) + var(--space-8));
+  padding-inline: max(var(--space-margin-page), env(safe-area-inset-left)) max(var(--space-margin-page), env(safe-area-inset-right));
+}
+
+/* Hero: the same label-over-poster pair as "Gastado en diciembre" + the total */
+.login-head {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.login-product {
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--typography-caption-weight);
+  line-height: var(--typography-caption-lh);
+  color: var(--color-text-tertiary);
+}
+
+.login-title {
+  margin: var(--space-0);
+  font-family: var(--typography-numeral-long-family);
+  font-size: var(--typography-numeral-long-size);
+  font-weight: var(--typography-numeral-long-weight);
+  line-height: var(--typography-numeral-long-lh);
+  letter-spacing: var(--typography-numeral-long-tracking);
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
+
+/*
+ * The dashboard's sheet, in its solid material. DESIGN.md §1, principle 2: glass is used
+ * only where something sits behind it. On this page nothing does (no data bands), so a
+ * blur would change nothing on screen; the sheet uses the glass sheet's own solid fill,
+ * rim and sheen, which is also what the dashboard shows under prefers-reduced-transparency.
+ */
+.login-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-md);
+  margin-block-start: var(--space-8);
+  padding: var(--glass-sheet-padding);
+  border: var(--border-width-hairline) solid var(--glass-sheet-rim);
+  border-radius: var(--glass-sheet-radius);
+  background: var(--glass-sheet-bg-fallback);
+  box-shadow: inset 0 var(--border-width-hairline) 0 var(--glass-sheet-sheen), var(--shadow-glass);
+}
+
+/* Django's own messages, near the fields they are about */
+.login-alert {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-xs);
+  padding: var(--space-inset-row) var(--space-inline-md);
+  border-radius: var(--radius-sm);
+  background: var(--color-status-danger-surface);
+  color: var(--color-status-danger-text);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--typography-caption-weight);
+  line-height: var(--typography-caption-lh);
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-sm);
+}
+
+.login-field label {
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--typography-caption-weight);
+  line-height: var(--typography-caption-lh);
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+
+.login-field input {
+  inline-size: 100%;
+  min-block-size: var(--size-control-lg);
+  padding-inline: var(--space-inline-md);
+  border: var(--border-width-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  /* 17 px: at 16 px or more, iOS Safari does not zoom into the field */
+  font-size: var(--typography-body-size);
+  line-height: var(--typography-body-lh);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.login-field input:focus-visible {
+  border-color: var(--color-border-focus);
+  outline-offset: var(--space-0);
+}
+
+.login-field input[aria-invalid="true"] {
+  border-color: var(--color-status-danger-fill);
+}
+
+/* Keep autofilled fields on the page's own colours */
+.login-field input:-webkit-autofill {
+  -webkit-box-shadow: inset 0 0 0 var(--size-control-lg) var(--color-surface-base);
+  -webkit-text-fill-color: var(--color-text-primary);
+  caret-color: var(--color-text-primary);
+}
+
+.login-field-error {
+  color: var(--color-status-danger-text);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--typography-caption-weight);
+  line-height: var(--typography-caption-lh);
+}
+
+/* The one action */
+.login-submit {
+  min-block-size: var(--size-control-lg);
+  margin-block-start: var(--space-stack-sm);
+  padding-inline: var(--space-7);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-action-primary);
+  color: var(--color-text-on-action);
+  font-family: var(--typography-label-family);
+  font-size: var(--typography-label-size);
+  font-weight: var(--typography-label-weight);
+  line-height: var(--typography-label-lh);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-press);
+}
+
+@media (hover: hover) {
+  .login-submit:hover {
+    background: var(--color-action-primary-hover);
+  }
+}
+
+/* Press feedback, the only motion on the page (R2) */
+.login-submit:active {
+  background: var(--color-action-primary-pressed);
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-submit,
+  .login-field input {
+    transition: none;
+  }
+
+  .login-submit:active {
+    transform: none;
+  }
+}

@@ -1,18 +1,43 @@
-<!DOCTYPE html>
-<html lang="es">
+{% load static %}<!DOCTYPE html>
+<html lang="es-CL">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Iniciar sesión</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>Iniciar sesión · Finanzas</title>
+    <link rel="stylesheet" href="{% static "tokens.css" %}">
+    <link rel="stylesheet" href="{% static "expenses/login.css" %}">
 </head>
 <body>
-    <h1>Iniciar sesión</h1>
+    <main class="login">
+        <header class="login-head">
+            <p class="login-product">Finanzas</p>
+            <h1 class="login-title">Iniciar sesión</h1>
+        </header>
 
-    <form method="post" action="{% url 'login' %}">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <input type="hidden" name="next" value="{{ next }}">
-        <button type="submit">Iniciar sesión</button>
-    </form>
+        <form class="login-sheet" method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="login-alert" role="alert">
+                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% for field in form %}
+            <div class="login-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div class="login-field-error" id="{{ field.auto_id }}_error">
+                    {% for error in field.errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <input type="hidden" name="next" value="{{ next }}">
+            <button class="login-submit" type="submit">Entrar</button>
+        </form>
+    </main>
 </body>
 </html>

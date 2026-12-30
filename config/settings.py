@@ -114,6 +114,9 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# The compiled design tokens are shared with the React app; Django's login page
+# links the same file so both stay in step.
+STATICFILES_DIRS = [BASE_DIR / "frontend" / "tokens" / "build"]
 
 
 # Email

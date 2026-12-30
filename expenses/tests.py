@@ -1,8 +1,13 @@
+import tempfile
 from datetime import UTC, timedelta
+from html.parser import HTMLParser
+from pathlib import Path
 
 from django.contrib.auth.models import User
+from django.core.management import call_command
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.templatetags.static import static
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
@@ -514,3 +519,131 @@ class RootUrlHandoffTests(TestCase):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 404)
+
+
+class _LoginPageParser(HTMLParser):
+    """Collects the elements the login page tests look at."""
+
+    def __init__(self):
+        super().__init__()
+        self.html_lang = None
+        self.stylesheets = []
+        self.inputs = {}
+        self.labels = {}
+        self.buttons = []
+        self.alerts = []
+        self._label_for = None
+        self._button = None
+        self._alert_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "html":
+            self.html_lang = attrs.get("lang")
+        elif tag == "link" and attrs.get("rel") == "stylesheet":
+            self.stylesheets.append(attrs.get("href"))
+        elif tag == "input":
+            self.inputs[attrs.get("name")] = attrs
+        elif tag == "label":
+            self._label_for = attrs.get("for")
+            self.labels[self._label_for] = ""
+        elif tag == "button":
+            self._button = {"attrs": attrs, "text": ""}
+        if self._alert_depth:
+            self._alert_depth += 1
+        elif attrs.get("role") == "alert":
+            self._alert_depth = 1
+            self.alerts.append("")
+
+    def handle_endtag(self, tag):
+        if tag == "label":
+            self._label_for = None
+        elif tag == "button" and self._button is not None:
+            self._button["text"] = self._button["text"].strip()
+            self.buttons.append(self._button)
+            self._button = None
+        if self._alert_depth:
+            self._alert_depth -= 1
+
+    def handle_data(self, data):
+        if self._label_for is not None:
+            self.labels[self._label_for] += data.strip()
+        if self._button is not None:
+            self._button["text"] += data
+        if self._alert_depth:
+            self.alerts[-1] += data
+
+
+def parse_login_page(response):
+    parser = _LoginPageParser()
+    parser.feed(response.content.decode())
+    return parser
+
+
+class LoginPageTests(TestCase):
+    def test_page_uses_the_design_tokens_and_spanish_chile(self):
+        response = self.client.get(reverse("login"))
+
+        self.assertEqual(response.status_code, 200)
+        page = parse_login_page(response)
+        self.assertEqual(page.html_lang, "es-CL")
+        self.assertIn(static("tokens.css"), page.stylesheets)
+        self.assertIn(static("expenses/login.css"), page.stylesheets)
+        self.assertContains(response, "Iniciar sesión</h1>")
+
+    def test_fields_have_visible_labels_and_autocomplete(self):
+        response = self.client.get(reverse("login"))
+
+        page = parse_login_page(response)
+        username = page.inputs["username"]
+        password = page.inputs["password"]
+        self.assertEqual(page.labels[username["id"]], "Nombre de usuario")
+        self.assertEqual(page.labels[password["id"]], "Contraseña")
+        self.assertEqual(username["autocomplete"], "username")
+        self.assertIn("autofocus", username)
+        self.assertEqual(password["autocomplete"], "current-password")
+
+    def test_one_submit_button_reads_entrar(self):
+        response = self.client.get(reverse("login"))
+
+        page = parse_login_page(response)
+        self.assertEqual(len(page.buttons), 1)
+        self.assertEqual(page.buttons[0]["attrs"].get("type"), "submit")
+        self.assertEqual(page.buttons[0]["text"], "Entrar")
+
+    def test_next_is_kept_as_a_hidden_input(self):
+        response = self.client.get(reverse("login"), {"next": "/"})
+
+        page = parse_login_page(response)
+        self.assertEqual(page.inputs["next"]["type"], "hidden")
+        self.assertEqual(page.inputs["next"]["value"], "/")
+
+    def test_wrong_password_shows_the_error_in_an_alert_region(self):
+        User.objects.create_user(username="owner", password="secret-pass")
+
+        response = self.client.post(
+            reverse("login"), {"username": "owner", "password": "wrong-pass"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        page = parse_login_page(response)
+        self.assertEqual(len(page.alerts), 1)
+        self.assertIn(
+            "Por favor, introduzca un nombre de usuario y clave correctos.",
+            page.alerts[0],
+        )
+
+    def test_page_without_errors_has_no_alert_region(self):
+        response = self.client.get(reverse("login"))
+
+        self.assertEqual(parse_login_page(response).alerts, [])
+
+
+class LoginStaticFilesTests(SimpleTestCase):
+    def test_collectstatic_publishes_the_tokens_and_the_login_css(self):
+        with tempfile.TemporaryDirectory() as static_root:
+            with override_settings(STATIC_ROOT=static_root):
+                call_command("collectstatic", "--noinput", verbosity=0)
+
+            self.assertTrue((Path(static_root) / "tokens.css").is_file())
+            self.assertTrue((Path(static_root) / "expenses" / "login.css").is_file())
