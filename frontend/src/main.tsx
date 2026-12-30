@@ -5,12 +5,30 @@ import App from "./App";
 import { createQueryClient } from "./api/queryClient";
 import "./styles/global.css";
 
-const queryClient = createQueryClient();
+async function start() {
+  let queryClient = createQueryClient();
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </StrictMode>,
-);
+  // Review data for screenshots. `import.meta.env.DEV` is false in `vite build`, so this branch and the
+  // demo module are not in the production bundle.
+  if (import.meta.env.DEV && import.meta.env.VITE_DEMO) {
+    const { installDemoFetch, isDemoState, playMotionInRealTime } =
+      await import("./demo/demoFetch");
+    const state: unknown = import.meta.env.VITE_DEMO;
+    if (isDemoState(state)) {
+      installDemoFetch(state);
+      playMotionInRealTime();
+      // Show the error at once instead of after the retry backoff.
+      queryClient = createQueryClient({ retry: false });
+    }
+  }
+
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+}
+
+void start();
