@@ -1,11 +1,11 @@
 /*
  * The contactless card (DESIGN.md §15): after a successful login the form becomes a card, its waves light up one by
- * one and a check appears. Then the card goes to the place of the dashboard's month card and cross-fades into it,
- * with the rest of the skeleton. When the login leads somewhere else, the card leaves upwards. Only transform, opacity and
- * one stroke move.
+ * one and a check appears. Then the card grows into the dashboard's month card: the total appears, the ring draws
+ * itself, and the categories and the navigation arrive. Without the month's data it is the skeleton that appears.
+ * When the login leads somewhere else, the card leaves upwards. Only transform, opacity and strokes move.
  */
 /** Longest wait between the server's answer and leaving the page, even if the animation stalls. */
-const LIMIT_MS = 1600;
+const LIMIT_MS = 2400;
 
 /** When the check has been seen and the card moves on, in seconds. */
 const SETTLE_AT = 1.12;
@@ -15,7 +15,10 @@ const today = () =>
 
 /**
  * `skeleton` is the invisible dashboard the card belongs to; null when the login leads somewhere else.
- * @returns {{ play: (username: string, skeleton?: HTMLElement | null) => Promise<void>, reset: () => void }}
+ * `showMonth` is called when the card is about to become it: it puts the month in the skeleton, or returns false
+ * when there is no data yet.
+ * @returns {{ play: (username: string, skeleton?: HTMLElement | null, showMonth?: () => boolean) => Promise<void>,
+ *   reset: () => void }}
  */
 export function createCard({ card, form, head }) {
   let timeline = null;
@@ -31,40 +34,68 @@ export function createCard({ card, form, head }) {
     head.style.visibility = "";
   }
 
-  /** The card goes to the month card's place and gives way to it and to the rest of the skeleton. */
-  function settle(skeleton, cardBox) {
-    const hero = skeleton.querySelector('[data-frame="hero"]').getBoundingClientRect();
-    const change = { duration: 0.24, ease: "none" };
+  /** The month card starts where the login card is, as big as it, and both grow into its place as one. */
+  function settle(skeleton, hasMonth) {
+    const { gsap } = window;
+    const all = (selector) => skeleton.querySelectorAll(selector);
+    const hero = skeleton.querySelector('[data-frame="hero"]');
+    const from = card.getBoundingClientRect();
+    const to = hero.getBoundingClientRect();
+    const at = SETTLE_AT;
+    const grow = { duration: 0.46, ease: "power3.inOut" };
+    const fade = { autoAlpha: 0, duration: 0.24, ease: "none" };
     skeleton.style.visibility = "visible";
     timeline
-      .to(
-        card.querySelectorAll("[data-login-card-text], [data-login-card-check]"),
-        { autoAlpha: 0, duration: 0.16, ease: "none" },
-        SETTLE_AT,
-      )
-      .to(
-        card,
-        {
-          x: hero.left - cardBox.left,
-          y: hero.top - cardBox.top,
-          rotationX: 0,
-          scale: 1,
-          duration: 0.44,
-          ease: "power3.inOut",
-        },
-        SETTLE_AT,
-      )
-      .to(card, { autoAlpha: 0, ...change }, SETTLE_AT + 0.2)
+      .to(card.querySelectorAll("[data-login-card-text], [data-login-card-check], [data-login-card-waves]"), {
+        autoAlpha: 0,
+        duration: 0.16,
+        ease: "none",
+      }, at)
+      .to(card, {
+        x: `+=${to.left - from.left}`,
+        y: `+=${to.top - from.top}`,
+        rotationX: 0,
+        scale: 1,
+        ...grow,
+      }, at)
+      .from(hero, {
+        x: from.left - to.left,
+        y: from.top - to.top,
+        scaleX: from.width / to.width,
+        scaleY: from.height / to.height,
+        transformOrigin: "0 0",
+        ...grow,
+      }, at)
+      // One glass takes the other's place. Both at full strength would be a brighter one.
+      .to(card, { autoAlpha: 0, duration: 0.2, ease: "none" }, at)
+      .from(hero, { ...fade, duration: 0.2 }, at);
+
+    if (!hasMonth) {
       // Each part, not the skeleton: under an opacity of its own the glass would lose sight of the waves.
-      .fromTo(
-        skeleton.querySelectorAll("[data-frame]"),
-        { autoAlpha: 0 },
-        { autoAlpha: 1, ...change },
-        SETTLE_AT + 0.2,
-      );
+      timeline.from(all('[data-frame]:not([data-frame="hero"])'), fade, at + 0.2);
+      return;
+    }
+    // One line going around once: each segment takes a time in proportion to its length.
+    const line = gsap.timeline({ paused: true });
+    for (const segment of all('[data-enter="segment"]')) {
+      const dash = segment.getAttribute("stroke-dasharray");
+      line.from(segment, {
+        attr: { "stroke-dasharray": dash.replace(/^\S+/, "0") },
+        duration: parseFloat(dash),
+        ease: "none",
+      });
+    }
+    const rows = all('[data-enter="row"]');
+    timeline
+      // By now the card has all but its final shape, so the text is never seen stretched.
+      .from(all(".frame-figures, .frame-ring-track"), fade, at + 0.26)
+      .to(line, { progress: 1, duration: 0.64, ease: "power2.inOut" }, at + 0.36)
+      .from(all('[data-frame="sheet"]'), { y: 28, autoAlpha: 0, duration: 0.42, ease: "power3.out" }, at + 0.34)
+      .from(rows, { ...fade, stagger: { amount: Math.min(0.06 * rows.length, 0.3) } }, at + 0.46)
+      .from(all('[data-frame="nav"]'), { y: 20, autoAlpha: 0, duration: 0.36, ease: "power3.out" }, at + 0.5);
   }
 
-  async function play(username, skeleton = null) {
+  async function play(username, skeleton = null, showMonth = () => false) {
     const { gsap } = window;
     revealed = skeleton;
     if (!gsap || matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -90,6 +121,8 @@ export function createCard({ card, form, head }) {
     await new Promise((resolve) => {
       setTimeout(() => {
         // Whatever is left to play, the page must look like the next one when it goes.
+        timeline?.progress(1);
+        // The first time may only have reached the end of the card and added the rest.
         timeline?.progress(1);
         resolve();
       }, LIMIT_MS);
@@ -132,7 +165,8 @@ export function createCard({ card, form, head }) {
           0.84,
         );
       if (skeleton) {
-        settle(skeleton, cardBox);
+        // Only then is it known whether the data came in time.
+        timeline.call(() => settle(skeleton, showMonth()), undefined, SETTLE_AT);
       } else {
         const exit = -(cardBox.bottom + window.scrollY + cardBox.height * 0.2);
         timeline.to(card, { y: exit, rotationX: 38, scale: 0.92, duration: 0.44, ease: "power3.in" }, SETTLE_AT);

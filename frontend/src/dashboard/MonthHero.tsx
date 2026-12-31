@@ -1,11 +1,8 @@
 import { formatCLP } from "../format/formatCLP";
 import { formatCount } from "../format/formatCount";
-import styles from "./MonthHero.module.css";
+import { numeralClass } from "../frame/numeralClass";
 import { MonthRing } from "./MonthRing";
 import type { Segment } from "./ring";
-
-/** Nine characters and up ("$1.250.000") take the smaller numeral so the number never wraps. */
-const LONG_NUMERAL_LENGTH = 9;
 
 type MonthHeroProps = {
   month: string;
@@ -37,11 +34,7 @@ export function MonthHero({ month, spent }: MonthHeroProps) {
                 {label}
                 <span className="frame-total">
                   <span
-                    className={
-                      formatted.length >= LONG_NUMERAL_LENGTH
-                        ? styles.numeralLong
-                        : styles.numeral
-                    }
+                    className={numeralClass(formatted)}
                     data-enter="numeral"
                   >
                     {formatted}

@@ -1,5 +1,6 @@
 /*
- * The very first frame: the ink waves, the navigation and the loading skeleton of the page, before React
+ * The very first frame: the ink waves, the navigation and the loading skeleton of the page (after a login, the
+ * finished month), before React
  * has loaded. vite.config.ts bundles this file into a small inline script at the end of index.html's body (production build only). It draws inside
  * #root, so React's first commit replaces it with the same picture in the same place. If React never comes, it
  * says so and offers to load the page again.
@@ -12,6 +13,7 @@ import { routeAt, routes, titleOf } from "../navigation/routes";
 import { loadErrorText } from "./loadErrorText";
 import { navigationHtml } from "./navigation";
 import { isSidebarCollapsed, setSidebarCollapsed } from "./sidebar";
+import { takeHandOver } from "./handOver";
 import { errorCardHtml, expensesSkeletonHtml, skeletonHtml } from "./skeleton";
 
 /** A slow phone network needs under 2 s. A script that still arrives after this takes the page over anyway. */
@@ -35,11 +37,13 @@ function show(content: string) {
     setSidebarCollapsed(isCollapsed);
     toggle.setAttribute("aria-expanded", String(!isCollapsed));
   });
-  page.querySelector(".frame-nav-out")!.addEventListener("click", () => {
-    signOut().then(
-      () => window.location.assign(LOGIN_PATH),
-      () => {},
-    );
+  page.querySelectorAll(".frame-nav-out, .frame-sign-out").forEach((button) => {
+    button.addEventListener("click", () => {
+      signOut().then(
+        () => window.location.assign(LOGIN_PATH),
+        () => {},
+      );
+    });
   });
   draw();
 }
@@ -110,9 +114,14 @@ const onResize = () => {
 
 document.title = titleOf(route);
 document.getElementById("root")!.replaceChildren(page);
+// Read on every page, so it never outlives this one.
+const handed = takeHandOver();
+if (handed && isSummary) {
+  window.finanzasMonth = handed;
+}
 show(
   isSummary
-    ? skeletonHtml(month)
+    ? (handed?.html ?? skeletonHtml(month))
     : `<main class="frame-screen">${expensesSkeletonHtml()}</main>`,
 );
 // A script that fails to load tells nobody but itself, so listen on the way down.

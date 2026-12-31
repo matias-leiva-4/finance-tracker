@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { dashboardSummaryFixture } from "../test/server";
+import { handOver, takeHandOver } from "./handOver";
+import { monthHtml } from "./month";
 import { navigationHtml } from "./navigation";
 import { expensesSkeletonHtml, skeletonHtml } from "./skeleton";
 
@@ -105,6 +108,27 @@ describe("the first frame, before React", () => {
     expect(skeleton()?.outerHTML).toBe(expected.innerHTML);
     expect(root().querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     expect(alertText()).toBeUndefined();
+  });
+
+  it("is the finished month when the login has handed it over, and leaves it for React", async () => {
+    const html = monthHtml(dashboardSummaryFixture, "diciembre");
+    handOver({ summary: dashboardSummaryFixture, html });
+    await showFirstFrame();
+
+    expect(skeleton()).toBeNull();
+    expect(root().querySelector("main")).toHaveTextContent("$13.480");
+    expect(sessionStorage).toHaveLength(0);
+    expect(takeHandOver()?.summary).toEqual(dashboardSummaryFixture);
+    expect(takeHandOver()).toBeNull();
+  });
+
+  it("does not leave a month for Gastos to keep", async () => {
+    handOver({ summary: dashboardSummaryFixture, html: "" });
+    window.history.replaceState(null, "", "/gastos");
+    await showFirstFrame();
+
+    expect(sessionStorage).toHaveLength(0);
+    expect(takeHandOver()).toBeNull();
   });
 
   it("gives way to a message and a way to retry when the main script fails", async () => {

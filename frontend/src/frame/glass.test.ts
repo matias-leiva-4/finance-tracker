@@ -13,8 +13,6 @@ const styles = {
   "frame.css": frame,
   "loadError.css": read("loadError.css"),
   "login.css": login,
-  "MonthHero.module.css": read("../dashboard/MonthHero.module.css"),
-  "CategorySheet.module.css": read("../dashboard/CategorySheet.module.css"),
   "ExpenseDays.module.css": read("../expenses/ExpenseDays.module.css"),
   "ExpensesScreen.module.css": read("../expenses/ExpensesScreen.module.css"),
   "Notice.module.css": read("../notices/Notice.module.css"),
@@ -71,8 +69,6 @@ describe("the one glass", () => {
     (variable) => {
       for (const name of [
         "frame.css",
-        "MonthHero.module.css",
-        "CategorySheet.module.css",
         "ExpenseDays.module.css",
         "ExpensesScreen.module.css",
         "Notice.module.css",

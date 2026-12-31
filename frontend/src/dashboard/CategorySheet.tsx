@@ -1,8 +1,6 @@
-import { useId } from "react";
 import type { components } from "../api/schema";
 import { formatCLP } from "../format/formatCLP";
 import { CategoryIcon } from "../icons/CategoryIcon";
-import styles from "./CategorySheet.module.css";
 import type { Tone } from "./ring";
 import { UNCATEGORIZED } from "./uncategorized";
 import { formatShare, shareOfMonth, spokenShare } from "./shareOfMonth";
@@ -25,7 +23,7 @@ function Share({ share }: { share: number }) {
   const written = formatShare(share);
   const spoken = spokenShare(share);
   return (
-    <span className={styles.share}>
+    <span className="frame-row-share">
       {written === spoken ? (
         written
       ) : (
@@ -46,22 +44,20 @@ export function CategorySheet({
   categoryTotals,
   tones,
 }: CategorySheetProps) {
-  const titleId = useId();
-
   return (
     <section
       className="frame-sheet frame-glass"
       data-frame="sheet"
       data-enter="sheet"
-      aria-labelledby={titleId}
+      aria-labelledby="by-category"
     >
-      <h2 id={titleId} className="frame-title">
+      <h2 id="by-category" className="frame-title">
         Por categoría
       </h2>
       {categoryTotals.length === 0 ? (
-        <p className={styles.empty}>Aún no tienes gastos en {month}.</p>
+        <p className="frame-empty">Aún no tienes gastos en {month}.</p>
       ) : (
-        <ul className={styles.list}>
+        <ul className="frame-rows">
           {categoryTotals.map(({ category, icon, total }, index) => (
             <li key={keyOf(category)} className="frame-row" data-enter="row">
               <span
@@ -71,9 +67,11 @@ export function CategorySheet({
                 <CategoryIcon icon={icon} />
               </span>
               <span className="frame-row-text">
-                <span className={styles.name}>{category ?? UNCATEGORIZED}</span>{" "}
-                <span className={styles.figures}>
-                  <span className={styles.amount}>{formatCLP(total)}</span>{" "}
+                <span className="frame-row-name">
+                  {category ?? UNCATEGORIZED}
+                </span>{" "}
+                <span className="frame-row-figures">
+                  <span className="frame-row-amount">{formatCLP(total)}</span>{" "}
                   <Share share={shareOfMonth(total, monthTotal)} />
                 </span>
               </span>

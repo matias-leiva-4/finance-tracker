@@ -47,3 +47,10 @@ export const categoryIcons = {
   wrench:
     "M20.3 7.2 17 10.5 13.5 7l3.3-3.3a5 5 0 0 0-6.6 6.3l-6.7 6.7a2.3 2.3 0 0 0 3.8 3.8l6.7-6.7a5 5 0 0 0 6.3-6.6z",
 } as const;
+
+const isKnown = (icon: string): icon is keyof typeof categoryIcons =>
+  Object.hasOwn(categoryIcons, icon);
+
+/** A category's icon by its key in the API. A key this version does not know shows the tag. */
+export const iconPath = (icon: string): string =>
+  categoryIcons[isKnown(icon) ? icon : "tag"];

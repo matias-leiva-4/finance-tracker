@@ -635,6 +635,23 @@
   }
 }
 
+/* The total's type is on its line (.frame-total), so a long one sits on the same line and takes the same room. */
+.frame-numeral {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.frame-numeral-long {
+  font-size: var(--typography-numeral-long-size);
+}
+
+/* Large text: the total is under the ring (frame.css) and has the card's whole width. */
+@container month (width < 11rem) {
+  .frame-numeral-long {
+    font-size: 24cqi;
+  }
+}
+
 .frame-sheet {
   container: sheet / inline-size;
 }
@@ -707,6 +724,94 @@
   }
 }
 
+.frame-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* As wide as its longest word asks for; only a word wider than the whole row may break. */
+.frame-row-name {
+  flex: 1 1 min-content;
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-family: var(--typography-body-family);
+  font-size: var(--typography-body-size);
+  font-weight: var(--typography-body-weight);
+  line-height: var(--typography-body-lh);
+  color: var(--color-text-primary);
+}
+
+.frame-row-figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-inline-start: auto;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+
+.frame-row-amount {
+  font-family: var(--typography-amount-family);
+  font-size: var(--typography-amount-size);
+  font-weight: var(--typography-amount-weight);
+  line-height: var(--typography-amount-lh);
+}
+
+/* Quieter than the amount, which stays the row's strongest element. */
+.frame-row-share {
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--typography-caption-lh);
+}
+
+/* A narrow phone or larger text: every row in two lines, with the figures under the name. */
+@container sheet (width < 17rem) {
+  .frame-row-figures {
+    flex: 1 0 100%;
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+}
+
+/* Large text: the figures take the whole row, under the badge too. */
+@container sheet (width < 11rem) {
+  .frame-row-name {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--badge-size);
+  }
+
+  .frame-row-figures {
+    flex-basis: calc(100% + var(--badge-size) + var(--space-4));
+    margin-inline-start: calc(-1 * (var(--badge-size) + var(--space-4)));
+  }
+}
+
+.frame-empty {
+  margin: 0;
+  font-family: var(--typography-body-family);
+  font-size: var(--typography-body-size);
+  line-height: var(--typography-body-lh);
+  color: var(--color-text-secondary);
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /*
  * The loading skeleton: the shape above, with quiet blocks where the text will be. It lies behind the page
  * instead of in it, so the data can come in underneath while it fades and nothing has to move.
@@ -754,7 +859,7 @@
   visibility: hidden;
 }
 
-.skeleton .frame-ring-track {
+[data-skeleton] .frame-ring-track {
   stroke: var(--skeleton-bg);
 }
 
@@ -853,7 +958,7 @@
   .skeleton-amount,
   .skeleton-day,
   [data-skeleton] .frame-badge,
-  .skeleton .frame-ring-track {
+  [data-skeleton] .frame-ring-track {
     animation: skeleton-pulse var(--duration-pulse) ease-in-out infinite;
     animation-delay: var(--skeleton-clock);
   }
