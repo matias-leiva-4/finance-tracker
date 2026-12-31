@@ -185,6 +185,12 @@
   display: none;
 }
 
+/* Not only :focus-visible: Safari never says it of a date or a time. */
+.moment .input:focus {
+  outline: calc(var(--border-width-hairline) * 2) solid var(--color-focus);
+}
+
+.input:focus,
 .input:focus-visible {
   border-color: var(--color-border-focus);
   outline-offset: 0;

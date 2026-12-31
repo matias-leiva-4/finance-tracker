@@ -96,6 +96,15 @@ async function openMetro() {
 }
 
 describe("a new expense", () => {
+  it("opens by itself, once, when it was asked for before React arrived", async () => {
+    window.finanzasAdd = true;
+    renderWithClient(<App />);
+    expect(
+      await screen.findByRole("dialog", { name: "Agregar gasto" }),
+    ).toBeInTheDocument();
+    expect(window.finanzasAdd).toBeUndefined();
+  });
+
   it("starts now in Chile, with the category left to the rules", async () => {
     await openNew();
 
