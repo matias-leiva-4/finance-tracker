@@ -50,6 +50,9 @@ export default defineConfig({
       djangoPaths.map((path) => [path, { target: DJANGO_ORIGIN }]),
     ),
   },
+  // The preview serves React like Vercel does (vercel.json). Without this header the login (Django sends it)
+  // and the dashboard disagree, and WebKit pauses between them to change process.
+  preview: { headers: { "Cross-Origin-Opener-Policy": "same-origin" } },
   test: {
     projects: [
       {
