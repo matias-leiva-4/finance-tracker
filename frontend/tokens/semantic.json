@@ -43,18 +43,20 @@
       "tint-start":  { "$value": "{color.alpha.frost-start-light}" },
       "tint-middle": { "$value": "{color.alpha.frost-middle-light}" },
       "tint-end":    { "$value": "{color.alpha.frost-end-light}" },
+      "chip":        { "$value": "{color.alpha.chip-light}" },
       "edge-light":  { "$value": "{color.white}" },
       "edge-glow":   { "$value": "{color.alpha.edge-glow-light}" },
       "edge-rest":   { "$value": "{color.alpha.edge-rest-light}" },
       "edge-answer": { "$value": "{color.alpha.edge-answer-light}" }
     },
     "chart": {
-      "$description": "Category meters, ranked: 1 = the biggest category (accent), then slate steps; 'none' = Sin categoría.",
-      "1":     { "$value": "{color.brand.10}" },
-      "2":     { "$value": "{color.neutral.11}" },
-      "3":     { "$value": "{color.neutral.10}" },
-      "4":     { "$value": "{color.neutral.9}" },
-      "none":  { "$value": "{color.neutral.9}" },
+      "1": { "$value": "{color.ring.1}" },
+      "2": { "$value": "{color.ring.2}" },
+      "3": { "$value": "{color.ring.3}" },
+      "4": { "$value": "{color.ring.4}" },
+      "5": { "$value": "{color.ring.5}" },
+      "6": { "$value": "{color.ring.6}" },
+      "none": { "$value": "{color.neutral.9}" },
       "track": { "$value": "{color.alpha.track-light}" }
     },
     "backdrop": {
@@ -95,7 +97,6 @@
     "$type": "dimension",
     "sheet":    { "$value": "{radius.xl}" },
     "control":  { "$value": "{radius.full}", "$description": "capsule buttons, as iOS 26" },
-    "meter":    { "$value": "{radius.full}" },
     "skeleton": { "$value": "{radius.sm}" }
   },
   "shadow": {
@@ -121,12 +122,12 @@
     "$type": "typography",
     "$description": "Operate scale, ratio ~1.2 on a 17px body in Montserrat. The numeral (Bebas Neue) sits outside the scale on purpose: it is the screen's one bold move.",
     "numeral": {
-      "$value": { "fontFamily": "{font.family.display}", "fontSize": "min(30cqi, 10.25rem)", "fontWeight": "{font.weight.regular}", "lineHeight": 0.92, "letterSpacing": "0" },
-      "$description": "Hero month total up to 8 characters ($450.000), in Bebas Neue at its only weight. Proportional to the room inside the card: 89px at a 375px phone, 74px at 320px. Bebas figures are tabular: 8 characters = 2.988em. Needs container-type: inline-size on the card."
+      "$value": { "fontFamily": "{font.family.display}", "fontSize": "min(23.6cqi, 3.625rem)", "fontWeight": "{font.weight.regular}", "lineHeight": 0.92, "letterSpacing": "0" },
+      "$description": "The month total up to 8 characters ($450.000), in Bebas Neue at its only weight, inside the ring: 58px in the 200px the ring leaves. Bebas figures are tabular: 8 characters = 2.988em. Needs container-type: inline-size on the card."
     },
     "numeral-long": {
-      "$value": { "fontFamily": "{font.family.display}", "fontSize": "min(24cqi, 8.25rem)", "fontWeight": "{font.weight.regular}", "lineHeight": 0.92, "letterSpacing": "0" },
-      "$description": "9+ characters ($1.250.000); $12.500.000 = 3.976em always fits: 95 % of the card's content width."
+      "$value": { "fontFamily": "{font.family.display}", "fontSize": "min(18.6cqi, 2.85rem)", "fontWeight": "{font.weight.regular}", "lineHeight": 0.92, "letterSpacing": "0" },
+      "$description": "9+ characters ($1.250.000). $12.500.000 = 3.976em: 181px of the 197px the ring leaves at that height."
     },
     "title": {
       "$value": { "fontFamily": "{font.family.text}", "fontSize": "1.25rem", "fontWeight": "{font.weight.bold}", "lineHeight": 1.2, "letterSpacing": "-0.01em" },

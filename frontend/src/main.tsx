@@ -13,7 +13,9 @@ async function start() {
   if (import.meta.env.DEV && import.meta.env.VITE_DEMO) {
     const { installDemoFetch, isDemoState, playMotionInRealTime } =
       await import("./demo/demoFetch");
-    const state: unknown = import.meta.env.VITE_DEMO;
+    const state: unknown =
+      new URLSearchParams(window.location.search).get("demo") ??
+      import.meta.env.VITE_DEMO;
     if (isDemoState(state)) {
       installDemoFetch(state);
       playMotionInRealTime();

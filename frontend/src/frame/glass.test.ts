@@ -55,7 +55,7 @@ describe("the one glass", () => {
 
   it.each([
     ["the login form", /class="login-sheet frame-glass"/],
-    ["the login card", /class="login-card frame-hero frame-glass"/],
+    ["the login card", /class="login-card [^"]*frame-glass"/],
   ])("is what %s is made of", (_, markup) => {
     expect(read("../../../expenses/templates/registration/login.html")).toMatch(
       markup,

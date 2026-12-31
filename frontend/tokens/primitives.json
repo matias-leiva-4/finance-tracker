@@ -23,7 +23,7 @@
       "1":  { "$value": "#06141B", "$description": "owner; page background" },
       "2":  { "$value": "#11212D", "$description": "owner; raised and glass tint" },
       "3":  { "$value": "#1a2b38", "$description": "oklch(0.28 0.033 242)" },
-      "4":  { "$value": "#253745", "$description": "owner; hairlines, meter track" },
+      "4":  { "$value": "#253745", "$description": "owner; hairlines" },
       "5":  { "$value": "#324553", "$description": "oklch(0.38 0.034 242)" },
       "6":  { "$value": "#4A5C6A", "$description": "owner; strong border" },
       "7":  { "$value": "#637480", "$description": "oklch(0.55 0.028 238)" },
@@ -92,6 +92,8 @@
       "3":  { "$value": "#3a2a0c" },
       "11": { "$value": "#f2c46b" }
     },
+    "ring": { "$description": "The ring's six tones, one hue (232). Each is 3:1 on the glass; in light mode the biggest category is the darkest.", "1": { "$value": "#073245" }, "2": { "$value": "#03445e" }, "3": { "$value": "#005676" }, "4": { "$value": "#00668b" }, "5": { "$value": "#09759e" }, "6": { "$value": "#1382ae" } },
+    "ring-dark": { "1": { "$value": "#e8f6fe" }, "2": { "$value": "#c2e8fc" }, "3": { "$value": "#9fdafa" }, "4": { "$value": "#82cef5" }, "5": { "$value": "#69c2ee" }, "6": { "$value": "#56b7e6" } },
     "alpha": {
       "$description": "Translucent primitives for the glass material. Contrast is proven on worst-case composites in design/contrast-pairs.txt, never on these values alone.",
       "frost-start-light":  { "$value": "rgb(255 255 255 / 0.72)", "$description": "the frosted glass's tint, from its top left corner" },
@@ -102,10 +104,12 @@
       "frost-end-dark":     { "$value": "rgb(7 20 27 / 0.41)" },
       "field-light":        { "$value": "rgb(255 255 255 / 0.75)", "$description": "the login's fields, on the glass" },
       "field-dark":         { "$value": "rgb(6 20 27 / 0.55)" },
-      "track-light":        { "$value": "rgb(37 55 69 / 0.13)", "$description": "meter tracks, on the glass" },
+      "track-light":        { "$value": "rgb(37 55 69 / 0.13)", "$description": "the ring without expenses, on the glass" },
       "track-dark":         { "$value": "rgb(255 255 255 / 0.08)" },
       "block-light":        { "$value": "rgb(37 55 69 / 0.13)", "$description": "skeleton blocks, on the glass" },
       "block-dark":         { "$value": "rgb(255 255 255 / 0.15)" },
+      "chip-light":         { "$value": "rgb(255 255 255 / 0.6)", "$description": "a small round surface on the glass" },
+      "chip-dark":          { "$value": "rgb(255 255 255 / 0.1)" },
       "edge-glow-light":    { "$value": "rgb(255 255 255 / 1)", "$description": "the light on the glass's border: beside its brightest point" },
       "edge-glow-dark":     { "$value": "rgb(200 236 255 / 0.75)" },
       "edge-rest-light":    { "$value": "rgb(95 182 226 / 0.38)", "$description": "the border away from the light" },
@@ -137,9 +141,14 @@
       "lg": { "$value": "50px", "$description": "iOS large button height" }
     },
     "target": { "min": { "$value": "44px" } },
-    "meter": { "$value": "4px" },
+    "icon": {
+      "md": { "$value": "22px", "$description": "navigation" },
+      "sm": { "$value": "18px", "$description": "inside a badge" }
+    },
+    "badge": { "$value": "36px", "$description": "the circle of a category's icon" },
+    "ring": { "$value": "15rem", "$description": "240px, the same share of the card as in the approved picture. It grows with the text, up to the card's width." },
     "glass": { "blur": { "$value": "38px", "$description": "owner: 'subele un poco mas el difuminado'" } },
-    "content": { "max": { "$value": "34rem", "$description": "the dashboard is one column on the Mac too" } }
+    "content": { "max": { "$value": "26.25rem", "$description": "420px: one column on the Mac too, beside the sidebar" } }
   },
   "glass": {
     "$type": "number",
@@ -147,7 +156,7 @@
   },
   "ratio": {
     "$type": "number",
-    "card": { "$value": 1.586, "$description": "a bank card's, width to height" }
+    "card": { "$value": 1.586, "$description": "a bank card's, width to height: the login card" }
   },
   "radius": {
     "$type": "dimension",
@@ -160,6 +169,7 @@
     "width": {
       "$type": "dimension",
       "hairline": { "$value": "1px" },
+      "badge": { "$value": "3px" },
       "edge": { "$value": "1.5px", "$description": "the lit border of the glass" }
     }
   },

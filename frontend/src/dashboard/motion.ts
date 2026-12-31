@@ -14,5 +14,5 @@ export const entrance = {
   swap: { at: 0, duration: seconds("duration.base") },
   numeral: { at: 0, duration: seconds("duration.numeral") },
   rows: { at: 0.12, duration: 0.4, stagger: seconds("duration.stagger") },
-  meters: { at: 0.18, duration: 0.6, stagger: seconds("duration.stagger") },
+  ring: { at: 0, duration: seconds("duration.numeral") },
 } as const;

@@ -9,6 +9,7 @@ import { CategorySheet } from "./CategorySheet";
 import { LoadError } from "./LoadError";
 import { MonthHero } from "./MonthHero";
 import { monthName } from "./monthName";
+import { ringOf } from "./ring";
 import { useEntrance } from "./useEntrance";
 
 /** A page still here this long after it was sent to the login has lost its way out. */
@@ -30,7 +31,7 @@ function useStillHere(isLeaving: boolean): boolean {
   return isLeaving && isStillHere;
 }
 
-/** "Cuánto gasté este mes": the month total on a glass card, the breakdown on a sheet of the same glass. */
+/** "Cuánto gasté este mes": the month total in the ring of its categories, the breakdown on a sheet of the same glass. */
 export function DashboardScreen() {
   const {
     data,
@@ -75,6 +76,7 @@ export function DashboardScreen() {
     void refetch();
   }
 
+  const ring = data && ringOf(data.category_totals);
   const scene = useInkScene(pageRef, view);
   useEntrance(pageRef, hasData, removeSkeleton);
 
@@ -87,17 +89,25 @@ export function DashboardScreen() {
         )}
         {view === "error" && (
           <>
-            <MonthHero month={month} total={null} />
+            <MonthHero month={month} spent={null} />
             <LoadError onRetry={retry} retrying={fetchStatus === "fetching"} />
           </>
         )}
-        {data && (
+        {data && ring && (
           <>
-            <MonthHero month={month} total={data.month_total} />
+            <MonthHero
+              month={month}
+              spent={{
+                total: data.month_total,
+                count: data.expense_count,
+                segments: ring.segments,
+              }}
+            />
             <CategorySheet
               month={month}
               monthTotal={data.month_total}
               categoryTotals={data.category_totals}
+              tones={ring.tones}
             />
           </>
         )}

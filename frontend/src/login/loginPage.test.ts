@@ -99,17 +99,18 @@ describe("the contactless card", () => {
 });
 
 describe("the card after the check", () => {
-  /** The login card lies 93 px lower than the month's card will. */
+  /** On the Mac the month's card stands beside the sidebar: higher and further right than the login card. */
   const LOGIN_CARD_TOP = 149;
+  const LOGIN_CARD_LEFT = 20;
   const MONTH_CARD_TOP = 56;
+  const MONTH_CARD_LEFT = 148;
 
   beforeEach(() => {
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
       function (this: Element) {
-        const top = this.closest("[data-skeleton]")
-          ? MONTH_CARD_TOP
-          : LOGIN_CARD_TOP;
-        return new DOMRect(20, top, 335, 211);
+        return this.closest("[data-skeleton]")
+          ? new DOMRect(MONTH_CARD_LEFT, MONTH_CARD_TOP, 335, 280)
+          : new DOMRect(LOGIN_CARD_LEFT, LOGIN_CARD_TOP, 335, 211);
       },
     );
   });
@@ -126,7 +127,11 @@ describe("the card after the check", () => {
     return { timeline, reset };
   }
 
+  const x = (element: Element) => Number(gsap.getProperty(element, "x"));
   const y = (element: Element) => Number(gsap.getProperty(element, "y"));
+  /** What the skeleton is made of. Never the skeleton itself: its glass would lose sight of the waves. */
+  const parts = () =>
+    Array.from(document.querySelectorAll<HTMLElement>("[data-frame]"));
   const opacity = (selector: string) =>
     Number(gsap.getProperty($(selector), "opacity"));
 
@@ -136,54 +141,42 @@ describe("the card after the check", () => {
 
     timeline.time(0.01);
     // It starts where the form is.
-    expect(parseFloat(card().style.top) + y(card())).toBe(0);
+    expect([x(card()), y(card())]).toEqual([0, 0]);
     timeline.time(1.04);
 
-    expect(opacity("[data-skeleton] .frame-sheet")).toBe(0);
-    expect(opacity("[data-login-card] .frame-heading")).toBe(0);
+    for (const { style } of parts()) {
+      expect(style.opacity).toBe("0");
+    }
     expect(opacity("[data-login-card-check]")).toBe(1);
     expect(opacity(".login-card-owner")).toBe(1);
   });
 
-  it("settles as the month's card, with the rest of the skeleton under it", () => {
+  it("goes to the month's card and gives way to it, with the rest of the skeleton", () => {
     const shape = addSkeleton(document.body);
     const { timeline, reset } = playByHand(shape);
 
+    // Half way there is never less than one card on the screen.
+    timeline.time(1.44);
+    expect(
+      opacity("[data-login-card]") + opacity('[data-frame="hero"]'),
+    ).toBeCloseTo(1, 1);
+
     timeline.progress(1);
 
-    // Exactly where the next page draws it, flat and at its own size. By layout: a transform with a fraction of a
-    // pixel would blur its text and make it jump when the page changes.
-    expect(card().style.top).toBe(`${MONTH_CARD_TOP - LOGIN_CARD_TOP}px`);
-    expect(y(card())).toBe(0);
-    expect(card().style.transform).toBe("");
+    expect([x(card()), y(card())]).toEqual([
+      MONTH_CARD_LEFT - LOGIN_CARD_LEFT,
+      MONTH_CARD_TOP - LOGIN_CARD_TOP,
+    ]);
     expect(gsap.getProperty(card(), "rotationX")).toBe(0);
-    expect(gsap.getProperty(card(), "scale")).toBe(1);
-    expect(opacity("[data-login-card]")).toBe(1);
-    // The skeleton's own content, and none of the login's.
-    const month = card().querySelector<HTMLElement>(".frame-heading")!;
-    expect(month.outerHTML.replace(/ style="[^"]*"/, "")).toBe(
-      shape.querySelector(".frame-heading")!.outerHTML,
-    );
-    expect(opacity("[data-login-card] .frame-heading")).toBe(1);
-    for (const gone of [
-      ".login-card-name",
-      ".login-card-owner",
-      "[data-login-card-check]",
-    ]) {
-      expect(opacity(gone)).toBe(0);
-    }
-    expect(opacity("[data-login-card-waves]")).toBe(1);
-    // One card, not two: the skeleton's own stays hidden.
+    expect(opacity("[data-login-card]")).toBe(0);
     expect(shape.style.visibility).toBe("visible");
-    // The sheet lies over the card's shadow, as in the dashboard.
-    expect(shape.style.zIndex).toBe("1");
-    expect($("[data-skeleton] .frame-hero").style.visibility).toBe("hidden");
-    expect(opacity("[data-skeleton] .frame-sheet")).toBe(1);
+    for (const { style } of parts()) {
+      expect(style.opacity).toBe("1");
+    }
 
     reset();
-    expect(card().querySelector(".frame-heading")).toBeNull();
     expect(shape.isConnected).toBe(false);
-    expect(card().style.top).toBe("");
+    expect(card().style.transform).toBe("");
     expect($(".login-card-name").style.visibility).toBe("");
   });
 
@@ -193,16 +186,15 @@ describe("the card after the check", () => {
     timeline.progress(1);
 
     expect(y(card())).toBeLessThan(-(LOGIN_CARD_TOP + 211));
-    expect(card().querySelector(".frame-heading")).toBeNull();
   });
 
-  it("is in its place when time runs out, even if the animation stalled", async () => {
+  it("is over when time runs out, even if the animation stalled", async () => {
     playByHand(addSkeleton(document.body));
 
     await vi.advanceTimersByTimeAsync(1610);
 
-    expect(y(card())).toBe(0);
-    expect(opacity("[data-login-card] .frame-heading")).toBe(1);
+    expect(opacity("[data-login-card]")).toBe(0);
+    expect(opacity('[data-frame="hero"]')).toBe(1);
   });
 });
 

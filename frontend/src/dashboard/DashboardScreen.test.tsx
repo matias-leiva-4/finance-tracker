@@ -11,11 +11,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { navigateTo, stopNavigation } from "../api/navigation";
 import { createQueryClient } from "../api/queryClient";
 import { dashboardSummaryKey } from "../api/useDashboardSummary";
+import { categoryIcons } from "../icons/categoryIcons";
 import { mockMatchMedia, prefersReducedMotion } from "../test/matchMedia";
 import { renderWithClient } from "../test/renderWithClient";
 import {
   DASHBOARD_URL,
   dashboardSummaryFixture,
+  emptyMonthFixture,
   server,
   serveDashboard,
 } from "../test/server";
@@ -53,55 +55,77 @@ describe("DashboardScreen", () => {
 
     expect(
       await screen.findByRole("heading", { level: 1, name: /\$13\.480/ }),
-    ).toHaveTextContent("Gastado en");
+    ).toHaveTextContent("Gastaste en");
+
+    expect(screen.getByText("3 gastos")).toBeInTheDocument();
 
     const rows = within(screen.getByRole("list")).getAllByRole("listitem");
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent("Supermercado");
-    expect(rows[0]).toHaveTextContent("$8.990");
-    expect(rows[1]).toHaveTextContent("Sin categoría");
-    expect(rows[1]).toHaveTextContent("$4.490");
-
     // 8990 / 13480 = 66.69 % and 4490 / 13480 = 33.31 %, rounded to whole percent.
-    const meters = screen.getAllByRole("meter");
-    expect(meters.map((m) => m.getAttribute("aria-valuenow"))).toEqual([
-      "67",
-      "33",
+    expect(rows[0]).toHaveTextContent(/^Supermercado\s*\$8\.990\s*67\s%/);
+    expect(rows[1]).toHaveTextContent(/^Sin categoría\s*\$4\.490\s*33\s%/);
+    expect(screen.queryByRole("meter")).not.toBeInTheDocument();
+  });
+
+  it("says 1 gasto for a single expense", async () => {
+    serveDashboard(200, { ...dashboardSummaryFixture, expense_count: 1 });
+
+    renderWithClient(<DashboardScreen />);
+
+    expect(await screen.findByText("1 gasto")).toBeInTheDocument();
+  });
+
+  it("gives each row its category's icon, in a circle with its segment's colour", async () => {
+    mockMatchMedia(prefersReducedMotion);
+    serveDashboard(200, dashboardSummaryFixture);
+
+    renderWithClient(<DashboardScreen />);
+
+    const rows = await screen.findAllByRole("listitem");
+    const circles = rows.map((row) =>
+      row.querySelector<HTMLElement>(".frame-badge")!,
+    );
+    const drawings = circles.map((circle) =>
+      circle.querySelector("path")!.getAttribute("d"),
+    );
+    expect(drawings).toEqual([categoryIcons.cart, categoryIcons.tag]);
+    const segments = Array.from(
+      document.querySelectorAll<SVGElement>("main [data-enter=segment]"),
+    );
+    expect(circles.map(({ style }) => style.borderColor)).toEqual(
+      segments.map(({ style }) => style.stroke),
+    );
+    expect(segments.map(({ style }) => style.stroke)).toEqual([
+      "var(--color-chart-1)",
+      "var(--color-chart-none)",
     ]);
-    expect(meters[0]).toHaveAccessibleName(/67\s%\sdel mes/);
-    expect(meters[1]).toHaveAccessibleName(/33\s%\sdel mes/);
-    // The bar's visible width is the exact share, not the rounded one.
-    expect(
-      parseFloat((meters[0].firstElementChild as HTMLElement).style.width),
-    ).toBeCloseTo(66.69, 1);
   });
 
   it.each([
     ["loaded", 200, dashboardSummaryFixture, "$13.480"],
-    ["empty", 200, { month_total: 0, category_totals: [] }, "$0"],
+    ["empty", 200, emptyMonthFixture, "$0"],
     ["error", 500, {}, "—"],
   ])(
-    "puts the label and the total in one glass card when %s, with a mark nobody hears",
+    "puts the label and the total inside the ring of one glass card when %s, and nobody hears the ring",
     async (_state, status, body, total) => {
       mockMatchMedia(prefersReducedMotion);
       serveDashboard(status, body);
 
       renderWithClient(<DashboardScreen />);
 
-      const card = (await screen.findByText(total)).closest(".frame-hero")!;
+      const card = (await screen.findByText(total)).closest(".frame-month")!;
       expect(card).toHaveClass("frame-glass");
-      expect(card).toHaveTextContent(/^Gastado en/);
-      const marks = card.querySelectorAll("svg");
-      expect(marks).toHaveLength(1);
-      expect(marks[0]).toHaveAttribute("aria-hidden", "true");
-      expect(marks[0].querySelectorAll("path")).toHaveLength(3);
+      expect(card).toHaveTextContent(/^Gastaste en/);
+      const rings = card.querySelectorAll("svg");
+      expect(rings).toHaveLength(1);
+      expect(rings[0]).toHaveAttribute("aria-hidden", "true");
     },
   );
 
   it("shows $0 and the empty copy for a month without expenses, with no list", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 11, 30, 12));
-    serveDashboard(200, { month_total: 0, category_totals: [] });
+    serveDashboard(200, emptyMonthFixture);
 
     renderWithClient(<DashboardScreen />);
 
@@ -109,6 +133,7 @@ describe("DashboardScreen", () => {
       await screen.findByText("Aún no tienes gastos en diciembre."),
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("$0");
+    expect(screen.getByText("0 gastos")).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
@@ -122,7 +147,7 @@ describe("DashboardScreen", () => {
     expect(
       await screen.findByText("No pudimos cargar tus gastos"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Gastado en diciembre")).toBeInTheDocument();
+    expect(screen.getByText("Gastaste en diciembre")).toBeInTheDocument();
     // The poster-scale dash stands where the number goes, hidden from assistive tech.
     const dash = screen.getByText("—");
     expect(dash.closest('[aria-hidden="true"]')).not.toBeNull();
@@ -190,7 +215,7 @@ describe("DashboardScreen", () => {
     }
     // The real card is the same as the skeleton's, so it is there at once.
     expect(
-      document.querySelector<HTMLElement>("main .frame-hero")!.style.opacity,
+      document.querySelector<HTMLElement>("main .frame-month")!.style.opacity,
     ).toBe("");
   });
 
@@ -250,7 +275,7 @@ describe("DashboardScreen", () => {
 
     renderWithClient(<DashboardScreen />);
 
-    expect(await screen.findByText("Gastado en marzo")).toBeInTheDocument();
+    expect(await screen.findByText("Gastaste en marzo")).toBeInTheDocument();
   });
 
   it("plays the entrance once data first arrives when motion is allowed", async () => {
@@ -263,6 +288,9 @@ describe("DashboardScreen", () => {
     await waitFor(() => expect(total.style.transform).toMatch(/translate/));
     const rows = screen.getAllByRole("listitem", { hidden: true });
     expect(rows[0].style.visibility).toBe("hidden");
+    // The ring draws itself: its last segment has nothing yet.
+    const last = document.querySelectorAll("[data-enter=segment]")[1];
+    expect(last.getAttribute("stroke-dasharray")).toMatch(/^0 /);
   });
 
   it("does not animate at all under reduced motion: the final layout is there at once", async () => {
@@ -277,7 +305,7 @@ describe("DashboardScreen", () => {
       total,
       sheet,
       ...screen.getAllByRole("listitem"),
-      ...screen.getAllByRole("meter"),
+      ...Array.from(document.querySelectorAll("[data-enter=segment]")),
     ]) {
       expect(element.getAttribute("style") ?? "").not.toMatch(
         /visibility|opacity|transform|translate/,
@@ -285,29 +313,32 @@ describe("DashboardScreen", () => {
     }
   });
 
-  it("writes each row's share as visible text, heard once, with <1 % for a tiny share", async () => {
+  it("writes each row's share as text, with <1 % for a tiny share, heard as words", async () => {
     mockMatchMedia(prefersReducedMotion);
     serveDashboard(200, {
       month_total: 100000,
+      expense_count: 9,
       category_totals: [
-        { category: "Supermercado", total: 56000 },
-        { category: "Transporte", total: 43700 },
-        { category: "Farmacia", total: 300 },
+        { category: "Supermercado", icon: "cart", total: 56000 },
+        { category: "Transporte", icon: "bus", total: 43700 },
+        { category: "Farmacia", icon: "pill", total: 300 },
       ],
     });
 
     renderWithClient(<DashboardScreen />);
 
     const rows = await screen.findAllByRole("listitem");
-    expect(rows[0]).toHaveTextContent(/Supermercado\s*56\s%/);
-    expect(rows[1]).toHaveTextContent(/44\s%/);
-    expect(rows[2]).toHaveTextContent(/<1\s%/);
-    // The meter already announces the share, so the visible text is hidden from screen readers.
-    const visibleShare = within(rows[0]).getByText(/^56\s%$/);
-    expect(visibleShare.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(within(rows[2]).getByRole("meter")).toHaveAccessibleName(
-      /Farmacia: menos de 1\s%\sdel mes/,
-    );
+    const heard = rows.map((row) => {
+      const copy = row.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('[aria-hidden="true"]').forEach((e) => e.remove());
+      return copy.textContent.replace(/\s+/g, " ").trim();
+    });
+    expect(heard).toEqual([
+      "Supermercado $56.000 56 % del mes",
+      "Transporte $43.700 44 % del mes",
+      "Farmacia $300 menos de 1 % del mes",
+    ]);
+    expect(within(rows[2]).getByText(/^<1\s%$/)).toBeInTheDocument();
   });
 
   it("names the month the shown data was fetched in, even after the month changes and the refetch fails", async () => {
@@ -328,9 +359,9 @@ describe("DashboardScreen", () => {
     await waitFor(() => expect(failing.count).toBe(4));
     expect(screen.getByText("$13.480")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Gastado en diciembre",
+      "Gastaste en diciembre",
     );
-    expect(screen.queryByText("Gastado en enero")).not.toBeInTheDocument();
+    expect(screen.queryByText("Gastaste en enero")).not.toBeInTheDocument();
   });
 
   it("keeps Reintentar mounted and focused while it retries, and shows that it is working", async () => {
@@ -500,9 +531,10 @@ describe("DashboardScreen", () => {
       .mockImplementation(() => {});
     serveDashboard(200, {
       month_total: 3000,
+      expense_count: 2,
       category_totals: [
-        { category: "Sin categoría", total: 2000 },
-        { category: null, total: 1000 },
+        { category: "Sin categoría", icon: "gift", total: 2000 },
+        { category: null, icon: "tag", total: 1000 },
       ],
     });
 

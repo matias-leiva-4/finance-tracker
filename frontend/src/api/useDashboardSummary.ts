@@ -1,5 +1,6 @@
 import { useQuery, type QueryFunctionContext } from "@tanstack/react-query";
 import { ApiError, apiClient, TimeLimitError } from "./client";
+import type { DashboardSummary } from "./pendingFields";
 import { redirectToLogin } from "./redirectToLogin";
 
 export const dashboardSummaryKey = ["dashboard-summary"] as const;
@@ -49,7 +50,7 @@ async function fetchDashboardSummary(context: QueryFunctionContext) {
   if (!response.ok || data === undefined) {
     throw new ApiError(response.status);
   }
-  return data;
+  return data as DashboardSummary;
 }
 
 /** The current month's total and per-category totals. A 403 sends the user to login. */

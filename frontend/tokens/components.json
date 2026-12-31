@@ -36,15 +36,14 @@
       "$value": "{space.inset.sheet}"
     }
   },
-  "category-row": {
-    "meter-height": {
-      "$type": "dimension",
-      "$value": "{size.meter}"
-    },
-    "meter-track": {
-      "$type": "color",
-      "$value": "{color.chart.track}"
-    }
+  "badge": {
+    "bg": { "$type": "color", "$value": "{color.glass.chip}" },
+    "size": { "$type": "dimension", "$value": "{size.badge}" },
+    "border-width": { "$type": "dimension", "$value": "{border.width.badge}" }
+  },
+  "ring": {
+    "size": { "$type": "dimension", "$value": "{size.ring}" },
+    "track": { "$type": "color", "$value": "{color.chart.track}" }
   },
   "button": {
     "hairline": {

@@ -8,7 +8,7 @@ import { monthName } from "../dashboard/monthName";
 import { inkWaves } from "../glass/inkWaves";
 import { measureScene } from "../glass/measureScene";
 import { loadErrorText } from "./loadErrorText";
-import { cardHtml, skeletonHtml } from "./skeleton";
+import { errorCardHtml, skeletonHtml } from "./skeleton";
 
 /** A slow phone network needs under 2 s. A script that still arrives after this takes the page over anyway. */
 const LIMIT_MS = 15_000;
@@ -46,10 +46,7 @@ function showError() {
   const { title, body, retry } = loadErrorText;
   page.innerHTML =
     '<main class="frame-screen">' +
-    cardHtml(
-      `<div class="frame-heading"><span class="frame-label">Gastado en ${month}</span>` +
-        '<span class="frame-total load-error-dash" aria-hidden="true">—</span></div>',
-    ) +
+    errorCardHtml(month) +
     '<div class="load-error"><div role="alert" class="load-error-message">' +
     `<h1 class="load-error-title">${title}</h1><p class="load-error-body">${body}</p></div>` +
     `<button type="button" class="load-error-retry">${retry}</button></div></main>`;

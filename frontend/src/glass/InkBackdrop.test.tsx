@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DashboardScreen } from "../dashboard/DashboardScreen";
 import { layOut } from "../test/layout";
 import { renderWithClient } from "../test/renderWithClient";
-import { dashboardSummaryFixture, serveDashboard } from "../test/server";
+import {
+  dashboardSummaryFixture,
+  emptyMonthFixture,
+  serveDashboard,
+} from "../test/server";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -12,7 +16,7 @@ afterEach(() => {
 describe("the ink backdrop", () => {
   it.each([
     ["loaded", 200, dashboardSummaryFixture, "$13.480"],
-    ["empty", 200, { month_total: 0, category_totals: [] }, "$0"],
+    ["empty", 200, emptyMonthFixture, "$0"],
     ["error", 500, {}, "No pudimos cargar tus gastos"],
   ])(
     "is drawn behind the %s state and hidden from assistive tech",

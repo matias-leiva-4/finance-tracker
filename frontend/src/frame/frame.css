@@ -3,11 +3,6 @@
  * index.html (firstFrame.ts) and Django's login page, so that nothing moves when one gives way to the other.
  * Plain class names, because three of them are not React. `npm run sync:login` copies this file for Django.
  */
-:root {
-  /* Sizes in cqi: they only mean something inside the card. */
-  --card-mark: min(2.75rem, 15cqi);
-}
-
 /* The backdrop fills this box and scrolls with it, so the glass and the waves never move apart. */
 .frame-page {
   position: relative;
@@ -103,41 +98,51 @@
   }
 }
 
-/* The month's card, in the proportion of the login card that settles into it. With large text it grows instead of
-   cutting its content. */
-.frame-hero {
-  position: relative;
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  aspect-ratio: var(--ratio-card);
+/* The month's card: the total inside the ring of its categories. */
+.frame-month {
+  container: month / inline-size;
+  padding-block: calc(var(--glass-padding) + var(--space-4));
   color: var(--color-text-primary);
 }
 
-/* The contactless mark, in the card's top right corner. */
-.frame-mark {
-  position: absolute;
-  inset-block-start: var(--glass-padding);
-  inset-inline-end: var(--glass-padding);
-  inline-size: var(--card-mark);
-  block-size: var(--card-mark);
-  stroke: currentcolor;
-  stroke-width: 3.5;
-  stroke-linecap: round;
+.frame-month-stack {
+  display: grid;
+  place-items: center;
 }
 
+.frame-ring,
+.frame-figures {
+  grid-area: 1 / 1;
+}
+
+.frame-ring {
+  display: block;
+  inline-size: min(100%, var(--ring-size));
+  aspect-ratio: 1;
+  fill: none;
+  stroke-width: 20;
+  /* From the top, clockwise. */
+  transform: rotate(-90deg);
+}
+
+.frame-ring-track {
+  stroke: var(--ring-track);
+}
+
+.frame-figures,
 .frame-heading {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
   font-weight: inherit;
+  text-align: center;
 }
 
+/* The month on its own line: the ring is narrow at that height. */
 .frame-label {
-  display: flow-root;
+  max-inline-size: 7em;
   font-family: var(--typography-caption-family);
   font-size: var(--typography-caption-size);
   font-weight: var(--typography-caption-weight);
@@ -146,21 +151,11 @@
   color: var(--color-text-secondary);
 }
 
-/* Room for the mark: a long label goes around it. */
-.frame-label::before {
-  content: "";
-  float: inline-end;
-  inline-size: var(--card-mark);
-  block-size: var(--card-mark);
-  margin-inline-start: var(--space-4);
-}
-
 /* The total's line, the same for a short total, a long one, the error's dash and the skeleton. It clips the number
-   while it rises into place. The margin takes back the empty part of the line under the figures. */
+   while it rises into place. */
 .frame-total {
   display: flow-root;
   overflow: clip;
-  margin-block-end: calc(-1 * var(--space-3));
   font-family: var(--typography-numeral-family);
   font-size: var(--typography-numeral-size);
   font-weight: var(--typography-numeral-weight);
@@ -169,6 +164,43 @@
   /* Bebas Neue has one weight: never let the browser fake a bold. */
   font-synthesis: none;
   color: var(--color-text-primary);
+}
+
+.frame-count {
+  margin: 0;
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  line-height: var(--typography-caption-lh);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+/* Large text no longer fits in the ring: the ring makes room, and the total takes the card's width. */
+@container month (width < 11rem) {
+  .frame-month-stack {
+    gap: var(--space-4);
+  }
+
+  .frame-ring,
+  .frame-figures {
+    grid-area: auto;
+  }
+
+  .frame-ring {
+    inline-size: 45%;
+  }
+
+  .frame-label {
+    max-inline-size: none;
+  }
+
+  .frame-total {
+    font-size: 30cqi;
+  }
+}
+
+.frame-sheet {
+  container: sheet / inline-size;
 }
 
 .frame-title {
@@ -181,27 +213,62 @@
   color: var(--color-text-primary);
 }
 
-/* No lines between rows: a name is closer to its own meter than to the next row. The amount moves to its own line
-   when the name's longest word no longer fits beside it (large text). */
+.frame-icon {
+  display: block;
+  flex: none;
+  inline-size: var(--size-icon-md);
+  block-size: var(--size-icon-md);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* No lines between rows: the badges mark them. */
 .frame-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-inline-md);
-  align-items: baseline;
-  padding-block: var(--space-3) var(--space-4);
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-1) var(--space-3);
 }
 
 .frame-row:last-child {
-  padding-block-end: var(--space-1);
+  padding-block-end: 0;
 }
 
-.frame-meter {
-  flex: 0 0 100%;
-  display: block;
-  height: var(--category-row-meter-height);
-  overflow: hidden;
-  border-radius: var(--radius-meter);
-  background: var(--category-row-meter-track);
+/* The icon of a category, in the colour of its segment. */
+.frame-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--badge-size);
+  block-size: var(--badge-size);
+  border: var(--badge-border-width) solid transparent;
+  border-radius: 50%;
+  background: var(--badge-bg);
+  color: var(--color-text-primary);
+}
+
+.frame-badge .frame-icon {
+  inline-size: var(--size-icon-sm);
+  block-size: var(--size-icon-sm);
+}
+
+.frame-row-text {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-inline-md);
+}
+
+/* Large text: the badge stays beside the name, and the figures below take the whole row. */
+@container sheet (width < 11rem) {
+  .frame-row {
+    align-items: flex-start;
+  }
 }
 
 /*
@@ -225,61 +292,92 @@
 
 /*
  * The data is in. The real card is the same as this one, so it takes over at once, and all that is left here is
- * the block of the total, on top of it. The old sheet stays under the new one. Not one layer any more, so that
- * the two can be apart.
+ * the ring and the block of the total, on top of it. The old sheet stays under the new one. Not one layer any
+ * more, so that the two can be apart.
  */
 .skeleton[data-leaving] {
   z-index: auto;
 }
 
 .skeleton[data-leaving] .frame-sheet {
-  position: relative;
   z-index: -1;
 }
 
-.skeleton[data-leaving] .frame-hero {
+.skeleton[data-leaving] .frame-month {
   background: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
 }
 
-.skeleton[data-leaving] .frame-hero::after {
+.skeleton[data-leaving] .frame-month::after {
   content: none;
 }
 
-.skeleton[data-leaving] :is(.frame-label, .frame-mark) {
+.skeleton[data-leaving] .frame-label {
   visibility: hidden;
 }
 
+.skeleton .frame-ring-track {
+  stroke: var(--skeleton-bg);
+}
+
+.skeleton .frame-badge,
 .skeleton-total,
+.skeleton-count::before,
 .skeleton-name::before,
 .skeleton-amount::before {
   display: block;
-  border-radius: var(--skeleton-radius);
   background: var(--skeleton-bg);
+}
+
+.skeleton-total,
+.skeleton-count::before,
+.skeleton-name::before,
+.skeleton-amount::before {
+  content: "";
+  border-radius: var(--skeleton-radius);
 }
 
 /* Where the figures will stand: Bebas Neue's are 0.7em tall, and this is where its baseline falls in the line. */
 .skeleton-total {
-  inline-size: 60%;
+  inline-size: 2.8em;
   block-size: 0.7em;
   margin-block: 0.06em 0.16em;
 }
 
-/* As tall as the real row's line of text, with the block in its middle. */
+/* As tall as the real text, with the block in its middle. */
+.skeleton-count,
 .skeleton-name,
 .skeleton-amount {
   display: flex;
   align-items: center;
   max-inline-size: 100%;
-  block-size: calc(var(--typography-body-size) * var(--typography-body-lh));
 }
 
+.skeleton-count {
+  block-size: calc(
+    var(--typography-caption-size) * var(--typography-caption-lh)
+  );
+}
+
+.skeleton-amount {
+  block-size: calc(
+    var(--typography-amount-size) * var(--typography-amount-lh) +
+      var(--typography-caption-size) * var(--typography-caption-lh)
+  );
+  margin-inline-start: auto;
+}
+
+.skeleton-count::before,
 .skeleton-name::before,
 .skeleton-amount::before {
-  content: "";
   block-size: var(--typography-caption-size);
+}
+
+.skeleton-count::before,
+.skeleton-amount::before {
+  inline-size: 4.25em;
 }
 
 .skeleton-name::before {
@@ -290,20 +388,14 @@
   inline-size: 6.5em;
 }
 
-.skeleton-amount {
-  margin-inline-start: auto;
-}
-
-.skeleton-amount::before {
-  inline-size: 4.25em;
-}
-
 /* A soft breath. Every page sets its phase from the clock (skeleton.ts), so it carries on from one to the next. */
 @media (prefers-reduced-motion: no-preference) {
   .skeleton-total,
+  .skeleton-count,
   .skeleton-name,
   .skeleton-amount,
-  .skeleton .frame-meter {
+  .skeleton .frame-badge,
+  .skeleton .frame-ring-track {
     animation: skeleton-pulse var(--duration-pulse) ease-in-out infinite;
     animation-delay: var(--skeleton-clock);
   }

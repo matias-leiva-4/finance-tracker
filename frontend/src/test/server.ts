@@ -1,8 +1,6 @@
 import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
-import type { components } from "../api/schema";
-
-type DashboardSummary = components["schemas"]["DashboardSummary"];
+import type { DashboardSummary } from "../api/pendingFields";
 
 export const DASHBOARD_URL = "/api/dashboard/";
 
@@ -13,6 +11,12 @@ export const dashboardSummaryFixture: DashboardSummary = {
     { category: "Supermercado", icon: "cart", total: 8990 },
     { category: null, icon: "tag", total: 4490 },
   ],
+};
+
+export const emptyMonthFixture: DashboardSummary = {
+  month_total: 0,
+  expense_count: 0,
+  category_totals: [],
 };
 
 export const server = setupServer();

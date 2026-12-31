@@ -43,17 +43,20 @@
       "tint-start":  { "$value": "{color.alpha.frost-start-dark}" },
       "tint-middle": { "$value": "{color.alpha.frost-middle-dark}" },
       "tint-end":    { "$value": "{color.alpha.frost-end-dark}" },
+      "chip":        { "$value": "{color.alpha.chip-dark}" },
       "edge-light":  { "$value": "{color.white}" },
       "edge-glow":   { "$value": "{color.alpha.edge-glow-dark}" },
       "edge-rest":   { "$value": "{color.alpha.edge-rest-dark}" },
       "edge-answer": { "$value": "{color.alpha.edge-answer-dark}" }
     },
     "chart": {
-      "1":     { "$value": "{color.brand.6}" },
-      "2":     { "$value": "{color.neutral-dark.11}" },
-      "3":     { "$value": "{color.neutral-dark.10}" },
-      "4":     { "$value": "{color.neutral-dark.9}" },
-      "none":  { "$value": "{color.neutral-dark.9}" },
+      "1": { "$value": "{color.ring-dark.1}" },
+      "2": { "$value": "{color.ring-dark.2}" },
+      "3": { "$value": "{color.ring-dark.3}" },
+      "4": { "$value": "{color.ring-dark.4}" },
+      "5": { "$value": "{color.ring-dark.5}" },
+      "6": { "$value": "{color.ring-dark.6}" },
+      "none": { "$value": "{color.neutral-dark.9}" },
       "track": { "$value": "{color.alpha.track-dark}" }
     },
     "backdrop": {

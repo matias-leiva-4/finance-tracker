@@ -1,26 +1,16 @@
 // Generated from frontend/src/frame/loginSkeleton.ts by `npm run sync:login`. Do not edit by hand.
 // src/dashboard/monthName.ts
-var e = new Intl.DateTimeFormat("es-CL", { month: "long" });
-function t(t) {
-	return e.format(t);
-}
-// src/frame/contactless.ts
-var n = [
-	"M12 15a14 14 0 0 1 0 14",
-	"M20 10a23 23 0 0 1 0 24",
-	"M28 5a33 33 0 0 1 0 34"
-], 
+var e = new Intl.DateTimeFormat("es-CL", { month: "long" }), 
 // src/frame/skeleton.ts
-r = 3, i = "<div class=\"frame-row\"><span class=\"skeleton-name\"></span><span class=\"skeleton-amount\"></span><span class=\"frame-meter\"></span></div>", a = "<svg class=\"frame-mark\" viewBox=\"0 0 44 44\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">" + n.map((e) => `<path d="${e}"/>`).join("") + "</svg>", o = 1e7, s = () => `-${Date.now() % o}ms`, c = (e) => `<div class="frame-hero frame-glass" data-frame="hero">${a}${e}</div>`, l = (e) => `<div class="frame-heading"><span class="frame-label">Gastado en ${e}</span><span class="frame-total"><span class="skeleton-total"></span></span></div>`;
+t = 3, n = "<div class=\"frame-row\"><span class=\"frame-badge\"></span><span class=\"frame-row-text\"><span class=\"skeleton-name\"></span><span class=\"skeleton-amount\"></span></span></div>", r = "<svg class=\"frame-ring\" viewBox=\"0 0 240 240\" aria-hidden=\"true\" focusable=\"false\"><circle class=\"frame-ring-track\" cx=\"120\" cy=\"120\" r=\"110\"/></svg>", i = 1e7, a = () => `-${Date.now() % i}ms`, o = (e) => `<span class="frame-label">Gastaste en ${e}</span>`, s = (e) => `<div class="frame-month frame-glass" data-frame="hero"><div class="frame-month-stack">${r}<div class="frame-figures">${e}</div></div></div>`;
 // src/frame/loginSkeleton.ts
-function u(e) {
-	e.insertAdjacentHTML("beforeend", function(e) {
-		return `<div class="skeleton" data-skeleton="" aria-hidden="true" style="--skeleton-clock:${s()}"><div class="frame-screen">${c(l(e))}<div class="frame-sheet frame-glass" data-frame="sheet"><p class="frame-title">Por categoría</p>${i.repeat(r)}</div></div></div>`;
-	}(t(/* @__PURE__ */ new Date())));
-	let n = e.lastElementChild;
-	return n.style.visibility = "hidden", n;
+function c(r) {
+	r.insertAdjacentHTML("beforeend", function(e) {
+		return `<div class="skeleton" data-skeleton="" aria-hidden="true" style="--skeleton-clock:${a()}"><div class="frame-screen">` + s(`<div class="frame-heading">${o(e)}<span class="frame-total"><span class="skeleton-total"></span></span></div><span class="frame-count skeleton-count"></span>`) + `<div class="frame-sheet frame-glass" data-frame="sheet"><p class="frame-title">Por categoría</p>${n.repeat(t)}</div></div></div>`;
+	}(function(t) {
+		return e.format(t);
+	}(/* @__PURE__ */ new Date())));
+	let i = r.lastElementChild;
+	return i.style.visibility = "hidden", i;
 }
-function d(e) {
-	return e.style.setProperty("--skeleton-clock", s()), e.insertAdjacentHTML("beforeend", l(t(/* @__PURE__ */ new Date()))), e.lastElementChild;
-}
-export { d as addMonth, u as addSkeleton };
+export { c as addSkeleton };

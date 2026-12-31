@@ -51,9 +51,9 @@ describe("the skeleton", () => {
     const shape = document.querySelector("[data-skeleton]")!;
     expect(shape).toHaveAttribute("aria-hidden", "true");
     expect(shape.querySelectorAll(".frame-row")).toHaveLength(3);
-    expect(shape.textContent).toBe("Gastado en diciembrePor categoría");
+    expect(shape.textContent).toBe("Gastaste en diciembrePor categoría");
     expect(shape.querySelectorAll(".frame-glass")).toHaveLength(2);
-    expect(shape.querySelectorAll(".frame-hero .frame-mark")).toHaveLength(1);
+    expect(shape.querySelectorAll(".frame-month .frame-ring")).toHaveLength(1);
   });
 });
 
@@ -74,9 +74,9 @@ describe("the first frame, before React", () => {
     failMainScript();
 
     expect(skeleton()).toBeNull();
-    const card = root().querySelector(".frame-hero.frame-glass")!;
-    expect(card).toHaveTextContent("Gastado en diciembre—");
-    expect(card.querySelectorAll(".frame-mark path")).toHaveLength(3);
+    const card = root().querySelector(".frame-month.frame-glass")!;
+    expect(card).toHaveTextContent("Gastaste en diciembre—");
+    expect(card.querySelectorAll(".frame-ring circle")).toHaveLength(1);
     expect(alertText()).toBe(
       "No pudimos cargar tus gastosRevisa tu conexión e intenta de nuevo.",
     );

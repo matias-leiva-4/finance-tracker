@@ -1,48 +1,82 @@
 /**
- * Review data for screenshots (`VITE_DEMO=loaded|empty|error|loading npm run dev`), so the screen can be
- * rendered without Django. Development only: main.tsx imports this behind `import.meta.env.DEV`, so the
+ * Review data for screenshots (`VITE_DEMO=loaded npm run dev`, then `/?demo=many` for another state), so the
+ * screen can be rendered without Django. Development only: main.tsx imports this behind `import.meta.env.DEV`, so the
  * production build drops it.
  */
 import gsap from "gsap";
-import type { components } from "../api/schema";
+import type { CategoryTotal, DashboardSummary } from "../api/pendingFields";
 
-type DashboardSummary = components["schemas"]["DashboardSummary"];
-
-export const demoStates = ["loaded", "empty", "error", "loading"] as const;
-export type DemoState = (typeof demoStates)[number];
+const demoStates = [
+  "loaded",
+  "one",
+  "many",
+  "long",
+  "empty",
+  "error",
+  "loading",
+] as const;
+type DemoState = (typeof demoStates)[number];
 
 export function isDemoState(value: unknown): value is DemoState {
   return demoStates.includes(value as DemoState);
 }
 
-const loadedMonth: DashboardSummary = {
-  month_total: 325130,
-  expense_count: 23,
-  category_totals: [
-    { category: "Supermercado", icon: "cart", total: 182450 },
-    { category: "Transporte", icon: "bus", total: 64300 },
-    { category: "Restaurantes", icon: "utensils", total: 41990 },
-    { category: null, icon: "tag", total: 23500 },
-    { category: "Farmacia", icon: "pill", total: 12890 },
-  ],
-};
+type Row = [category: string | null, icon: string, total: number];
 
-const emptyMonth: DashboardSummary = {
-  month_total: 0,
-  expense_count: 0,
-  category_totals: [],
+const monthOf = (expense_count: number, rows: Row[]): DashboardSummary => ({
+  month_total: rows.reduce((sum, [, , total]) => sum + total, 0),
+  expense_count,
+  category_totals: rows.map(([category, icon, total]): CategoryTotal => ({
+    category,
+    icon,
+    total,
+  })),
+});
+
+const months: Record<
+  Exclude<DemoState, "error" | "loading">,
+  DashboardSummary
+> = {
+  loaded: monthOf(23, [
+    ["Supermercado", "cart", 182450],
+    ["Transporte", "bus", 64300],
+    ["Restaurantes", "utensils", 41990],
+    [null, "tag", 23500],
+    ["Farmacia", "pill", 12890],
+  ]),
+  one: monthOf(1, [["Supermercado", "cart", 24990]]),
+  many: monthOf(148, [
+    ["Hogar", "house", 420000],
+    ["Supermercado", "cart", 182450],
+    ["Transporte", "bus", 64300],
+    ["Restaurantes", "utensils", 41990],
+    [null, "tag", 33500],
+    ["Cuentas", "bolt", 32900],
+    ["Entretención", "ticket", 28000],
+    ["Cuidado personal", "scissors", 19990],
+    ["Suscripciones", "repeat", 16480],
+    ["Deporte", "dumbbell", 14900],
+    ["Educación", "book", 9990],
+    ["Viajes", "plane", 1200],
+  ]),
+  long: monthOf(1204, [
+    ["Viajes", "plane", 7300000],
+    ["Hogar", "house", 5100000],
+    ["Supermercado", "cart", 91000],
+    ["Entretención", "ticket", 6000],
+    ["Restaurantes", "utensils", 3000],
+  ]),
+  empty: monthOf(0, []),
 };
 
 function respond(state: DemoState): Promise<Response> {
   switch (state) {
-    case "loaded":
-      return Promise.resolve(Response.json(loadedMonth));
-    case "empty":
-      return Promise.resolve(Response.json(emptyMonth));
     case "error":
       return Promise.resolve(Response.json({}, { status: 500 }));
     case "loading":
       return new Promise(() => {});
+    default:
+      return Promise.resolve(Response.json(months[state]));
   }
 }
 
