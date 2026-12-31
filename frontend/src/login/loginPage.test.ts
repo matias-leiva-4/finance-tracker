@@ -151,6 +151,16 @@ describe("the card after the check", () => {
     expect(opacity(".login-card-owner")).toBe(1);
   });
 
+  it("brings the navigation, which nobody can reach before the dashboard opens", () => {
+    const shape = addSkeleton(document.body);
+    expect(shape.querySelector("nav")).not.toBeNull();
+    expect(shape.inert).toBe(true);
+    // Everything in sight belongs to a part that fades in.
+    for (const control of Array.from(shape.querySelectorAll("a, button"))) {
+      expect(control.closest("[data-frame]")).not.toBeNull();
+    }
+  });
+
   it("goes to the month's card and gives way to it, with the rest of the skeleton", () => {
     const shape = addSkeleton(document.body);
     const { timeline, reset } = playByHand(shape);

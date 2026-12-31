@@ -1,5 +1,6 @@
 /*
- * The very first frame: the ink waves and the loading skeleton, before React has loaded. vite.config.ts bundles
+ * The very first frame: the ink waves, the navigation and the loading skeleton (or the title of Gastos), before
+ * React has loaded. vite.config.ts bundles
  * this file into a small inline script at the end of index.html's body (production build only). It draws inside
  * #root, so React's first commit replaces it with the same picture in the same place. If React never comes, it
  * says so and offers to load the page again.
@@ -7,7 +8,10 @@
 import { monthName } from "../dashboard/monthName";
 import { inkWaves } from "../glass/inkWaves";
 import { measureScene } from "../glass/measureScene";
+import { routeAt, routes, titleOf } from "../navigation/routes";
 import { loadErrorText } from "./loadErrorText";
+import { navigationHtml } from "./navigation";
+import { isSidebarCollapsed, setSidebarCollapsed } from "./sidebar";
 import { errorCardHtml, skeletonHtml } from "./skeleton";
 
 /** A slow phone network needs under 2 s. A script that still arrives after this takes the page over anyway. */
@@ -16,6 +20,23 @@ const LIMIT_MS = 15_000;
 const page = document.createElement("div");
 page.className = "frame-page";
 const month = monthName(new Date());
+const route = routeAt(window.location.pathname);
+const isSummary = route === "summary";
+const expensesHead = `<h1 class="frame-page-title" data-frame="hero">${routes.expenses.name}</h1>`;
+
+/** The navigation over `content`. Its links are links; only the sidebar's button needs a hand. */
+function show(content: string) {
+  let isCollapsed = isSidebarCollapsed();
+  setSidebarCollapsed(isCollapsed);
+  page.innerHTML = navigationHtml(route, isCollapsed) + content;
+  const toggle = page.querySelector(".frame-nav-toggle")!;
+  toggle.addEventListener("click", () => {
+    isCollapsed = !isCollapsed;
+    setSidebarCollapsed(isCollapsed);
+    toggle.setAttribute("aria-expanded", String(!isCollapsed));
+  });
+  draw();
+}
 
 /** The waves behind. The rest is only HTML and CSS. */
 function draw() {
@@ -44,16 +65,18 @@ function draw() {
 function showError() {
   stop();
   const { title, body, retry } = loadErrorText;
-  page.innerHTML =
+  // One main heading: on Gastos it is the page's title.
+  const heading = isSummary ? "h1" : "h2";
+  show(
     '<main class="frame-screen">' +
-    errorCardHtml(month) +
-    '<div class="load-error"><div role="alert" class="load-error-message">' +
-    `<h1 class="load-error-title">${title}</h1><p class="load-error-body">${body}</p></div>` +
-    `<button type="button" class="load-error-retry">${retry}</button></div></main>`;
+      (isSummary ? errorCardHtml(month) : expensesHead) +
+      '<div class="load-error"><div role="alert" class="load-error-message">' +
+      `<${heading} class="load-error-title">${title}</${heading}><p class="load-error-body">${body}</p></div>` +
+      `<button type="button" class="load-error-retry">${retry}</button></div></main>`,
+  );
   page
-    .querySelector("button")!
+    .querySelector(".load-error-retry")!
     .addEventListener("click", () => window.location.reload());
-  draw();
 }
 
 /** The app's own script, as Vite writes it into index.html. A tool or an extension may add others. */
@@ -79,9 +102,13 @@ const onResize = () => {
   }
 };
 
-page.innerHTML = skeletonHtml(month);
+document.title = titleOf(route);
 document.getElementById("root")!.replaceChildren(page);
-draw();
+show(
+  isSummary
+    ? skeletonHtml(month)
+    : `<main class="frame-screen">${expensesHead}</main>`,
+);
 // A script that fails to load tells nobody but itself, so listen on the way down.
 window.addEventListener("error", onError, true);
 window.addEventListener("resize", onResize);

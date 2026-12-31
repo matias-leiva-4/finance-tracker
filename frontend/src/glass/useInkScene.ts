@@ -1,23 +1,17 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import type { SceneSize } from "./inkWaves";
-import { framePart, measureScene } from "./measureScene";
+import { measureScene } from "./measureScene";
 
 /**
  * The page as measureScene() sees it. Null until the page has a size. Measured before the first paint and in
- * the same frame as any later change, so the waves never arrive late. One observer for everything: a rotation
- * changes all the boxes and must cost one drawing.
- *
- * @param view Which state the screen shows: another one brings other elements to measure.
+ * the same frame as any later change, so the waves never arrive late. Watching the page is enough: its first
+ * part is as wide and as high up on every page and in every state.
  */
 export function useInkScene(
   pageRef: RefObject<HTMLElement | null>,
-  view: string,
 ): SceneSize | null {
-  const [measured, setMeasured] = useState<{
-    view: string;
-    scene: SceneSize | null;
-  } | null>(null);
+  const [scene, setScene] = useState<SceneSize | null>(null);
 
   useLayoutEffect(() => {
     const page = pageRef.current;
@@ -27,7 +21,7 @@ export function useInkScene(
     let last: SceneSize | null = null;
     const update = () => {
       last = measureScene(page);
-      setMeasured({ view, scene: last });
+      setScene(last);
     };
     update();
     const observer = new ResizeObserver(() => {
@@ -37,13 +31,8 @@ export function useInkScene(
       }
     });
     observer.observe(page);
-    const card = framePart(page, "hero");
-    if (card) {
-      observer.observe(card);
-    }
     return () => observer.disconnect();
-  }, [pageRef, view]);
+  }, [pageRef]);
 
-  // Another view's boxes would only cost a drawing that nobody sees.
-  return measured?.view === view ? measured.scene : null;
+  return scene;
 }

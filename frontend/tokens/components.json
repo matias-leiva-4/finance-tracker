@@ -36,6 +36,14 @@
       "$value": "{space.inset.sheet}"
     }
   },
+  "nav": {
+    "tint": { "$type": "color", "$value": "{color.glass.bar}" },
+    "current": { "$type": "color", "$value": "{color.glass.current}" },
+    "hover": { "$type": "color", "$value": "{color.glass.hover}" },
+    "item-height": { "$type": "dimension", "$value": "{size.nav.item}" },
+    "width": { "$type": "dimension", "$value": "{size.nav.width}" },
+    "rail": { "$type": "dimension", "$value": "{size.nav.rail}" }
+  },
   "badge": {
     "bg": { "$type": "color", "$value": "{color.glass.chip}" },
     "size": { "$type": "dimension", "$value": "{size.badge}" },

@@ -18,7 +18,8 @@ export function useEntrance(
   ready: boolean,
   onSkeletonGone: () => void,
 ): void {
-  const hasEntered = useRef(false);
+  // Data that was already there (coming back from another page) has nothing to enter.
+  const hasEntered = useRef(ready);
 
   useGSAP(
     () => {

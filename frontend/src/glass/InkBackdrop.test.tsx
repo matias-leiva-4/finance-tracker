@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DashboardScreen } from "../dashboard/DashboardScreen";
+import App from "../App";
 import { layOut } from "../test/layout";
 import { renderWithClient } from "../test/renderWithClient";
 import {
@@ -22,7 +22,7 @@ describe("the ink backdrop", () => {
     "is drawn behind the %s state and hidden from assistive tech",
     async (_state, status, body, text) => {
       serveDashboard(status, body);
-      const { container } = renderWithClient(<DashboardScreen />);
+      const { container } = renderWithClient(<App />);
       await screen.findByText(text);
       layOut(375, 700);
 

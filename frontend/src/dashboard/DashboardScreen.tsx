@@ -3,8 +3,7 @@ import { ApiError } from "../api/client";
 import { stopNavigation } from "../api/navigation";
 import { useDashboardSummary } from "../api/useDashboardSummary";
 import { DashboardSkeleton } from "../frame/DashboardSkeleton";
-import { InkBackdrop } from "../glass/InkBackdrop";
-import { useInkScene } from "../glass/useInkScene";
+import { routes } from "../navigation/routes";
 import { CategorySheet } from "./CategorySheet";
 import { LoadError } from "./LoadError";
 import { MonthHero } from "./MonthHero";
@@ -42,7 +41,7 @@ export function DashboardScreen() {
     isError,
     refetch,
   } = useDashboardSummary();
-  const pageRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
   const hasData = data !== undefined;
   // The API does not say which month its total is for, so the label names the month the data was fetched in:
   // a December total stays "diciembre" after midnight on 1 January, even when the next refetch fails.
@@ -77,13 +76,16 @@ export function DashboardScreen() {
   }
 
   const ring = data && ringOf(data.category_totals);
-  const scene = useInkScene(pageRef, view);
-  useEntrance(pageRef, hasData, removeSkeleton);
+  useEntrance(viewRef, hasData, removeSkeleton);
 
   return (
-    <div ref={pageRef} className="frame-page">
-      <InkBackdrop scene={scene} />
-      <main className="frame-screen" aria-busy={view === "loading"}>
+    <div ref={viewRef} className="frame-view">
+      <main
+        className="frame-screen"
+        tabIndex={-1}
+        aria-label={routes.summary.name}
+        aria-busy={view === "loading"}
+      >
         {view === "loading" && (
           <h1 className="visually-hidden">Cargando tus gastos…</h1>
         )}

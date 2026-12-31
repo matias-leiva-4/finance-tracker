@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { navigationHtml } from "./navigation";
 import { skeletonHtml } from "./skeleton";
 
 const root = () => document.getElementById("root")!;
@@ -29,6 +30,9 @@ const failMainScript = () =>
   );
 
 beforeEach(() => {
+  localStorage.clear();
+  delete document.documentElement.dataset.sidebar;
+  window.history.replaceState(null, "", "/");
   vi.useFakeTimers();
   vi.setSystemTime(new Date(2026, 11, 30, 12));
   document.body.innerHTML = '<div id="root"></div>';
@@ -58,6 +62,37 @@ describe("the skeleton", () => {
 });
 
 describe("the first frame, before React", () => {
+  it("has the navigation, with the sidebar as it was left, and the button works", async () => {
+    localStorage.setItem("finanzas:sidebar", "collapsed");
+    await showFirstFrame();
+
+    const nav = () => root().querySelector("nav")!;
+    expect(nav().outerHTML).toBe(navigationHtml("summary", true));
+    expect(document.documentElement.dataset.sidebar).toBe("collapsed");
+    nav().querySelector("button")!.click();
+    expect(nav().outerHTML).toBe(navigationHtml("summary", false));
+    expect(document.documentElement.dataset.sidebar).toBeUndefined();
+  });
+
+  it("is the Gastos page at its address, with that page's error", async () => {
+    window.history.replaceState(null, "", "/gastos");
+    await showFirstFrame();
+
+    expect(document.title).toBe("Gastos · Finanzas");
+    expect(root().querySelector("h1")).toHaveTextContent("Gastos");
+    expect(skeleton()).toBeNull();
+    expect(root().querySelector("nav [aria-current]")).toHaveTextContent(
+      "Gastos",
+    );
+
+    failMainScript();
+
+    expect(root().querySelectorAll("h1")).toHaveLength(1);
+    expect(root().querySelector("nav")).not.toBeNull();
+    expect(root().querySelector(".frame-month")).toBeNull();
+    expect(alertText()).toContain("No pudimos cargar tus gastos");
+  });
+
   it("shows the skeleton of the current month over the waves, with nothing for a screen reader", async () => {
     await showFirstFrame();
 
@@ -82,7 +117,7 @@ describe("the first frame, before React", () => {
     );
     const reload = vi.fn<(error: Error) => void>();
     jsdom.virtualConsole.on("jsdomError", reload);
-    const button = root().querySelector("button")!;
+    const button = root().querySelector<HTMLElement>(".load-error-retry")!;
     expect(button).toHaveTextContent("Reintentar");
     button.click();
     // jsdom cannot navigate: it reports the attempt as an error instead.

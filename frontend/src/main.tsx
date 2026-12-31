@@ -7,6 +7,7 @@ import "./styles/global.css";
 
 async function start() {
   let queryClient = createQueryClient();
+  let actions = {};
 
   // Review data for screenshots. `import.meta.env.DEV` is false in `vite build`, so this branch and the
   // demo module are not in the production bundle.
@@ -19,6 +20,9 @@ async function start() {
     if (isDemoState(state)) {
       installDemoFetch(state);
       playMotionInRealTime();
+      // The navigation has no button without an action, so the review needs some.
+      const noop = () => {};
+      actions = { onAddExpense: noop, onSignOut: noop };
       // Show the error at once instead of after the retry backoff.
       queryClient = createQueryClient({ retry: false });
     }
@@ -27,7 +31,7 @@ async function start() {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <App />
+        <App {...actions} />
       </QueryClientProvider>
     </StrictMode>,
   );

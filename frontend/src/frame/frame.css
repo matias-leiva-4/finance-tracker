@@ -11,6 +11,11 @@
   min-height: 100dvh;
 }
 
+/* A page and its skeleton, together only for the entrance. */
+.frame-view {
+  display: contents;
+}
+
 .frame-screen {
   display: flex;
   flex-direction: column;
@@ -21,8 +26,24 @@
   padding-top: calc(env(safe-area-inset-top) + var(--space-10));
   padding-inline: max(var(--space-margin-page), env(safe-area-inset-left))
     max(var(--space-margin-page), env(safe-area-inset-right));
-  /* The sheet fits its content, so the home indicator inset goes under the page, not inside the glass. */
-  padding-bottom: calc(env(safe-area-inset-bottom) + var(--space-10));
+  /* The last of the page can always be scrolled clear of the bar. */
+  padding-bottom: calc(var(--bar-room) + var(--space-7));
+}
+
+/* It takes the focus when the page changes, to be read; a frame around all of it says nothing. */
+.frame-screen:focus {
+  outline: none;
+}
+
+/* A page's title when it has no card on top. */
+.frame-page-title {
+  margin: 0;
+  font-family: var(--typography-heading-family);
+  font-size: var(--typography-heading-size);
+  font-weight: var(--typography-heading-weight);
+  line-height: var(--typography-heading-lh);
+  letter-spacing: var(--typography-heading-tracking);
+  color: var(--color-text-primary);
 }
 
 .frame-backdrop {
@@ -95,6 +116,305 @@
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/*
+ * The navigation: one markup, a bar at the bottom of the phone and a sidebar on the Mac. Wide enough for the
+ * sidebar and the column means a Mac or a tablet lying down; a phone lying down keeps the bar.
+ */
+:root {
+  /* An icon, a line of text that stops growing with the bar's width, and the padding. */
+  --bar-height: calc(var(--nav-item-height) + 1rem);
+  --bar-bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  --bar-room: calc(var(--bar-height) + var(--bar-bottom));
+}
+
+/* A control that takes the focus must not end up behind the bar. */
+:root:has(.frame-page) {
+  scroll-padding-bottom: calc(var(--bar-room) + var(--space-4));
+}
+
+.frame-nav {
+  position: fixed;
+  z-index: 1;
+  inset-inline: max(var(--space-margin-page), env(safe-area-inset-left))
+    max(var(--space-margin-page), env(safe-area-inset-right));
+  inset-block-end: var(--bar-bottom);
+  display: flex;
+  gap: var(--space-4);
+  max-inline-size: var(--size-content-max);
+  margin-inline: auto;
+}
+
+.frame-nav-plate,
+.frame-nav-head,
+.frame-nav .frame-nav-out {
+  display: none;
+}
+
+.frame-nav-pages {
+  flex: 1;
+  display: flex;
+  gap: var(--space-2);
+  block-size: var(--bar-height);
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  list-style: none;
+}
+
+.frame-nav-pages li {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.frame-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  block-size: 100%;
+  border-radius: var(--radius-control);
+  color: var(--color-text-primary);
+  font-family: var(--typography-label-family);
+  font-size: min(0.75rem, 5vw);
+  font-weight: var(--typography-label-weight);
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.frame-nav-item,
+.frame-nav-toggle {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+  transition: transform var(--duration-press) var(--ease-press);
+}
+
+.frame-nav-item:active,
+.frame-nav-toggle:active {
+  transform: scale(0.97);
+}
+
+.frame-nav-item[aria-current] {
+  background: var(--nav-current);
+  /* White on white in light mode: the edge says which one it is. */
+  box-shadow: inset 0 0 0 var(--glass-edge-width) var(--glass-edge-rest);
+}
+
+/* The round "+": its name is for a screen reader. */
+.frame-nav-add {
+  flex: none;
+  inline-size: var(--bar-height);
+  block-size: var(--bar-height);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+
+@media (width < 62.5em) {
+  /* Text on the bar stays readable over anything that scrolls under it. */
+  .frame-nav {
+    --glass-tint-start: var(--nav-tint);
+    --glass-tint-middle: var(--nav-tint);
+    --glass-tint-end: var(--nav-tint);
+  }
+
+  .frame-nav-add .frame-icon {
+    inline-size: 26px;
+    block-size: 26px;
+  }
+
+  .frame-nav-add .frame-nav-label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+@media (width >= 62.5em) {
+  :root {
+    --bar-room: 0px;
+    --nav-room: calc(var(--space-7) + var(--nav-width));
+  }
+
+  :root[data-sidebar="collapsed"] {
+    --nav-room: calc(var(--space-7) + var(--nav-rail));
+  }
+
+  .frame-page,
+  .skeleton {
+    padding-inline-start: var(--nav-room);
+  }
+
+  .frame-screen {
+    padding-top: var(--space-7);
+  }
+
+  .frame-nav {
+    inset: var(--space-7) auto var(--space-7) var(--space-7);
+    flex-direction: column;
+    gap: var(--space-2);
+    inline-size: var(--nav-width);
+    margin: 0;
+    padding: var(--space-5);
+  }
+
+  .frame-nav-plate {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .frame-nav-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--nav-item-height);
+    margin-block-end: var(--space-3);
+    padding-inline-start: var(--space-4);
+  }
+
+  .frame-nav-brand {
+    font-family: var(--typography-sheet-title-family);
+    font-size: var(--typography-sheet-title-size);
+    font-weight: var(--typography-sheet-title-weight);
+    line-height: var(--typography-sheet-title-lh);
+    color: var(--color-text-primary);
+  }
+
+  .frame-nav-toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-target-min);
+    block-size: var(--size-target-min);
+    padding: 0;
+    border: var(--space-2) solid transparent;
+    border-radius: 50%;
+    background: var(--nav-current) padding-box;
+    color: var(--color-text-primary);
+  }
+
+  .frame-nav-toggle .frame-icon {
+    inline-size: var(--size-icon-sm);
+    block-size: var(--size-icon-sm);
+  }
+
+  .frame-nav-pages {
+    flex: none;
+    flex-direction: column;
+    block-size: auto;
+    padding: 0;
+  }
+
+  /* On the plate, not glass of their own. */
+  .frame-nav .frame-nav-pages,
+  .frame-nav .frame-nav-add {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .frame-nav .frame-nav-pages {
+    background: none;
+  }
+
+  .frame-nav .frame-nav-pages::after,
+  .frame-nav .frame-nav-add::after {
+    content: none;
+  }
+
+  .frame-nav-item {
+    position: relative;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-4);
+    inline-size: 100%;
+    block-size: auto;
+    min-block-size: var(--nav-item-height);
+    padding: 0 var(--space-4);
+    font-size: var(--typography-label-size);
+  }
+
+  .frame-nav .frame-nav-add {
+    margin-block-start: var(--space-3);
+    border-radius: var(--radius-control);
+    background: var(--color-action-primary);
+    color: var(--color-text-on-action);
+  }
+
+  .frame-nav .frame-nav-out {
+    display: flex;
+    margin-block-start: auto;
+    border: 0;
+    background: none;
+  }
+
+  /* Only the icons. Their names stay for a screen reader, and come out beside them for the eyes. */
+  :root[data-sidebar="collapsed"] .frame-nav {
+    inline-size: var(--nav-rail);
+  }
+
+  :root[data-sidebar="collapsed"] .frame-nav-brand {
+    display: none;
+  }
+
+  :root[data-sidebar="collapsed"] .frame-nav-head {
+    justify-content: center;
+    padding: 0;
+  }
+
+  :root[data-sidebar="collapsed"] .frame-nav-toggle .frame-icon {
+    transform: rotate(180deg);
+  }
+
+  :root[data-sidebar="collapsed"] .frame-nav-item {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .frame-nav-toggle .frame-nav-label,
+  :root[data-sidebar="collapsed"] .frame-nav-label {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(100% + var(--space-4));
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-skeleton);
+    background: var(--color-surface-inverse);
+    color: var(--color-text-on-inverse);
+    font-family: var(--typography-label-family);
+    font-size: var(--typography-caption-size);
+    font-weight: var(--typography-label-weight);
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity var(--duration-fast) var(--ease-standard);
+    pointer-events: none;
+  }
+
+  .frame-nav-toggle:is(:hover, :focus-visible) .frame-nav-label,
+  :root[data-sidebar="collapsed"]
+    .frame-nav-item:is(:hover, :focus-visible)
+    .frame-nav-label {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .frame-nav-item:not([aria-current], .frame-nav-add):hover {
+    background: var(--nav-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-nav-item,
+  .frame-nav-toggle,
+  .frame-nav-label {
+    transition: none;
   }
 }
 
