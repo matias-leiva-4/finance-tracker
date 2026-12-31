@@ -12,14 +12,15 @@ import { LeavingScreen } from "./LeavingScreen";
 import { Navigation } from "./navigation/Navigation";
 import { titleOf } from "./navigation/routes";
 import { useRoute } from "./navigation/useRoute";
-import { Notice } from "./notices/Notice";
+import { focusExpense } from "./expenses/ExpenseDays";
+import { NoticeBar } from "./notices/NoticeBar";
+import { useNotices } from "./notices/useNotices";
 
 /** What never changes from page to page: the waves, the navigation and the session. */
 export default function App() {
   const route = useRoute();
   const pageRef = useRef<HTMLDivElement>(null);
   const shownRoute = useRef(route);
-  const hadForm = useRef(false);
   const scene = useInkScene(pageRef);
   const queryClient = useQueryClient();
   const { state, visit } = useSession();
@@ -34,9 +35,20 @@ export default function App() {
   if (form && state !== "open") {
     setForm(undefined);
   }
+  const notices = useNotices();
+  const { clear: clearNotices, show, settle } = notices;
   const signingOut = useMutation({
-    mutationFn: signOut,
+    mutationFn: async () => {
+      await settle();
+      await signOut();
+    },
     onSuccess: leaveSignedOut,
+    onError: () =>
+      show({
+        kind: "message",
+        text: "No pudimos cerrar tu sesión. Intenta de nuevo.",
+        isError: true,
+      }),
   });
 
   useEffect(() => {
@@ -48,32 +60,41 @@ export default function App() {
     }
   }, [route]);
 
-  // What opened the form may be gone with the change, and the focus with it.
+  // What had the focus may be gone with the form or the notice. After "Deshacer" it is the expense's again.
+  const undone = useRef<number>(undefined);
+  const hadMore = useRef(false);
+  const noticeKey = notices.notice?.key;
   useEffect(() => {
-    if (!form && document.activeElement === document.body && hadForm.current) {
+    const { activeElement } = document;
+    if (undone.current !== undefined && focusExpense(undone.current)) {
+      // It has the focus.
+    } else if (hadMore.current && activeElement === document.body && !form) {
       pageRef.current?.querySelector("main")?.focus({ preventScroll: true });
     }
-    hadForm.current = form !== undefined;
-  }, [form]);
+    undone.current = undefined;
+    hadMore.current = form !== undefined || noticeKey !== undefined;
+  }, [form, noticeKey]);
 
   // By now no screen uses it: nothing of the session stays in this page.
   useEffect(() => {
     if (state !== "open") {
       queryClient.clear();
+      clearNotices();
     }
-  }, [state, queryClient]);
+  }, [state, queryClient, clearNotices]);
 
   // The back button can bring this page back exactly as it was left, when the session may be over.
   useEffect(() => {
     const onShow = ({ persisted }: PageTransitionEvent) => {
       if (persisted) {
         queryClient.clear();
+        clearNotices();
         startAgain();
       }
     };
     window.addEventListener("pageshow", onShow);
     return () => window.removeEventListener("pageshow", onShow);
-  }, [queryClient]);
+  }, [queryClient, clearNotices]);
 
   const onSignOut = () => signingOut.mutate();
 
@@ -85,6 +106,19 @@ export default function App() {
         onAddExpense={() => setForm({ expense: null })}
         onSignOut={onSignOut}
       />
+      {/* Before the page: from its start, one step back with the keyboard. */}
+      <NoticeBar
+        notice={notices.notice}
+        isHeld={form !== undefined}
+        onEnd={notices.end}
+        onUndo={() => {
+          if (notices.notice?.kind === "deletion") {
+            undone.current = notices.notice.expense.id;
+          }
+          notices.undo();
+        }}
+        onAccept={(question) => void notices.accept(question)}
+      />
       {state !== "open" ? (
         <LeavingScreen
           route={route}
@@ -92,18 +126,25 @@ export default function App() {
           onRetry={startAgain}
         />
       ) : route === "summary" ? (
-        <DashboardScreen key={visit} onSignOut={onSignOut} />
+        <DashboardScreen
+          key={visit}
+          without={notices.counted}
+          onSignOut={onSignOut}
+        />
       ) : (
         <ExpensesScreen
           key={visit}
+          without={notices.removed}
           onOpen={(expense) => setForm({ expense })}
         />
       )}
-      {form && <ExpenseForm {...form} onClose={() => setForm(undefined)} />}
-      {signingOut.isError && (
-        <Notice onEnd={signingOut.reset}>
-          No pudimos cerrar tu sesión. Intenta de nuevo.
-        </Notice>
+      {form && (
+        <ExpenseForm
+          {...form}
+          onClose={() => setForm(undefined)}
+          onDelete={notices.remove}
+          onNewCategory={notices.ask}
+        />
       )}
     </div>
   );

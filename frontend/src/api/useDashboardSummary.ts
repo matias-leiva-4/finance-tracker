@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "./client";
 import { load } from "./load";
+import type { components } from "./schema";
+
+export type DashboardSummary = components["schemas"]["DashboardSummary"];
 
 export const dashboardSummaryKey = ["dashboard-summary"] as const;
 

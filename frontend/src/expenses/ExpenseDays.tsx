@@ -39,6 +39,7 @@ export function ExpenseDays({ days, today, onOpen }: ExpenseDaysProps) {
                 type="button"
                 className={`frame-row ${styles.row}`}
                 aria-haspopup="dialog"
+                data-expense={id}
                 onClick={({ currentTarget }) => {
                   // Safari does not focus a pressed button, and the form gives the focus back to what had it.
                   currentTarget.focus();
@@ -62,4 +63,11 @@ export function ExpenseDays({ days, today, onOpen }: ExpenseDaysProps) {
       </ul>
     </section>
   ));
+}
+
+/** Puts the focus on an expense. False when it is not on the screen. */
+export function focusExpense(id: number): boolean {
+  const row = document.querySelector<HTMLElement>(`[data-expense="${id}"]`);
+  row?.focus();
+  return row !== null;
 }

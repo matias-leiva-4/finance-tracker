@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useDashboardSummary } from "../api/useDashboardSummary";
+import type { Expense } from "../api/useExpenseList";
+import { summaryWithout } from "../expenses/without";
 import { DashboardSkeleton } from "../frame/DashboardSkeleton";
 import { navigationIcons } from "../frame/navigationIcons";
 import { LineIcon } from "../icons/LineIcon";
@@ -7,15 +9,35 @@ import { routes } from "../navigation/routes";
 import { CategorySheet } from "./CategorySheet";
 import { LoadError } from "./LoadError";
 import { MonthHero } from "./MonthHero";
-import { monthName } from "../format/chileTime";
+import { chileDay, monthName } from "../format/chileTime";
 import { ringOf } from "./ring";
 import { useEntrance } from "./useEntrance";
 
 /** "Cuánto gasté este mes": the month total in the ring of its categories, the breakdown on a sheet of the same glass. */
-export function DashboardScreen({ onSignOut }: { onSignOut?: () => void }) {
-  const { data, dataUpdatedAt, errorUpdatedAt, fetchStatus, isError, refetch } =
-    useDashboardSummary();
+export function DashboardScreen({
+  without = [],
+  onSignOut,
+}: {
+  /** Expenses the API still counts, and the person has already deleted. */
+  without?: readonly Expense[];
+  onSignOut?: () => void;
+}) {
+  const {
+    data: loaded,
+    dataUpdatedAt,
+    errorUpdatedAt,
+    fetchStatus,
+    isError,
+    refetch,
+  } = useDashboardSummary();
   const viewRef = useRef<HTMLDivElement>(null);
+  const data =
+    loaded &&
+    summaryWithout(
+      loaded,
+      without,
+      chileDay(new Date(dataUpdatedAt)).slice(0, 7),
+    );
   const hasData = data !== undefined;
   // The API does not say which month its total is for, so the label names the month the data was fetched in:
   // a December total stays "diciembre" after midnight on 1 January, even when the next refetch fails.

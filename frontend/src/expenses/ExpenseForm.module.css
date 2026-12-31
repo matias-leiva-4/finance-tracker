@@ -88,7 +88,6 @@
 }
 
 .field label,
-.source,
 .note {
   font-family: var(--typography-caption-family);
   font-size: var(--typography-caption-size);
@@ -97,7 +96,6 @@
   color: var(--color-text-secondary);
 }
 
-.source,
 .note p {
   margin: 0;
 }

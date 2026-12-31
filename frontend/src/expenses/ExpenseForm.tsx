@@ -72,10 +72,18 @@ type ExpenseFormProps = {
   /** Null for a new one. */
   expense: Expense | null;
   onClose: () => void;
+  onDelete: (expense: Expense) => void;
+  /** An expense that existed got another category. */
+  onNewCategory: (expense: Expense, category: string) => void;
 };
 
 /** Adds an expense, or edits one, over the page. */
-export function ExpenseForm({ expense, onClose }: ExpenseFormProps) {
+export function ExpenseForm({
+  expense,
+  onClose,
+  onDelete,
+  onNewCategory,
+}: ExpenseFormProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const stayRef = useRef<HTMLButtonElement>(null);
@@ -102,7 +110,12 @@ export function ExpenseForm({ expense, onClose }: ExpenseFormProps) {
       await refreshExpenses(queryClient);
       return saved;
     },
-    onSuccess: onClose,
+    onSuccess: (saved, body) => {
+      onClose();
+      if (expense && body.category_id && saved.category) {
+        onNewCategory(saved, saved.category.name);
+      }
+    },
     onError: (error) => {
       setErrors(error instanceof RefusedError ? error.fields : {});
       if (error instanceof ApiError && error.status === 404) {
@@ -300,7 +313,26 @@ export function ExpenseForm({ expense, onClose }: ExpenseFormProps) {
             </button>
           </div>
         )}
-        {expense && <p className={styles.source}>{sources[expense.source]}</p>}
+        {expense && (
+          <div className={styles.note}>
+            <p>{sources[expense.source]}</p>
+            {!isGone && (
+              <button
+                type="button"
+                className="frame-button"
+                aria-disabled={saving.isPending}
+                onClick={() => {
+                  if (!saving.isPending) {
+                    onDelete(expense);
+                    onClose();
+                  }
+                }}
+              >
+                Borrar gasto
+              </button>
+            )}
+          </div>
+        )}
 
         {saving.isError && !isRefused && (
           <p role="alert" className={styles.error}>

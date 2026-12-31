@@ -8,6 +8,7 @@ import { expenseRowsSkeletonHtml } from "../frame/skeleton";
 import { routes } from "../navigation/routes";
 import { ExpenseDays, focusDay } from "./ExpenseDays";
 import styles from "./ExpensesScreen.module.css";
+import { daysWithout } from "./without";
 import { SearchField } from "./SearchField";
 import { useSettled } from "./useSettled";
 
@@ -15,8 +16,11 @@ const { name } = routes.expenses;
 
 /** Every expense, by day, and the search. */
 export function ExpensesScreen({
+  without = [],
   onOpen,
 }: {
+  /** Expenses the person has deleted. */
+  without?: readonly Expense[];
   onOpen: (expense: Expense) => void;
 }) {
   const [typed, setTyped] = useState("");
@@ -31,7 +35,10 @@ export function ExpensesScreen({
     list.isLoadingError ||
     (isWaiting && (list.errorUpdatedAt > 0 || list.fetchStatus === "paused"));
 
-  const days = list.data?.pages.flatMap((page) => page.days) ?? [];
+  const days = daysWithout(
+    list.data?.pages.flatMap((page) => page.days) ?? [],
+    without,
+  );
   // The first of the older days, once they are on the screen.
   const [firstOlder, setFirstOlder] = useState<string>();
   useEffect(() => {
