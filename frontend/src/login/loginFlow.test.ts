@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // @ts-expect-error -- Django serves this file as it is: plain JavaScript, without type declarations.
 import { enhanceLogin } from "../../../expenses/static/expenses/loginFlow.js";
 
+const UNEXPECTED = "No pudimos iniciar sesión. Intenta de nuevo.";
 const LOGIN_URL = `${window.location.origin}/accounts/login/`;
 
 /** What Django renders inside the login page, reduced to what the script reads. */
@@ -34,6 +35,8 @@ function answer({ status = 200, body = "", redirectedTo }: Answer): Response {
 const fetchMock = vi.fn<typeof fetch>();
 const navigate = vi.fn<(url: string) => void>();
 const celebrate = vi.fn<(username: string) => Promise<void>>();
+/** The browser's own form post, which jsdom does not have. */
+const nativeSubmit = vi.fn<() => void>();
 
 const form = () => document.querySelector("form")!;
 const button = () => form().querySelector("button")!;
@@ -56,6 +59,9 @@ beforeEach(() => {
   field("password").value = "secret-pass";
   vi.stubGlobal("fetch", fetchMock);
   celebrate.mockResolvedValue();
+  vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(
+    nativeSubmit,
+  );
   enhanceLogin(form(), { celebrate, navigate });
 });
 
@@ -66,6 +72,7 @@ afterEach(() => {
   fetchMock.mockReset();
   navigate.mockReset();
   celebrate.mockReset();
+  nativeSubmit.mockReset();
 });
 
 describe("login over fetch", () => {
@@ -188,34 +195,56 @@ describe("login over fetch", () => {
     ],
   ];
 
+  // The lost answer may have been a successful login, and a login replaces the CSRF token: a plain post with
+  // the page's old one would end on Django's 403 page.
   it.each(failures)(
-    "after %s it says so, keeps the fields and lets the browser post the next try",
+    "after %s it says so, keeps the fields and lets the browser post the next try with a new token",
     async (_, fail) => {
       fail();
 
       submit();
 
-      await vi.waitFor(() =>
-        expect(alertText()).toBe(
-          "No pudimos iniciar sesión. Intenta de nuevo.",
-        ),
-      );
+      await vi.waitFor(() => expect(alertText()).toBe(UNEXPECTED));
       expect(button()).toHaveTextContent("Entrar");
       expect(button()).not.toHaveAttribute("aria-disabled");
       expect(field("password")).toHaveValue("secret-pass");
       expect(celebrate).not.toHaveBeenCalled();
-      expect(submit()).toBe(true);
+      expect(nativeSubmit).not.toHaveBeenCalled();
+
+      fetchMock.mockReset();
+      fetchMock.mockResolvedValue(
+        answer({ body: loginPage({ token: "token-new" }) }),
+      );
+      expect(submit()).toBe(false);
+      expect(submit()).toBe(false);
+
+      await vi.waitFor(() => expect(nativeSubmit).toHaveBeenCalledTimes(1));
+      expect(field("csrfmiddlewaretoken")).toHaveValue("token-new");
+      expect(field("password")).toHaveValue("secret-pass");
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0][1]?.method).toBeUndefined();
     },
   );
 
-  it("does not trade the page for the browser's error page while offline", async () => {
-    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  it("never posts an old token: without a new one it says so and stays on the page", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
 
-    submit();
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      expect(submit()).toBe(false);
+      await vi.waitFor(() =>
+        expect(button()).not.toHaveAttribute("aria-disabled"),
+      );
+      expect(fetchMock).toHaveBeenCalledTimes(attempt);
+      expect(alertText()).toBe(UNEXPECTED);
+    }
+    expect(document.querySelectorAll('[role="alert"]')).toHaveLength(1);
+    expect(nativeSubmit).not.toHaveBeenCalled();
 
-    await vi.waitFor(() => expect(alertText()).toBeDefined());
-    expect(submit()).toBe(false);
+    fetchMock.mockResolvedValue(
+      answer({ body: loginPage({ token: "token-new" }) }),
+    );
+    submit();
+    await vi.waitFor(() => expect(nativeSubmit).toHaveBeenCalledTimes(1));
   });
 
   it("gives up on a server that never answers", async () => {
@@ -232,7 +261,7 @@ describe("login over fetch", () => {
     submit();
     await vi.advanceTimersByTimeAsync(20_000);
 
-    expect(alertText()).toBe("No pudimos iniciar sesión. Intenta de nuevo.");
+    expect(alertText()).toBe(UNEXPECTED);
     expect(button()).toHaveTextContent("Entrar");
   });
 });

@@ -1,7 +1,7 @@
 /*
  * The login form over fetch, so the page can stay on screen after a successful login. Django still does all
- * the work: the same URL, form, CSRF check and session. When anything unexpected happens the form goes back
- * to being a plain HTML form.
+ * the work: the same URL, form, CSRF check and session. When anything unexpected happens the browser posts
+ * the next try itself, always with a new CSRF token.
  */
 
 const CHECKING = "Verificando…";
@@ -15,6 +15,17 @@ const parseForm = (html) =>
 
 const submitButton = (form) => form.querySelector('[type="submit"]');
 
+/** Puts a new CSRF token in the form. False when the login page did not come with one. */
+async function renewToken(form, signal) {
+  const page = await fetch(form.action, { cache: "no-store", signal });
+  const token = parseForm(await page.text())?.querySelector(CSRF);
+  if (!token) {
+    return false;
+  }
+  form.querySelector(CSRF).value = token.value;
+  return true;
+}
+
 /** Sends the form. A stale CSRF token (403: Django did nothing) gets a fresh one and a single second try. */
 async function send(form, signal) {
   const post = () =>
@@ -24,15 +35,9 @@ async function send(form, signal) {
       signal,
     });
   const response = await post();
-  if (response.status !== 403) {
+  if (response.status !== 403 || !(await renewToken(form, signal))) {
     return response;
   }
-  const page = await fetch(form.action, { cache: "no-store", signal });
-  const token = parseForm(await page.text())?.querySelector(CSRF);
-  if (!token) {
-    return response;
-  }
-  form.querySelector(CSRF).value = token.value;
   return post();
 }
 
@@ -83,6 +88,14 @@ export function enhanceLogin(form, { celebrate, navigate }) {
     const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
     let destination;
     try {
+      if (useBrowser) {
+        if (!(await renewToken(form, abort.signal))) {
+          throw new Error("The login page came without a CSRF token");
+        }
+        // Stays busy: a second post would carry the token this one is about to replace.
+        form.submit();
+        return;
+      }
       const response = await send(form, abort.signal);
       if (response.redirected) {
         // LoginView redirects only after a login, to the place it chose after checking `next`.
@@ -99,8 +112,9 @@ export function enhanceLogin(form, { celebrate, navigate }) {
     } catch {
       showUnexpectedError(form);
       setBusy(false);
-      // The next try is a plain form post, unless the browser would only show its "no connection" page.
-      useBrowser = navigator.onLine;
+      // The login may have worked and only its answer got lost. Django has then replaced the CSRF token, so
+      // the next try gets a new one first; that also keeps the page here while there is no connection.
+      useBrowser = true;
       return;
     } finally {
       clearTimeout(timer);
@@ -114,9 +128,6 @@ export function enhanceLogin(form, { celebrate, navigate }) {
   }
 
   form.addEventListener("submit", (event) => {
-    if (useBrowser) {
-      return;
-    }
     event.preventDefault();
     if (!busy) {
       setBusy(true);
