@@ -2,8 +2,18 @@
  * Django's login page in the "Tinta y vidrio" direction (frontend/design/DESIGN.md).
  * Every value comes from tokens.css, which is linked before this file.
  * It mirrors the dashboard: a small label over the heading, flush left, then the sheet below it.
- * The page uses Montserrat only, self-hosted (owner, 2026-12-30: "lo haria mas pequeño usaria Montserrat").
+ * The page uses Montserrat, self-hosted (owner, 2026-12-30: "lo haria mas pequeño usaria Montserrat").
+ * Bebas Neue appears once, on the card after a login, and is only downloaded when the form is sent.
  */
+
+/* Bebas Neue, Latin subset (OFL-1.1, licence in fonts/OFL-BebasNeue.txt) */
+@font-face {
+  font-family: "Bebas Neue";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("fonts/bebas-neue-latin-400-normal.woff2") format("woff2");
+}
 
 /* Montserrat, variable, Latin subset (OFL-1.1, licence in fonts/OFL.txt). Same family name as the React
    app's, so --font-family-text from tokens.css picks it up. Served from this site, never a font CDN. */
@@ -60,6 +70,8 @@ label {
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   margin: var(--space-0);
   min-block-size: 100dvh;
   background: var(--color-surface-base);
@@ -74,17 +86,41 @@ p {
   margin: var(--space-0);
 }
 
-/* Page */
+/* Page: the dashboard's column, padding outside the width, so both sheets and the waves line up */
 .login {
-  inline-size: 100%;
+  box-sizing: content-box;
   max-inline-size: var(--size-content-max);
   margin-inline: auto;
   padding-block: calc(env(safe-area-inset-top) + var(--space-10)) calc(env(safe-area-inset-bottom) + var(--space-8));
   padding-inline: max(var(--space-margin-page), env(safe-area-inset-left)) max(var(--space-margin-page), env(safe-area-inset-right));
 }
 
+/* The dashboard's ink waves, drawn by backdrop.js. Without JavaScript the page is plain ink. */
+.login-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  pointer-events: none;
+}
+
+/*
+ * As tall as the dashboard's hero (label, gap, month total: MonthHero.module.css). The waves start at its
+ * bottom, so they sit at the same height on both pages.
+ */
+.login-waterline {
+  position: absolute;
+  inset-block-start: 0;
+  block-size: calc(
+    var(--typography-caption-size) * var(--typography-caption-lh) + var(--space-3) + var(--typography-numeral-size) *
+      var(--typography-numeral-lh)
+  );
+  visibility: hidden;
+}
+
 /* Head: the small "Finanzas" label over the heading, flush left like the dashboard hero */
 .login-head {
+  position: relative;
   container-type: inline-size;
   display: flex;
   flex-direction: column;
@@ -110,17 +146,21 @@ p {
   text-wrap: balance;
 }
 
+/* The sheet and, after a login, the card that takes its place */
+.login-stage {
+  position: relative;
+  margin-block-start: var(--space-8);
+}
+
 /*
- * The dashboard's sheet, in its solid material. DESIGN.md §1, principle 2: glass is used
- * only where something sits behind it. On this page nothing does (no data bands), so a
- * blur would change nothing on screen; the sheet uses the glass sheet's own solid fill,
- * rim and sheen, which is also what the dashboard shows under prefers-reduced-transparency.
+ * The dashboard's sheet, in its solid material: the same fill, rim and sheen the dashboard shows under
+ * prefers-reduced-transparency. The ink waves run behind it, and it stays solid so that every label, field
+ * and message keeps its contrast (DESIGN.md §15).
  */
 .login-sheet {
   display: flex;
   flex-direction: column;
   gap: var(--space-stack-md);
-  margin-block-start: var(--space-8);
   padding: var(--glass-sheet-padding);
   border: var(--border-width-hairline) solid var(--glass-sheet-rim);
   border-radius: var(--glass-sheet-radius);
@@ -219,10 +259,114 @@ p {
   }
 }
 
-/* Press feedback, the only motion on the page (R2) */
+/* Press feedback */
 .login-submit:active {
   background: var(--color-action-primary-pressed);
   transform: scale(0.97);
+}
+
+/* "Verificando…": a second tap does nothing, so it gives no feedback */
+.login-submit[aria-disabled="true"] {
+  background: var(--color-action-primary);
+  transform: none;
+  cursor: progress;
+}
+
+/*
+ * The contactless card (loginCard.js). An object, not a surface: it is the same dark card in both modes, so
+ * the element carries data-theme="dark" and these tokens resolve to their dark values. Its shape is fixed, so
+ * its contents stop growing at a share of its width (cqi): a narrow phone or a large text size cannot break it.
+ */
+.login-card {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  container-type: inline-size;
+  aspect-ratio: 1.586; /* a real card's */
+  overflow: hidden;
+  border-radius: var(--space-6);
+  background: linear-gradient(
+    135deg,
+    var(--color-backdrop-wave-3),
+    var(--color-backdrop-wave-2) 45%,
+    var(--color-surface-raised)
+  );
+  box-shadow:
+    inset 0 0 0 var(--border-width-hairline) var(--color-glass-clear-rim),
+    0 var(--space-7) var(--space-10) calc(-1 * var(--space-6)) var(--color-scrim);
+  color: var(--color-text-primary);
+  will-change: transform;
+}
+
+.login-card[hidden] {
+  display: none;
+}
+
+.login-card-name {
+  position: absolute;
+  inset-block-start: var(--space-6);
+  inset-inline-start: var(--space-7);
+  font-family: var(--font-family-display);
+  font-size: min(2.75rem, 13cqi);
+  line-height: 1;
+  font-synthesis: none;
+}
+
+.login-card-waves,
+.login-card-check {
+  position: absolute;
+  inset-inline-end: var(--space-6);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.login-card-waves {
+  inset-block-start: var(--space-6);
+  inline-size: min(2.75rem, 13cqi);
+  stroke: currentcolor;
+  stroke-width: 3.5;
+}
+
+.login-card-check {
+  inset-block-end: var(--space-6);
+  inline-size: min(3.25rem, 15.5cqi);
+}
+
+.login-card-check circle {
+  fill: var(--color-action-primary);
+}
+
+.login-card-check path {
+  stroke: var(--color-text-on-action);
+  stroke-width: 4.5;
+  stroke-dasharray: 1;
+}
+
+/* Ends before the check, so a long username is cut with an ellipsis instead of running under it */
+.login-card-owner {
+  position: absolute;
+  inset-block-end: var(--space-6);
+  inset-inline: var(--space-7) calc(min(3.25rem, 15.5cqi) + var(--space-6) + var(--space-4));
+}
+
+.login-card-date,
+.login-card-user {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login-card-date {
+  font-size: min(var(--typography-caption-size), 4.5cqi);
+  font-weight: var(--typography-caption-weight);
+  line-height: var(--typography-caption-lh);
+  color: var(--color-text-secondary);
+}
+
+.login-card-user {
+  font-size: min(var(--typography-label-size), 5.1cqi);
+  font-weight: var(--typography-label-weight);
 }
 
 @media (prefers-reduced-motion: reduce) {

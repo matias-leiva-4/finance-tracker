@@ -7,37 +7,64 @@
     <title>Iniciar sesión · Finanzas</title>
     <link rel="stylesheet" href="{% static "tokens.css" %}">
     <link rel="stylesheet" href="{% static "expenses/login.css" %}">
+    {# All optional: without them this is a plain HTML form. The backdrop is drawn before the first paint. #}
+    <link rel="modulepreload" href="{% static "expenses/inkWaves.js" %}">
+    <script type="module" blocking="render" src="{% static "expenses/backdrop.js" %}"></script>
+    <script async src="{% static "expenses/vendor/gsap.min.js" %}"></script>
+    <script type="module" src="{% static "expenses/login.js" %}"></script>
 </head>
 <body>
+    <svg class="login-backdrop" data-login-backdrop aria-hidden="true" focusable="false"></svg>
     <main class="login">
-        <header class="login-head">
+        <header class="login-head" data-login-head>
+            <span class="login-waterline" data-login-waterline></span>
             <p class="login-product">Finanzas</p>
             <h1 class="login-title">Iniciar sesión</h1>
         </header>
 
-        <form class="login-sheet" method="post" action="{% url 'login' %}">
-            {% csrf_token %}
-            {% if form.non_field_errors %}
-            <div class="login-alert" role="alert">
-                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
-            </div>
-            {% endif %}
-
-            {% for field in form %}
-            <div class="login-field">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% if field.errors %}
-                <div class="login-field-error" id="{{ field.auto_id }}_error">
-                    {% for error in field.errors %}<p>{{ error }}</p>{% endfor %}
+        <div class="login-stage">
+            <form class="login-sheet" data-login-form method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="login-alert" role="alert">
+                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
                 </div>
                 {% endif %}
-            </div>
-            {% endfor %}
 
-            <input type="hidden" name="next" value="{{ next }}">
-            <button class="login-submit" type="submit">Entrar</button>
-        </form>
+                {% for field in form %}
+                <div class="login-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <div class="login-field-error" id="{{ field.auto_id }}_error">
+                        {% for error in field.errors %}<p>{{ error }}</p>{% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <input type="hidden" name="next" value="{{ next }}">
+                <button class="login-submit" type="submit">Entrar</button>
+            </form>
+
+            {# The contactless card, shown only after a login. The script fills in the date and the username. #}
+            <div class="login-card" data-login-card data-theme="dark" aria-hidden="true" hidden>
+                <p class="login-card-name">Finanzas</p>
+                <svg class="login-card-waves" viewBox="0 0 44 44" fill="none">
+                    <path data-login-card-wave d="M12 15a14 14 0 0 1 0 14"/>
+                    <path data-login-card-wave d="M20 10a23 23 0 0 1 0 24"/>
+                    <path data-login-card-wave d="M28 5a33 33 0 0 1 0 34"/>
+                </svg>
+                <p class="login-card-owner">
+                    <span class="login-card-date" data-login-card-date></span>
+                    <span class="login-card-user" data-login-card-user></span>
+                </p>
+                <svg class="login-card-check" data-login-card-check viewBox="0 0 52 52" fill="none">
+                    <circle cx="26" cy="26" r="24"/>
+                    <path data-login-card-tick d="M15 27l8 8 15-17" pathLength="1"/>
+                </svg>
+            </div>
+        </div>
     </main>
 </body>
 </html>

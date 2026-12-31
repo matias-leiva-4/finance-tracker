@@ -521,6 +521,33 @@ class RootUrlHandoffTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
 
+    def test_an_external_next_is_never_followed(self):
+        # The page's script goes where this redirect goes, so this is the open-redirect guard.
+        User.objects.create_user(username="owner", password="secret-pass")
+
+        for unsafe in (
+            "https://evil.example/",
+            "//evil.example/",
+            "javascript:alert(1)",
+        ):
+            with self.subTest(next=unsafe):
+                response = self.client.post(
+                    reverse("login"),
+                    {"username": "owner", "password": "secret-pass", "next": unsafe},
+                )
+
+                self.assertRedirects(response, "/", fetch_redirect_response=False)
+
+    def test_a_local_next_is_followed(self):
+        User.objects.create_user(username="owner", password="secret-pass")
+
+        response = self.client.post(
+            reverse("login"),
+            {"username": "owner", "password": "secret-pass", "next": "/admin/"},
+        )
+
+        self.assertRedirects(response, "/admin/", fetch_redirect_response=False)
+
 
 class _LoginPageParser(HTMLParser):
     """Collects the elements the login page tests look at."""
@@ -532,6 +559,8 @@ class _LoginPageParser(HTMLParser):
         self.inputs = {}
         self.labels = {}
         self.buttons = []
+        self.scripts = []
+        self.card = None
         self.alerts = []
         self._label_for = None
         self._button = None
@@ -543,6 +572,8 @@ class _LoginPageParser(HTMLParser):
             self.html_lang = attrs.get("lang")
         elif tag == "link" and attrs.get("rel") == "stylesheet":
             self.stylesheets.append(attrs.get("href"))
+        elif tag == "script":
+            self.scripts.append(attrs)
         elif tag == "input":
             self.inputs[attrs.get("name")] = attrs
         elif tag == "label":
@@ -550,6 +581,8 @@ class _LoginPageParser(HTMLParser):
             self.labels[self._label_for] = ""
         elif tag == "button":
             self._button = {"attrs": attrs, "text": ""}
+        if "data-login-card" in attrs:
+            self.card = attrs
         if self._alert_depth:
             self._alert_depth += 1
         elif attrs.get("role") == "alert":
@@ -650,6 +683,43 @@ class LoginPageTests(TestCase):
 
         self.assertEqual(parse_login_page(response).alerts, [])
 
+    def test_external_next_is_not_written_into_the_page(self):
+        response = self.client.get(reverse("login"), {"next": "https://evil.example/"})
+
+        self.assertEqual(parse_login_page(response).inputs["next"]["value"], "")
+        self.assertNotContains(response, "evil.example")
+
+    def test_the_card_is_hidden_from_everyone_until_the_script_shows_it(self):
+        response = self.client.get(reverse("login"))
+
+        card = parse_login_page(response).card
+        self.assertIsNotNone(card)
+        self.assertIn("hidden", card)
+        self.assertEqual(card["aria-hidden"], "true")
+
+    def test_scripts_come_from_this_site_and_never_block_the_form(self):
+        response = self.client.get(reverse("login"))
+
+        scripts = parse_login_page(response).scripts
+        self.assertEqual(
+            [script.get("src") for script in scripts],
+            [
+                static("expenses/backdrop.js"),
+                static("expenses/vendor/gsap.min.js"),
+                static("expenses/login.js"),
+            ],
+        )
+        for script in scripts:
+            self.assertTrue("async" in script or script.get("type") == "module")
+
+    def test_the_form_still_posts_without_javascript(self):
+        response = self.client.get(reverse("login"))
+
+        self.assertContains(
+            response, f'method="post" action="{reverse("login")}"', count=1
+        )
+        self.assertContains(response, "csrfmiddlewaretoken", count=1)
+
 
 class LoginStaticFilesTests(SimpleTestCase):
     def test_collectstatic_publishes_the_tokens_and_the_login_css(self):
@@ -671,6 +741,25 @@ class LoginStaticFilesTests(SimpleTestCase):
                 "SIL Open Font License",
                 (fonts / "OFL.txt").read_text(encoding="utf-8"),
             )
+
+    def test_collectstatic_publishes_the_login_scripts_and_the_gsap_notice(self):
+        with tempfile.TemporaryDirectory() as static_root:
+            with override_settings(STATIC_ROOT=static_root):
+                call_command("collectstatic", "--noinput", verbosity=0)
+
+            published = Path(static_root) / "expenses"
+            for name in (
+                "backdrop.js",
+                "inkWaves.js",
+                "login.js",
+                "loginCard.js",
+                "loginFlow.js",
+                "fonts/bebas-neue-latin-400-normal.woff2",
+                "fonts/OFL-BebasNeue.txt",
+            ):
+                self.assertTrue((published / name).is_file(), name)
+            gsap = (published / "vendor" / "gsap.min.js").read_text(encoding="utf-8")
+            self.assertIn("https://gsap.com/standard-license", gsap[:400])
 
     def test_login_css_loads_its_fonts_from_this_site_only(self):
         # Every url() in login.css must be a file collectstatic publishes, never a third-party server.
