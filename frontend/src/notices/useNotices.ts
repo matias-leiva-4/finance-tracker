@@ -1,13 +1,15 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { onlineManager, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import { apiClient } from "../api/client";
 import { ApiError } from "../api/errors";
+import { holdSummary } from "../api/deletions";
 import { refreshExpenses, send } from "../api/send";
 import {
   dashboardSummaryKey,
+  dashboardSummaryOptions,
   type DashboardSummary,
 } from "../api/useDashboardSummary";
-import type { Expense } from "../api/useExpenseList";
+import { expenseListKey, latestOf, type Expense } from "../api/useExpenseList";
 import { summaryWithout } from "../expenses/without";
 import { chileDay } from "../format/chileTime";
 
@@ -29,8 +31,15 @@ type NewNotice = Notice extends infer N
     : never
   : never;
 
+/** The longest the screens wait to know what a deletion without an answer did. */
+const TRUTH_MS = 4_000;
+
 const isGone = (error: unknown) =>
   error instanceof ApiError && error.status === 404;
+
+/** The server said no. Without its answer, or with a gateway's, nobody knows what it did. */
+const isRefusal = (error: unknown) =>
+  error instanceof ApiError && error.status !== 502 && error.status !== 504;
 
 function filledIn(category: string, merchant: string, count: number): string {
   if (count === 0) {
@@ -87,49 +96,101 @@ export function useNotices() {
       const { id, merchant } = expense;
       const ours = session.current;
       const others = (list: Expense[]) => list.filter((e) => e.id !== id);
-      let isDeleted = true;
+      const summaryKey = { queryKey: dashboardSummaryKey };
+      // The API would not find the expense to answer about.
+      await accepting.current.get(id);
+
+      const release = holdSummary();
       try {
-        await send((signal) =>
-          apiClient.DELETE("/api/expenses/{id}/", {
-            params: { path: { id } },
-            signal,
-          }),
-        );
-      } catch (error) {
-        isDeleted = isGone(error);
-      }
-      if (isDeleted && ours === session.current) {
-        // An answer on its way may be from before or after: only a new one is sure.
-        await client.cancelQueries({ queryKey: dashboardSummaryKey });
-      }
-      if (ours !== session.current) {
-        return;
-      }
-      setCounted(others);
-      if (isDeleted) {
-        const updatedAt =
-          client.getQueryState(dashboardSummaryKey)?.dataUpdatedAt ?? 0;
-        client.setQueryData<DashboardSummary>(
-          dashboardSummaryKey,
-          (summary) =>
-            summary &&
-            summaryWithout(
-              summary,
-              [expense],
-              chileDay(new Date(updatedAt)).slice(0, 7),
-            ),
-          { updatedAt },
-        );
-        void client.invalidateQueries({ queryKey: dashboardSummaryKey });
-      } else {
-        setRemoved(others);
-        show({
-          kind: "message",
-          text: `No pudimos borrar el gasto de ${merchant}. Sigue en tu lista.`,
-          isError: true,
-        });
-        // It may have been deleted all the same, and only the answer lost.
-        void refreshExpenses(client);
+        if (client.isFetching(summaryKey) > 0) {
+          // Its answer may be from before or after the deletion. Another one waits for this to end.
+          void client
+            .cancelQueries(summaryKey)
+            .then(() => client.invalidateQueries(summaryKey));
+        }
+        let failure: unknown;
+        try {
+          await send((signal) =>
+            apiClient.DELETE("/api/expenses/{id}/", {
+              params: { path: { id } },
+              signal,
+            }),
+          );
+        } catch (error) {
+          failure = isGone(error) ? undefined : error;
+        }
+        if (ours !== session.current) {
+          return;
+        }
+
+        if (failure === undefined) {
+          await client.cancelQueries(summaryKey);
+          if (ours !== session.current) {
+            return;
+          }
+          const updatedAt =
+            client.getQueryState(dashboardSummaryKey)?.dataUpdatedAt ?? 0;
+          client.setQueryData<DashboardSummary>(
+            dashboardSummaryKey,
+            (summary) =>
+              summary &&
+              summaryWithout(
+                summary,
+                [latestOf(client, expense)],
+                chileDay(new Date(updatedAt)).slice(0, 7),
+              ),
+            { updatedAt },
+          );
+          setCounted(others);
+          release();
+          void client.invalidateQueries(summaryKey);
+          return;
+        }
+
+        if (isRefusal(failure)) {
+          setCounted(others);
+          setRemoved(others);
+          show({
+            kind: "message",
+            text: `No pudimos borrar el gasto de ${merchant}. Sigue en tu lista.`,
+            isError: true,
+          });
+          release();
+          void refreshExpenses(client);
+          return;
+        }
+
+        // It may be deleted or not. The screens stay as they are until they can show which.
+        release();
+        await Promise.race([
+          Promise.all([
+            client.invalidateQueries({ queryKey: expenseListKey }),
+            // Not an invalidation: the new summary and the end of the subtraction must be drawn together.
+            client
+              .fetchQuery({ ...dashboardSummaryOptions, staleTime: 0 })
+              .catch(() => undefined)
+              .then(() => {
+                if (ours === session.current) {
+                  setCounted(others);
+                }
+              }),
+          ]),
+          // Without a connection there is nothing to wait for.
+          new Promise((resolve) =>
+            setTimeout(resolve, onlineManager.isOnline() ? TRUTH_MS : 0),
+          ),
+        ]);
+        if (ours === session.current) {
+          setCounted(others);
+          setRemoved(others);
+          show({
+            kind: "message",
+            text: `No supimos si se borró el gasto de ${merchant}. Revisa si sigue en tu lista.`,
+            isError: true,
+          });
+        }
+      } finally {
+        release();
       }
     },
     [client, show],
@@ -230,7 +291,8 @@ export function useNotices() {
             signal,
           }),
         );
-        await refreshExpenses(client);
+        // Also the lists that are not on the screen: one that waits to be deleted may have a category now.
+        await refreshExpenses(client, "all");
         if (ours === session.current) {
           show({
             kind: "message",

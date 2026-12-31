@@ -317,7 +317,7 @@ Tone: direct, calm, "tú". Sentence case. Verb-first buttons.
 | Closing with changes | `¿Descartar lo que escribiste?` · `Descartar` / `Seguir editando` |
 | Save failed / expense gone | `No pudimos guardar el gasto. Revisa tu conexión e intenta de nuevo.` / `Este gasto ya no existe. Se borró en otro lugar.` · `Volver a la lista` |
 | Categories failed | `No pudimos cargar las categorías.` · `Cargar categorías` |
-| Deleted | `Gasto borrado` · `Deshacer`; failed: `No pudimos borrar el gasto de {comercio}. Sigue en tu lista.` |
+| Deleted | `Gasto borrado` · `Deshacer`; refused: `No pudimos borrar el gasto de {comercio}. Sigue en tu lista.`; no answer: `No supimos si se borró el gasto de {comercio}. Revisa si sigue en tu lista.` |
 | Rule for a merchant | `¿Usar {categoría} siempre para {comercio}?` · `Usar siempre`; then `Listo. Usaremos {categoría} para {comercio}.` or `Listo. También quedaron en {categoría} {n} gastos que no tenían categoría.`; failed: `No pudimos guardarlo. Intenta de nuevo.` |
 | Sign out failed | `No pudimos cerrar tu sesión. Intenta de nuevo.` |
 | Share (visible) | `{n} %`, or `<1 %` for a share that rounds to 0 |
@@ -753,7 +753,9 @@ The category's caption is the secondary text with 15 % of the primary: alone it 
 there is text behind. The page goes back under `surface.base` at 60 %. On the phone it stands at the bottom, near the
 thumb, inside the part of the screen that the keyboard leaves free; on the Mac, in the middle. The form scrolls, the
 page does not. Its fields and its button are the login's. Date and hour are two fields, side by side while both fit
-whole. The amount gets its separators while it is typed. An error is red text on its solid ground, under its field.
+whole. The amount gets its separators while it is typed. It is
+in whole pesos: a comma, or a dot typed at the end, stays with up to two digits and is dropped when the field is left;
+with three, it was separating the thousands. Typed and pasted give the same. An error is red text on its solid ground, under its field.
 
 - The question about unsaved changes takes the place of the buttons. It is not another window.
 - "Borrar gasto" is a hairline button beside the source. It is not red: it can be undone.
@@ -766,6 +768,11 @@ while the form covers it, and starts again with each Tab.
 
 - **A deletion** is sent when its notice ends; until then the list and the month are drawn without the expense. A
   second deletion or signing out sends the first. Closing the page forgets it, and the expense stays.
+- While a deletion is on its way, the month is not asked for: nobody could tell if the answer still counts the expense.
+  Without an answer, the list is asked again and the notice only says what is known.
+- When everything on the list has been deleted and there are older days, they load by themselves.
+- **A question about a merchant** goes away when its expense is saved again, on the screen or in its turn. If it was
+  already accepted, the save waits for its answer: the API uses the merchant that the expense has at that moment.
 - Whatever else has something to say waits for a deletion: its "Deshacer" is not taken away.
 
 **Motion:** both come up 12 px while they appear, `duration.base`. Nothing plays when they leave, nor under reduced

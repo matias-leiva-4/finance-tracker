@@ -1,4 +1,4 @@
-import { focusManager } from "@tanstack/react-query";
+import { focusManager, onlineManager } from "@tanstack/react-query";
 import {
   act,
   fireEvent,
@@ -270,11 +270,8 @@ describe("a deletion", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it.each([
-    ["the server fails", () => new HttpResponse(null, { status: 500 })],
-    ["the network fails", () => HttpResponse.error()],
-  ])("puts the expense back and says so when %s", async (_, answer) => {
-    serveApi(answer);
+  it("puts the expense back and says so when the server refuses", async () => {
+    serveApi(() => new HttpResponse(null, { status: 500 }));
     await open();
     await remove("Kiosko");
     await wait(6_500);
@@ -282,6 +279,114 @@ describe("a deletion", () => {
       "No pudimos borrar el gasto de Kiosko. Sigue en tu lista.",
     );
     expect(row("Kiosko")).toBeInTheDocument();
+  });
+
+  const unknown =
+    "No supimos si se borró el gasto de Kiosko. Revisa si sigue en tu lista.";
+
+  it.each([
+    ["lost", () => HttpResponse.error()],
+    ["the gateway's", () => new HttpResponse(null, { status: 504 })],
+  ])(
+    "only says what it knows when the answer is %s, and the list has the truth",
+    async (_, answer) => {
+      // Django deletes it; the answer never comes.
+      serveApi(() => {
+        saved = [uno];
+        return answer();
+      });
+      await open();
+      await remove("Kiosko");
+      await wait(6_500);
+      expect(await screen.findByRole("alert")).toHaveTextContent(unknown);
+      expect(row("Kiosko")).toBeNull();
+      expect(row("Supermercado Uno")).toBeInTheDocument();
+    },
+  );
+
+  it("shows the expense again when the request never arrived", async () => {
+    serveApi(() => HttpResponse.error());
+    await open();
+    await remove("Kiosko");
+    await wait(6_500);
+    expect(await screen.findByRole("alert")).toHaveTextContent(unknown);
+    expect(row("Kiosko")).toBeInTheDocument();
+  });
+
+  it("says so at once without a connection", async () => {
+    serveApi(() => HttpResponse.error());
+    await open();
+    await remove("Kiosko");
+    act(() => onlineManager.setOnline(false));
+    await wait(6_500);
+    expect(screen.getByRole("alert")).toHaveTextContent(unknown);
+    expect(row("Kiosko")).toBeInTheDocument();
+    act(() => onlineManager.setOnline(true));
+  });
+
+  describe("on its way, with Resumen open", () => {
+    const without = {
+      month_total: 8990,
+      expense_count: 2,
+      category_totals: [dashboardSummaryFixture.category_totals[0]],
+    };
+    const numeral = () =>
+      document.querySelector("main .frame-numeral")?.textContent;
+    const refocus = () =>
+      act(() => {
+        focusManager.setFocused(false);
+        focusManager.setFocused(true);
+      });
+    afterEach(() => focusManager.setFocused(undefined));
+
+    /** Django has deleted it, and its answer waits for `answer`. */
+    async function deleteSlowly(answer: () => Response) {
+      let finish = () => {};
+      serveApi(async () => {
+        saved = [uno];
+        serveDashboard(200, without);
+        await new Promise<void>((resolve) => {
+          finish = resolve;
+        });
+        return answer();
+      });
+      await open();
+      await userEvent.click(screen.getByRole("link", { name: "Resumen" }));
+      await waitFor(() => expect(numeral()).toBe("$13.480"));
+      await userEvent.click(screen.getByRole("link", { name: "Gastos" }));
+      await screen.findByText("Kiosko");
+      await remove("Kiosko");
+      await userEvent.click(screen.getByRole("link", { name: "Resumen" }));
+      expect(numeral()).toBe("$8.990");
+      await wait(6_500);
+      expect(log).toEqual(["DELETE 2"]);
+      return () => finish();
+    }
+
+    it.each([
+      ["arrives", () => new HttpResponse(null, { status: 204 })],
+      ["is lost", () => HttpResponse.error()],
+    ])(
+      "is subtracted once when Resumen asks again and then the answer %s",
+      async (_, answer) => {
+        const finish = await deleteSlowly(answer);
+        const seen = new Set<string | null | undefined>();
+        const watcher = new MutationObserver(() => seen.add(numeral()));
+        watcher.observe(document.body, {
+          subtree: true,
+          childList: true,
+          characterData: true,
+        });
+        refocus();
+        await wait(500);
+        expect(numeral()).toBe("$8.990");
+        finish();
+        await wait(500);
+        watcher.disconnect();
+        expect(numeral()).toBe("$8.990");
+        expect([...seen].filter((text) => text !== "$8.990")).toEqual([]);
+      },
+    );
   });
 
   it("is forgotten, unsent, when the session is over", async () => {
@@ -509,6 +614,56 @@ describe("the question about a merchant", () => {
         screen.getByText("Listo. Usaremos Transporte para Kiosko."),
       ).toBeInTheDocument();
     });
+  });
+
+  it("does not leave a deleted expense in the category it no longer has", async () => {
+    // Both of the same merchant and without a category; the answer fills in the deleted one too.
+    const other = { ...kiosko, id: 3, merchant: "KIOSKO", amount: 1000 };
+    saved = [uno, kiosko, other];
+    const total = (category: string | null, amount: number) => ({
+      category,
+      icon: "tag" as const,
+      total: amount,
+    });
+    serveDashboard(200, {
+      month_total: 14480,
+      expense_count: 3,
+      category_totals: [total("Supermercado", 8990), total(null, 5490)],
+    });
+    let finish = () => {};
+    answer = async () => {
+      await new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      saved = saved.map((expense) => ({
+        ...expense,
+        category: expense.category ?? transporte,
+      }));
+      serveDashboard(200, {
+        month_total: 14480,
+        expense_count: 3,
+        category_totals: [
+          total("Supermercado", 8990),
+          total("Transporte", 5490),
+        ],
+      });
+      return HttpResponse.json({ categorized: 1 });
+    };
+    await open();
+    await change("Kiosko", "Transporte");
+    await press("Usar siempre");
+    await remove("KIOSKO");
+    await userEvent.click(screen.getByRole("link", { name: "Resumen" }));
+    await screen.findByText("Supermercado");
+    await wait(100);
+    finish();
+    await wait(500);
+    const rows = Array.from(
+      document.querySelectorAll("main .frame-row"),
+      (line) => line.textContent,
+    );
+    expect(rows.join()).toContain("$4.490");
+    expect(rows.join()).not.toContain("$5.490");
   });
 
   it("gives way to a deletion", async () => {

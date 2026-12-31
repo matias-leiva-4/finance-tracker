@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useDashboardSummary } from "../api/useDashboardSummary";
-import type { Expense } from "../api/useExpenseList";
+import { latestOf, type Expense } from "../api/useExpenseList";
+import { useQueryClient } from "@tanstack/react-query";
 import { summaryWithout } from "../expenses/without";
 import { DashboardSkeleton } from "../frame/DashboardSkeleton";
 import { navigationIcons } from "../frame/navigationIcons";
@@ -31,11 +32,12 @@ export function DashboardScreen({
     refetch,
   } = useDashboardSummary();
   const viewRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
   const data =
     loaded &&
     summaryWithout(
       loaded,
-      without,
+      without.map((expense) => latestOf(queryClient, expense)),
       chileDay(new Date(dataUpdatedAt)).slice(0, 7),
     );
   const hasData = data !== undefined;

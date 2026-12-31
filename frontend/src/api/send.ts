@@ -42,11 +42,20 @@ export async function send<T>(
   return data as T;
 }
 
-/** Asks again for everything that shows expenses. Done when the screen has the new values, or soon after. */
-export async function refreshExpenses(client: QueryClient): Promise<void> {
+/**
+ * Asks again for everything that shows expenses. Done when the screen has the new values, or soon after.
+ * @param lists Which lists: the one on the screen, or also the ones that were on it.
+ */
+export async function refreshExpenses(
+  client: QueryClient,
+  lists: "active" | "all" = "active",
+): Promise<void> {
   await Promise.race([
     Promise.all([
-      client.invalidateQueries({ queryKey: expenseListKey }),
+      client.invalidateQueries({
+        queryKey: expenseListKey,
+        refetchType: lists,
+      }),
       client.invalidateQueries({ queryKey: dashboardSummaryKey }),
     ]),
     new Promise((resolve) => setTimeout(resolve, REFRESH_MS)),
