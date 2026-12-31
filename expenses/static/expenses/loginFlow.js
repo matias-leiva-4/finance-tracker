@@ -61,10 +61,12 @@ function showRejection(form, answer) {
 /**
  * @param {HTMLFormElement} form
  * @param {object} page
- * @param {(username: string) => Promise<void>} page.celebrate Plays the card. Only called after a login.
+ * @param {(username: string, destination: string) => Promise<void>} page.celebrate Plays the card. Only called
+ *   after a login.
+ * @param {(response: Response) => Promise<void>} page.prepare Gets ready for the page Django chose. Not waited for.
  * @param {(url: string) => void} page.navigate
  */
-export function enhanceLogin(form, { celebrate, navigate }) {
+export function enhanceLogin(form, { celebrate, navigate, prepare }) {
   let busy = false;
   let useBrowser = false;
 
@@ -86,7 +88,7 @@ export function enhanceLogin(form, { celebrate, navigate }) {
     const username = form.elements.namedItem("username").value.trim();
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
-    let destination;
+    let landing;
     try {
       if (useBrowser) {
         if (!(await renewToken(form, abort.signal))) {
@@ -99,7 +101,7 @@ export function enhanceLogin(form, { celebrate, navigate }) {
       const response = await send(form, abort.signal);
       if (response.redirected) {
         // LoginView redirects only after a login, to the place it chose after checking `next`.
-        destination = response.url;
+        landing = response;
       } else {
         const answer = response.ok ? parseForm(await response.text()) : null;
         if (!answer) {
@@ -120,9 +122,11 @@ export function enhanceLogin(form, { celebrate, navigate }) {
       clearTimeout(timer);
     }
 
+    const destination = landing.url;
     // Back on the login page: not a success anyone should celebrate.
     if (new URL(destination).pathname !== new URL(form.action).pathname) {
-      await celebrate(username).catch(() => {});
+      new Promise((resolve) => resolve(prepare(landing))).catch(() => {});
+      await celebrate(username, destination).catch(() => {});
     }
     navigate(destination);
   }

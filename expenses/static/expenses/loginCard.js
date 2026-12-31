@@ -1,6 +1,7 @@
 /*
  * The contactless card (DESIGN.md §15): after a successful login the sheet becomes a card, its waves light
- * up one by one, a check appears, and the card leaves upwards. Only transform, opacity and one stroke move.
+ * up one by one, a check appears, and the card leaves upwards, off the dashboard's skeleton. Only transform,
+ * opacity and one stroke move.
  */
 
 /** Longest wait between the server's answer and leaving the page, even if the animation stalls. */
@@ -9,19 +10,34 @@ const LIMIT_MS = 1600;
 const today = () =>
   new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
 
-/** @returns {{ play: (username: string) => Promise<void>, reset: () => void }} */
+/**
+ * `skeleton` is the invisible dashboard to leave behind; null when the login leads somewhere else.
+ * @returns {{ play: (username: string, skeleton?: HTMLElement | null) => Promise<void>, reset: () => void }}
+ */
 export function createCard({ card, form, head }) {
   let timeline = null;
+  let revealed = null;
 
   function reset() {
     timeline?.revert();
     timeline = null;
     card.hidden = true;
+    revealed?.remove();
+    revealed = null;
+    form.style.visibility = "";
+    head.style.visibility = "";
   }
 
-  async function play(username) {
+  async function play(username, skeleton = null) {
     const { gsap } = window;
+    revealed = skeleton;
     if (!gsap || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (skeleton) {
+        form.style.visibility = "hidden";
+        head.style.visibility = "hidden";
+        skeleton.style.visibility = "visible";
+        window.scrollTo({ top: 0 });
+      }
       return;
     }
     card.querySelector("[data-login-card-date]").textContent = today();
@@ -76,6 +92,9 @@ export function createCard({ card, form, head }) {
           0.84,
         )
         .to(card, { y: exit, rotationX: 38, scale: 0.92, duration: 0.44, ease: "power3.in" }, 1.12);
+      if (skeleton) {
+        timeline.fromTo(skeleton, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "none" }, 0.9);
+      }
     });
   }
 

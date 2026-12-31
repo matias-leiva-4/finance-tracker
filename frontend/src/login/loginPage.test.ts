@@ -11,13 +11,6 @@ import {
   prefersReducedMotion,
 } from "../test/matchMedia";
 
-/** Vitest's jsdom environment puts its own instance here. */
-declare const jsdom: {
-  virtualConsole: {
-    on(event: "jsdomError", listener: (error: Error) => void): void;
-  };
-};
-
 const template = readFileSync(
   join(
     import.meta.dirname,
@@ -48,6 +41,13 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe("the waves behind the login", () => {
+  it("stay out of the page's flow even without a stylesheet", () => {
+    // They are as tall as the page: inside it, they would make it grow forever and the button could not be tapped.
+    expect($("[data-login-backdrop]").style.position).toBe("absolute");
+  });
 });
 
 describe("the contactless card", () => {
@@ -94,6 +94,53 @@ describe("the contactless card", () => {
     await vi.advanceTimersByTimeAsync(20);
 
     expect(left).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the dashboard's skeleton behind the card", () => {
+  const skeleton = () => {
+    const element = document.createElement("div");
+    element.style.visibility = "hidden";
+    document.body.append(element);
+    return element;
+  };
+
+  it("is there before the card has left", () => {
+    // Drives GSAP's clock by hand.
+    vi.spyOn(gsap.ticker, "add").mockImplementation((callback) => callback);
+    gsap.ticker.sleep();
+    const shape = skeleton();
+
+    void newCard().play("owner", shape);
+    const timeline = gsap.globalTimeline
+      .getChildren(false, false, true)
+      .at(-1)!;
+    timeline.time(0.5);
+    expect(shape.style.visibility).toBe("hidden");
+
+    timeline.time(1.3);
+    expect(shape.style.opacity).toBe("1");
+    expect(shape.style.visibility).toBe("inherit");
+    // The card has only started to leave.
+    expect(card().style.opacity).toBe("1");
+  });
+
+  it.each([
+    ["reduced motion", () => mockMatchMedia(prefersReducedMotion)],
+    ["no GSAP", () => vi.stubGlobal("gsap", undefined)],
+  ])("takes the form's place at once with %s", async (_, arrange) => {
+    arrange();
+    const shape = skeleton();
+    const { play, reset } = newCard();
+
+    await play("owner", shape);
+    expect(card().hidden).toBe(true);
+    expect(shape.style.visibility).toBe("visible");
+    expect(form().style.visibility).toBe("hidden");
+
+    reset();
+    expect(shape.isConnected).toBe(false);
+    expect(form().style.visibility).toBe("");
   });
 });
 

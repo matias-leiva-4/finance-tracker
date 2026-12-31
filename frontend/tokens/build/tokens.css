@@ -151,6 +151,7 @@
   --duration-fast: 160ms;
   --duration-numeral: 720ms;
   --duration-press: 90ms;
+  --duration-pulse: 1600ms; /* one breath of the loading skeleton */
   --duration-sheet: 560ms;
   --duration-stagger: 40ms;
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1); /* GSAP equivalent: expo.out */

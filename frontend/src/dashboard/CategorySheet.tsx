@@ -1,8 +1,8 @@
-import { useId, useRef, type RefObject } from "react";
+import { useId, useRef } from "react";
 import type { components } from "../api/schema";
 import { formatCLP } from "../format/formatCLP";
 import { useClearGlass } from "../glass/useClearGlass";
-import type { InkScene } from "../glass/useInkScene";
+import type { InkScene } from "../glass/measureScene";
 import styles from "./CategorySheet.module.css";
 import {
   formatShare,
@@ -14,19 +14,15 @@ import {
 type CategoryTotal = components["schemas"]["CategoryTotal"];
 
 const UNCATEGORIZED = "Sin categoría";
-const SKELETON_ROWS = 3;
 /** Ranks past the fourth share the fourth colour. */
 const LAST_RANK = 4;
 
 type CategorySheetProps = {
   month: string;
-  ref: RefObject<HTMLElement | null>;
   /** The backdrop as measured, for the glass; null until then. */
   scene: InkScene | null;
-  /** Undefined while loading. */
-  summary:
-    | { monthTotal: number; categoryTotals: readonly CategoryTotal[] }
-    | undefined;
+  monthTotal: number;
+  categoryTotals: readonly CategoryTotal[];
 };
 
 /** A stable key: a real category may be named "Sin categoría", so null gets its own namespace. */
@@ -41,38 +37,37 @@ function rankOf(category: string | null, index: number): string {
 
 /** The one glass sheet: the month's breakdown on clear glass, with the ink waves bent along its edges. */
 export function CategorySheet({
-  ref,
   month,
   scene,
-  summary,
+  monthTotal,
+  categoryTotals,
 }: CategorySheetProps) {
   const titleId = useId();
-  const lensRef = useRef<HTMLCanvasElement>(null);
-  useClearGlass(ref, lensRef, scene);
-  const rows = summary?.categoryTotals ?? [];
+  const sheetRef = useRef<HTMLElement>(null);
+  useClearGlass(sheetRef, scene);
 
   return (
-    <section ref={ref} className={styles.sheet} aria-labelledby={titleId}>
-      <canvas ref={lensRef} className={styles.lens} aria-hidden="true" />
-      <h2 id={titleId} className={styles.title}>
+    <section
+      ref={sheetRef}
+      className="frame-sheet"
+      data-frame="sheet"
+      data-enter="sheet"
+      aria-labelledby={titleId}
+    >
+      <canvas className="frame-lens" data-frame="lens" aria-hidden="true" />
+      <h2 id={titleId} className="frame-title">
         Por categoría
       </h2>
-      {summary === undefined ? (
-        <div className={styles.skeletonRows} aria-hidden="true">
-          {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-            <span key={index} className={styles.skeletonRow} />
-          ))}
-        </div>
-      ) : rows.length === 0 ? (
+      {categoryTotals.length === 0 ? (
         <p className={styles.empty}>Aún no tienes gastos en {month}.</p>
       ) : (
         <ul className={styles.list}>
-          {rows.map(({ category, total }, index) => {
+          {categoryTotals.map(({ category, total }, index) => {
             const name = category ?? UNCATEGORIZED;
-            const share = shareOfMonth(total, summary.monthTotal);
+            const share = shareOfMonth(total, monthTotal);
             const percent = toPercent(share);
             return (
-              <li key={keyOf(category)} className={styles.row} data-enter="row">
+              <li key={keyOf(category)} className="frame-row" data-enter="row">
                 <span className={styles.label}>
                   <span className={styles.name}>{name}</span>{" "}
                   {/* The meter announces the share; this copy is for the eyes only. */}
@@ -82,7 +77,7 @@ export function CategorySheet({
                 </span>
                 <span className={styles.amount}>{formatCLP(total)}</span>
                 <span
-                  className={styles.meter}
+                  className="frame-meter"
                   role="meter"
                   aria-valuemin={0}
                   aria-valuemax={100}

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+import { bundleScript } from "./bundleScript.ts";
 
 // Django's login page cannot read frontend/node_modules or TypeScript, so expenses/static/expenses/ holds
 // copies of what it shares with the React app. This list is their only definition: `npm run sync:login`
@@ -25,15 +26,32 @@ function inkWavesModule(): Buffer {
   );
 }
 
-export type LoginAsset = { target: URL; content: () => Buffer };
+/** The skeleton behind the card. It shares inkWaves.js with the page's backdrop. */
+async function skeletonModule(): Promise<Buffer> {
+  const code = await bundleScript(
+    "src/frame/loginSkeleton.ts",
+    "es",
+    /\/inkWaves$/,
+  );
+  return Buffer.from(
+    "// Generated from frontend/src/frame/loginSkeleton.ts by `npm run sync:login`. Do not edit by hand.\n" +
+      code.replace(/(from\s*)(["'])[^"']*\/inkWaves\2/, '$1"./inkWaves.js"'),
+  );
+}
 
-const asset = (name: string, content: () => Buffer): LoginAsset => ({
+export type LoginAsset = {
+  target: URL;
+  content: () => Buffer | Promise<Buffer>;
+};
+
+const asset = (name: string, content: LoginAsset["content"]): LoginAsset => ({
   target: new URL(`../../expenses/static/expenses/${name}`, import.meta.url),
   content,
 });
 
 export const loginAssets: LoginAsset[] = [
   asset("inkWaves.js", inkWavesModule),
+  asset("skeleton.js", skeletonModule),
   asset("frame.css", () => read("src/frame/frame.css")),
   asset("vendor/gsap.min.js", () => read("node_modules/gsap/dist/gsap.min.js")),
   asset("fonts/bebas-neue-latin-400-normal.woff2", () =>

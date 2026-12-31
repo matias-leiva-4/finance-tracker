@@ -34,7 +34,9 @@ function answer({ status = 200, body = "", redirectedTo }: Answer): Response {
 
 const fetchMock = vi.fn<typeof fetch>();
 const navigate = vi.fn<(url: string) => void>();
-const celebrate = vi.fn<(username: string) => Promise<void>>();
+const celebrate =
+  vi.fn<(username: string, destination: string) => Promise<void>>();
+const prepare = vi.fn<(response: Response) => Promise<void>>();
 /** The browser's own form post, which jsdom does not have. */
 const nativeSubmit = vi.fn<() => void>();
 
@@ -62,7 +64,8 @@ beforeEach(() => {
   vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(
     nativeSubmit,
   );
-  enhanceLogin(form(), { celebrate, navigate });
+  prepare.mockResolvedValue();
+  enhanceLogin(form(), { celebrate, navigate, prepare });
 });
 
 afterEach(() => {
@@ -72,6 +75,7 @@ afterEach(() => {
   fetchMock.mockReset();
   navigate.mockReset();
   celebrate.mockReset();
+  prepare.mockReset();
   nativeSubmit.mockReset();
 });
 
@@ -102,7 +106,13 @@ describe("login over fetch", () => {
 
     submit();
 
-    await vi.waitFor(() => expect(celebrate).toHaveBeenCalledWith("owner"));
+    await vi.waitFor(() =>
+      expect(celebrate).toHaveBeenCalledWith(
+        "owner",
+        `${window.location.origin}/`,
+      ),
+    );
+    expect(prepare).toHaveBeenCalledTimes(1);
     expect(navigate).not.toHaveBeenCalled();
     finishCard();
     await vi.waitFor(() =>
@@ -122,6 +132,30 @@ describe("login over fetch", () => {
 
     await vi.waitFor(() => expect(navigate).toHaveBeenCalledTimes(1));
   });
+
+  it.each([
+    ["never ends", () => new Promise<void>(() => {})],
+    ["fails", () => Promise.reject(new Error("no page"))],
+    [
+      "throws",
+      () => {
+        throw new Error("no page");
+      },
+    ],
+  ])(
+    "does not wait for the dashboard's files: preloading that %s changes nothing",
+    async (_, preload) => {
+      prepare.mockImplementation(preload);
+      fetchMock.mockResolvedValue(
+        answer({ redirectedTo: `${window.location.origin}/` }),
+      );
+
+      submit();
+
+      await vi.waitFor(() => expect(navigate).toHaveBeenCalledTimes(1));
+      expect(celebrate).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("plays no card when the redirect ends on the login page", async () => {
     fetchMock.mockResolvedValue(answer({ redirectedTo: LOGIN_URL }));

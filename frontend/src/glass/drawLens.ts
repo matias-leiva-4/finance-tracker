@@ -1,6 +1,6 @@
 import { inkWaves } from "./inkWaves";
 import { lensMargin, refractEdges } from "./refractEdges";
-import type { SheetBox } from "./useInkScene";
+import type { SheetBox } from "./measureScene";
 
 /** Sharper than 3x is not visible, and every step costs memory. */
 const MAX_SCALE = 3;

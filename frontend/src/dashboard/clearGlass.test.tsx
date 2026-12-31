@@ -52,6 +52,8 @@ describe("the ink backdrop", () => {
 
       const backdrop = container.querySelector("svg");
       expect(backdrop).toHaveAttribute("aria-hidden", "true");
+      // As tall as the page: in its flow, without a stylesheet, it would make the page grow forever.
+      expect(backdrop?.style.position).toBe("absolute");
       expect(backdrop?.querySelectorAll("path").length).toBeGreaterThanOrEqual(
         5,
       );

@@ -95,15 +95,6 @@ p {
   padding-inline: max(var(--space-margin-page), env(safe-area-inset-left)) max(var(--space-margin-page), env(safe-area-inset-right));
 }
 
-/* The dashboard's ink waves, drawn by backdrop.js. Without JavaScript the page is plain ink. */
-.login-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  display: block;
-  pointer-events: none;
-}
-
 /* As tall as the dashboard's hero (frame.css). The waves start at its bottom, at the same height on both pages. */
 .login-waterline {
   position: absolute;

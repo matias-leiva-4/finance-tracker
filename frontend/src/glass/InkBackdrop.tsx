@@ -1,4 +1,3 @@
-import styles from "./InkBackdrop.module.css";
 import { inkWaves, type SceneSize } from "./inkWaves";
 
 /** The waves of ink behind the whole dashboard. Decorative: no name, no pointer events. */
@@ -8,7 +7,8 @@ export function InkBackdrop({ scene }: { scene: SceneSize | null }) {
   }
   return (
     <svg
-      className={styles.backdrop}
+      className="frame-backdrop"
+      style={{ position: "absolute" }}
       width={scene.width}
       height={scene.height}
       aria-hidden="true"

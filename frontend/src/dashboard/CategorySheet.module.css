@@ -1,87 +1,7 @@
-/* Solid by default: the clear glass is an enhancement. The sheet ends right after its last row, on the phone as
-   on the Mac (owner, 2026-12-30). */
-.sheet {
-  position: relative;
-  isolation: isolate;
-  padding: var(--glass-sheet-padding);
-  border: var(--border-width-hairline) solid var(--glass-sheet-rim);
-  border-radius: var(--glass-sheet-radius);
-  background: var(--glass-sheet-bg-fallback);
-  box-shadow:
-    inset 0 var(--border-width-hairline) 0 var(--glass-sheet-sheen),
-    var(--shadow-glass);
-}
-
-/* The bent edges. Its middle is transparent: the page's own waves show through there, sharp and in place. */
-.lens {
-  position: absolute;
-  inset: calc(-1 * var(--border-width-hairline));
-  z-index: -2;
-  display: none;
-  width: calc(100% + 2 * var(--border-width-hairline));
-  height: calc(100% + 2 * var(--border-width-hairline));
-  border-radius: var(--glass-sheet-radius);
-  pointer-events: none;
-}
-
-/* Set by useClearGlass once the lens is drawn. */
-.sheet[data-glass="clear"] {
-  border-color: transparent;
-  background: none;
-  box-shadow: var(--shadow-glass);
-}
-
-.sheet[data-glass="clear"] .lens {
-  display: block;
-}
-
-/* The tint and the light rim, over the bent edges and under the text. */
-.sheet[data-glass="clear"]::before {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--border-width-hairline));
-  z-index: -1;
-  border-radius: var(--glass-sheet-radius);
-  background: var(--glass-sheet-clear-tint);
-  box-shadow:
-    inset 0 0 0 var(--border-width-hairline) var(--glass-sheet-clear-rim),
-    inset 0 var(--border-width-hairline) var(--border-width-hairline)
-      var(--glass-sheet-clear-specular);
-  pointer-events: none;
-}
-
-.title {
-  margin: 0 0 var(--space-3);
-  font-family: var(--typography-sheet-title-family);
-  font-size: var(--typography-sheet-title-size);
-  font-weight: var(--typography-sheet-title-weight);
-  line-height: var(--typography-sheet-title-lh);
-  letter-spacing: var(--typography-sheet-title-tracking);
-  /* Bebas Neue has one weight: never let the browser fake a bold. */
-  font-synthesis: none;
-  color: var(--color-text-primary);
-}
-
 .list {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-3) var(--space-inline-md);
-  align-items: baseline;
-  padding-block: var(--category-row-padding-y);
-}
-
-.row + .row {
-  border-top: var(--border-width-hairline) solid var(--category-row-divider);
-}
-
-.sheet[data-glass="clear"] .row {
-  border-color: var(--glass-sheet-clear-line);
 }
 
 .label {
@@ -119,20 +39,6 @@
   color: var(--color-text-secondary);
 }
 
-.meter {
-  grid-column: 1 / -1;
-  display: block;
-  height: var(--category-row-meter-height);
-  overflow: hidden;
-  border-radius: var(--radius-meter);
-  background: var(--category-row-meter-track);
-}
-
-.sheet[data-glass="clear"] .meter {
-  outline: var(--border-width-hairline) solid var(--glass-sheet-clear-line);
-  background: var(--category-row-meter-track-clear);
-}
-
 .fill {
   display: block;
   height: 100%;
@@ -163,18 +69,4 @@
   font-size: var(--typography-body-size);
   line-height: var(--typography-body-lh);
   color: var(--color-text-secondary);
-}
-
-.skeletonRows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding-block: var(--category-row-padding-y);
-}
-
-.skeletonRow {
-  display: block;
-  height: calc(var(--typography-body-size) * var(--typography-body-lh));
-  border-radius: var(--skeleton-radius);
-  background: var(--skeleton-bg);
 }

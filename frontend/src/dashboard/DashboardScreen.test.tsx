@@ -1,10 +1,16 @@
-import { focusManager, onlineManager } from "@tanstack/react-query";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import {
+  focusManager,
+  onlineManager,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay } from "msw";
 import { http, HttpResponse } from "msw/http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { navigateTo } from "../api/navigation";
+import { createQueryClient } from "../api/queryClient";
+import { dashboardSummaryKey } from "../api/useDashboardSummary";
 import { mockMatchMedia, prefersReducedMotion } from "../test/matchMedia";
 import { renderWithClient } from "../test/renderWithClient";
 import {
@@ -18,6 +24,7 @@ import { DashboardScreen } from "./DashboardScreen";
 vi.mock("../api/navigation", () => ({ navigateTo: vi.fn() }));
 
 const anyAmount = /\$\s?\d/;
+const skeleton = () => document.querySelector("[data-skeleton]");
 
 // Reset focus and network before rendering: resetting them after a test would refetch the previous
 // screen before cleanup unmounts it, and that request would land in the next test.
@@ -40,8 +47,9 @@ describe("DashboardScreen", () => {
 
     renderWithClient(<DashboardScreen />);
 
-    const heading = await screen.findByRole("heading", { level: 1 });
-    await waitFor(() => expect(heading).toHaveTextContent("$13.480"));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /\$13\.480/ }),
+    ).toHaveTextContent("Gastado en");
 
     const rows = within(screen.getByRole("list")).getAllByRole("listitem");
     expect(rows).toHaveLength(2);
@@ -108,14 +116,81 @@ describe("DashboardScreen", () => {
     expect(calls.count).toBe(1);
   });
 
-  it("shows the skeleton and no amount while loading", () => {
+  it("shows the skeleton while loading, and says so once to a screen reader", () => {
+    serveDashboard(200, dashboardSummaryFixture);
+
+    const { container } = renderWithClient(<DashboardScreen />);
+
+    expect(screen.getByRole("main")).toHaveAttribute("aria-busy", "true");
+    expect(skeleton()).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByText(anyAmount)).not.toBeInTheDocument();
+    const heard = container.cloneNode(true) as HTMLElement;
+    heard.querySelectorAll('[aria-hidden="true"]').forEach((e) => e.remove());
+    expect(heard.textContent).toBe("Cargando tus gastos…");
+  });
+
+  it("replaces the skeleton with the data, and removes it when the entrance ends", async () => {
     serveDashboard(200, dashboardSummaryFixture);
 
     renderWithClient(<DashboardScreen />);
+    await screen.findByText("$13.480");
 
-    expect(screen.getByRole("main")).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByText("Cargando tus gastos…")).toBeInTheDocument();
-    expect(screen.queryByText(anyAmount)).not.toBeInTheDocument();
+    // It fades while the total and the rows come in.
+    expect(skeleton()).toBeInTheDocument();
+    expect(screen.queryByText("Cargando tus gastos…")).not.toBeInTheDocument();
+    await waitFor(() => expect(skeleton()).not.toBeInTheDocument(), {
+      timeout: 2000,
+    });
+    expect(screen.getByText("$13.480")).toBeInTheDocument();
+  });
+
+  it("swaps the skeleton for the data at once under reduced motion", async () => {
+    mockMatchMedia(prefersReducedMotion);
+    serveDashboard(200, dashboardSummaryFixture);
+
+    renderWithClient(<DashboardScreen />);
+    await screen.findByText("$13.480");
+
+    expect(skeleton()).not.toBeInTheDocument();
+  });
+
+  it("never shows the skeleton when the data is already there", async () => {
+    serveDashboard(200, dashboardSummaryFixture);
+    const client = createQueryClient({ staleTime: Infinity });
+    client.setQueryData(dashboardSummaryKey, dashboardSummaryFixture);
+
+    render(
+      <QueryClientProvider client={client}>
+        <DashboardScreen />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByText("$13.480")).toBeInTheDocument();
+    expect(skeleton()).not.toBeInTheDocument();
+  });
+
+  it("gives way to the error, and does not come back with a retry", async () => {
+    serveDashboard(500);
+    renderWithClient(<DashboardScreen />);
+    const button = await screen.findByRole("button", { name: "Reintentar" });
+    expect(skeleton()).not.toBeInTheDocument();
+
+    serveDashboard(200, dashboardSummaryFixture);
+    await userEvent.click(button);
+    expect(skeleton()).not.toBeInTheDocument();
+    await screen.findByText("$13.480");
+    expect(skeleton()).not.toBeInTheDocument();
+  });
+
+  it("does not wait behind a skeleton when there is no connection", async () => {
+    onlineManager.setOnline(false);
+
+    renderWithClient(<DashboardScreen />);
+
+    expect(
+      await screen.findByText("No pudimos cargar tus gastos"),
+    ).toBeInTheDocument();
+    expect(skeleton()).not.toBeInTheDocument();
   });
 
   it("labels the month with the current month in es-CL", async () => {
@@ -202,7 +277,9 @@ describe("DashboardScreen", () => {
 
     await waitFor(() => expect(failing.count).toBe(4));
     expect(screen.getByText("$13.480")).toBeInTheDocument();
-    expect(screen.getByText("Gastado en diciembre")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Gastado en diciembre",
+    );
     expect(screen.queryByText("Gastado en enero")).not.toBeInTheDocument();
   });
 
@@ -269,6 +346,7 @@ describe("DashboardScreen", () => {
       screen.queryByText("No pudimos cargar tus gastos"),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveAttribute("aria-busy", "true");
+    expect(skeleton()).toBeInTheDocument();
     expect(navigateTo).toHaveBeenCalledWith("/accounts/login/?next=/");
     expect(navigateTo).toHaveBeenCalledTimes(1);
     expect(calls.count).toBe(1);

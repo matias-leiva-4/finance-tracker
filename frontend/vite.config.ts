@@ -1,50 +1,53 @@
 import react from "@vitejs/plugin-react";
-import { fileURLToPath } from "node:url";
-import { build, type Plugin } from "vite";
+import type { HtmlTagDescriptor, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { bundleScript } from "./deploy/bundleScript.ts";
 
 // Django serves these paths locally. Proxying keeps the session cookie same-origin.
 const DJANGO_ORIGIN = "http://localhost:8000";
 const djangoPaths = ["/api", "/accounts", "/admin", "/static"];
 
 /**
- * Writes src/glass/firstInk.ts into index.html as an inline script, so the first frame already has the ink
- * waves. Inline, because a file would arrive after that frame. Production only: the dev server adds the
- * styles from JavaScript, so there the script would find no tokens to measure or paint with.
+ * Puts src/frame/firstFrame.ts into index.html as an inline script, so the first frame already has the waves
+ * and the skeleton. Inline, because a file would arrive after that frame. Production only: the dev server adds
+ * the styles from JavaScript, so there the script would find no tokens to measure or paint with.
+ * Also asks for the two fonts at once: the browser would only find them after the styles.
  */
-function firstInk(): Plugin {
+function firstFrame(): Plugin {
   return {
-    name: "first-ink",
+    name: "first-frame",
     apply: "build",
-    async transformIndexHtml() {
-      const result = await build({
-        configFile: false,
-        publicDir: false,
-        logLevel: "warn",
-        build: {
-          write: false,
-          lib: {
-            entry: fileURLToPath(
-              new URL("./src/glass/firstInk.ts", import.meta.url),
-            ),
-            formats: ["iife"],
-            name: "firstInk",
+    transformIndexHtml: {
+      order: "post",
+      async handler(_html, { bundle }) {
+        const fonts = Object.keys(bundle ?? {}).filter((file) =>
+          file.endsWith(".woff2"),
+        );
+        return [
+          ...fonts.map((file): HtmlTagDescriptor => ({
+            tag: "link",
+            attrs: {
+              rel: "preload",
+              as: "font",
+              type: "font/woff2",
+              crossorigin: "",
+              href: `/${file}`,
+            },
+            injectTo: "head",
+          })),
+          {
+            tag: "script",
+            children: await bundleScript("src/frame/firstFrame.ts", "iife"),
+            injectTo: "body",
           },
-        },
-      });
-      const [bundle] = Array.isArray(result) ? result : [result];
-      if (!("output" in bundle)) {
-        throw new Error("first-ink: expected a finished bundle");
-      }
-      return [
-        { tag: "script", children: bundle.output[0].code, injectTo: "body" },
-      ];
+        ];
+      },
     },
   };
 }
 
 export default defineConfig({
-  plugins: [react(), firstInk()],
+  plugins: [react(), firstFrame()],
   server: {
     proxy: Object.fromEntries(
       djangoPaths.map((path) => [path, { target: DJANGO_ORIGIN }]),

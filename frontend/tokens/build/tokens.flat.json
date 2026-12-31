@@ -223,6 +223,7 @@
     "duration.sheet": "560ms",
     "duration.numeral": "720ms",
     "duration.stagger": "40ms",
+    "duration.pulse": "1600ms",
     "ease.standard": [
       0.2,
       0,
@@ -608,6 +609,7 @@
     "duration.sheet": "560ms",
     "duration.numeral": "720ms",
     "duration.stagger": "40ms",
+    "duration.pulse": "1600ms",
     "ease.standard": [
       0.2,
       0,

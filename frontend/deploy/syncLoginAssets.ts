@@ -3,5 +3,5 @@ import { loginAssets } from "./loginAssets.ts";
 
 for (const { target, content } of loginAssets) {
   mkdirSync(new URL(".", target), { recursive: true });
-  writeFileSync(target, content());
+  writeFileSync(target, await content());
 }

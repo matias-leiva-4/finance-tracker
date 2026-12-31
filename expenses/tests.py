@@ -756,6 +756,8 @@ class LoginStaticFilesTests(SimpleTestCase):
                 "login.js",
                 "loginCard.js",
                 "loginFlow.js",
+                "preload.js",
+                "skeleton.js",
                 "fonts/bebas-neue-latin-400-normal.woff2",
                 "fonts/OFL-BebasNeue.txt",
             ):

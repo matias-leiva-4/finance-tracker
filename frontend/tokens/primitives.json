@@ -180,7 +180,8 @@
     "base":     { "$value": "240ms" },
     "sheet":    { "$value": "560ms" },
     "numeral":  { "$value": "720ms" },
-    "stagger":  { "$value": "40ms" }
+    "stagger":  { "$value": "40ms" },
+    "pulse":    { "$value": "1600ms", "$description": "one breath of the loading skeleton" }
   },
   "ease": {
     "$type": "cubicBezier",

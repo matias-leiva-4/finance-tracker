@@ -1,6 +1,7 @@
 /*
- * What the dashboard, its first frame (src/glass/firstInk.ts) and Django's login page must agree on, so that
- * nothing moves when one gives way to the other. `npm run sync:login` copies this file for Django.
+ * The dashboard's shape, shared by the real screen, its loading skeleton (skeleton.ts), the first frame of
+ * index.html (firstFrame.ts) and Django's login page, so that nothing moves when one gives way to the other.
+ * Plain class names, because three of them are not React. `npm run sync:login` copies this file for Django.
  */
 :root {
   /* Sizes in cqi: they only mean something inside the hero's own container. */
@@ -13,4 +14,231 @@
     var(--typography-caption-size) * var(--typography-caption-lh) +
       var(--hero-gap) + var(--hero-numeral-height)
   );
+}
+
+/* The backdrop fills this box and scrolls with it, so the sheet and the waves never move apart. */
+.frame-page {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 100dvh;
+}
+
+.frame-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  box-sizing: content-box;
+  max-width: var(--size-content-max);
+  margin-inline: auto;
+  padding-top: calc(env(safe-area-inset-top) + var(--space-10));
+  padding-inline: max(var(--space-margin-page), env(safe-area-inset-left))
+    max(var(--space-margin-page), env(safe-area-inset-right));
+  /* The sheet fits its content, so the home indicator inset goes under the page, not inside the glass. */
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--space-10));
+}
+
+.frame-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  pointer-events: none;
+}
+
+.frame-hero {
+  container-type: inline-size;
+}
+
+.frame-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hero-gap);
+  /* A long total is smaller, but it takes the same room: the sheet and the waves stay where they are. */
+  min-height: var(--hero-height);
+  margin: 0;
+  font-weight: inherit;
+}
+
+.frame-label {
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--typography-caption-weight);
+  line-height: var(--typography-caption-lh);
+  letter-spacing: var(--typography-caption-tracking);
+  color: var(--color-text-tertiary);
+}
+
+/* Solid by default: the clear glass is an enhancement. The sheet ends right after its last row, on the phone as
+   on the Mac (owner, 2026-12-30). */
+.frame-sheet {
+  position: relative;
+  isolation: isolate;
+  padding: var(--glass-sheet-padding);
+  border: var(--border-width-hairline) solid var(--glass-sheet-rim);
+  border-radius: var(--glass-sheet-radius);
+  background: var(--glass-sheet-bg-fallback);
+  box-shadow:
+    inset 0 var(--border-width-hairline) 0 var(--glass-sheet-sheen),
+    var(--shadow-glass);
+}
+
+/* The bent edges. Its middle is transparent: the page's own waves show through there, sharp and in place. */
+.frame-lens {
+  position: absolute;
+  inset: calc(-1 * var(--border-width-hairline));
+  z-index: -2;
+  display: none;
+  width: calc(100% + 2 * var(--border-width-hairline));
+  height: calc(100% + 2 * var(--border-width-hairline));
+  border-radius: var(--glass-sheet-radius);
+  pointer-events: none;
+}
+
+/* Set by useClearGlass once the lens is drawn. */
+.frame-sheet[data-glass="clear"] {
+  border-color: transparent;
+  background: none;
+  box-shadow: var(--shadow-glass);
+}
+
+.frame-sheet[data-glass="clear"] .frame-lens {
+  display: block;
+}
+
+/* The tint and the light rim, over the bent edges and under the text. */
+.frame-sheet[data-glass="clear"]::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--border-width-hairline));
+  z-index: -1;
+  border-radius: var(--glass-sheet-radius);
+  background: var(--glass-sheet-clear-tint);
+  box-shadow:
+    inset 0 0 0 var(--border-width-hairline) var(--glass-sheet-clear-rim),
+    inset 0 var(--border-width-hairline) var(--border-width-hairline)
+      var(--glass-sheet-clear-specular);
+  pointer-events: none;
+}
+
+.frame-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--typography-sheet-title-family);
+  font-size: var(--typography-sheet-title-size);
+  font-weight: var(--typography-sheet-title-weight);
+  line-height: var(--typography-sheet-title-lh);
+  letter-spacing: var(--typography-sheet-title-tracking);
+  /* Bebas Neue has one weight: never let the browser fake a bold. */
+  font-synthesis: none;
+  color: var(--color-text-primary);
+}
+
+.frame-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3) var(--space-inline-md);
+  align-items: baseline;
+  padding-block: var(--category-row-padding-y);
+}
+
+.frame-row + .frame-row {
+  border-top: var(--border-width-hairline) solid var(--category-row-divider);
+}
+
+.frame-sheet[data-glass="clear"] .frame-row {
+  border-color: var(--glass-sheet-clear-line);
+}
+
+.frame-meter {
+  grid-column: 1 / -1;
+  display: block;
+  height: var(--category-row-meter-height);
+  overflow: hidden;
+  border-radius: var(--radius-meter);
+  background: var(--category-row-meter-track);
+}
+
+.frame-sheet[data-glass="clear"] .frame-meter {
+  outline: var(--border-width-hairline) solid var(--glass-sheet-clear-line);
+  background: var(--category-row-meter-track-clear);
+}
+
+/*
+ * The loading skeleton: the shape above, with quiet blocks where the text will be. It lies behind the page
+ * instead of in it, so the data can come in underneath while it fades and nothing has to move.
+ */
+.skeleton {
+  position: absolute;
+  inset: 0;
+  /* Over the waves, under the real content (and the login's form and card). */
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  /* The login page's own defaults differ; the text must look the same on both. */
+  font-family: var(--font-family-text);
+  font-size: var(--typography-body-size);
+  line-height: var(--typography-body-lh);
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The real label is already there: two copies of the same letters would look bolder. */
+.skeleton[data-leaving] .frame-label {
+  visibility: hidden;
+}
+
+.skeleton-total,
+.skeleton-name::before,
+.skeleton-amount::before {
+  display: block;
+  border-radius: var(--skeleton-radius);
+  background: var(--skeleton-bg);
+}
+
+.skeleton-total {
+  inline-size: 60%;
+  block-size: var(--hero-numeral-height);
+}
+
+/* As tall as the real row's line of text, with the block in its middle. */
+.skeleton-name,
+.skeleton-amount {
+  display: flex;
+  align-items: center;
+  block-size: calc(var(--typography-body-size) * var(--typography-body-lh));
+}
+
+.skeleton-name::before,
+.skeleton-amount::before {
+  content: "";
+  block-size: var(--typography-caption-size);
+}
+
+.skeleton-name::before {
+  inline-size: 8.5em;
+}
+
+.frame-row:nth-of-type(2n + 1) .skeleton-name::before {
+  inline-size: 6.5em;
+}
+
+.skeleton-amount::before {
+  inline-size: 4.25em;
+}
+
+/* A soft breath. Every page sets its phase from the clock (skeleton.ts), so it carries on from one to the next. */
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-total,
+  .skeleton-name,
+  .skeleton-amount,
+  .skeleton .frame-meter {
+    animation: skeleton-pulse var(--duration-pulse) ease-in-out infinite;
+    animation-delay: var(--skeleton-clock);
+  }
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
 }

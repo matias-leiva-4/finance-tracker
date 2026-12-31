@@ -1,10 +1,10 @@
-import { useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ApiError } from "../api/client";
 import { useDashboardSummary } from "../api/useDashboardSummary";
+import { DashboardSkeleton } from "../frame/DashboardSkeleton";
 import { InkBackdrop } from "../glass/InkBackdrop";
 import { useInkScene } from "../glass/useInkScene";
 import { CategorySheet } from "./CategorySheet";
-import styles from "./DashboardScreen.module.css";
 import { LoadError } from "./LoadError";
 import { MonthHero } from "./MonthHero";
 import { monthName } from "./monthName";
@@ -22,9 +22,6 @@ export function DashboardScreen() {
     refetch,
   } = useDashboardSummary();
   const pageRef = useRef<HTMLDivElement>(null);
-  const screenRef = useRef<HTMLElement>(null);
-  const heroRef = useRef<HTMLDivElement>(null);
-  const sheetRef = useRef<HTMLElement>(null);
   const hasData = data !== undefined;
   // The API does not say which month its total is for, so the label names the month the data was fetched in:
   // a December total stays "diciembre" after midnight on 1 January, even when the next refetch fails.
@@ -38,43 +35,56 @@ export function DashboardScreen() {
     !hasData &&
     !isLeavingForLogin &&
     (isError || errorUpdatedAt > 0 || fetchStatus === "paused");
-  const isLoading = !hasData && !showError;
+  const view = hasData ? "data" : showError ? "error" : "loading";
 
-  const scene = useInkScene(
-    { page: pageRef, hero: heroRef, sheet: sheetRef },
-    !showError,
-  );
-  useEntrance(screenRef, hasData);
+  // The skeleton stays over the data until the entrance has faded it. Data that never had to load, or that
+  // comes after an error, has no skeleton to fade.
+  const [previousView, setPreviousView] = useState(view);
+  const [isSkeletonLeaving, setSkeletonLeaving] = useState(false);
+  if (view !== previousView) {
+    setPreviousView(view);
+    setSkeletonLeaving(previousView === "loading" && view === "data");
+  }
+  const removeSkeleton = useCallback(() => setSkeletonLeaving(false), []);
+
+  const scene = useInkScene(pageRef, view);
+  useEntrance(pageRef, hasData, removeSkeleton);
 
   return (
-    <div ref={pageRef} className={styles.page}>
+    <div ref={pageRef} className="frame-page">
       <InkBackdrop scene={scene} />
-      <main ref={screenRef} className={styles.screen} aria-busy={isLoading}>
-        {showError ? (
+      <main className="frame-screen" aria-busy={view === "loading"}>
+        {view === "loading" && (
+          <h1 className="visually-hidden">Cargando tus gastos…</h1>
+        )}
+        {view === "error" && (
           <>
-            <MonthHero ref={heroRef} month={month} total={null} />
+            <MonthHero month={month} total={null} />
             <LoadError
               onRetry={() => void refetch()}
               retrying={fetchStatus === "fetching"}
             />
           </>
-        ) : (
+        )}
+        {data && (
           <>
-            <MonthHero ref={heroRef} month={month} total={data?.month_total} />
+            <MonthHero month={month} total={data.month_total} />
             <CategorySheet
-              ref={sheetRef}
               month={month}
               scene={scene}
-              summary={
-                data && {
-                  monthTotal: data.month_total,
-                  categoryTotals: data.category_totals,
-                }
-              }
+              monthTotal={data.month_total}
+              categoryTotals={data.category_totals}
             />
           </>
         )}
       </main>
+      {(view === "loading" || isSkeletonLeaving) && (
+        <DashboardSkeleton
+          month={month}
+          scene={scene}
+          leaving={isSkeletonLeaving}
+        />
+      )}
     </div>
   );
 }

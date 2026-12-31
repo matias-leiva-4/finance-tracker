@@ -1,17 +1,18 @@
-.error {
+/* The error state, shared by React (LoadError.tsx) and the first frame of index.html (firstFrame.ts). */
+.load-error {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-7);
 }
 
-.message {
+.load-error-message {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
-.title {
+.load-error-title {
   margin: 0;
   font-family: var(--typography-title-family);
   font-size: var(--typography-title-size);
@@ -21,7 +22,7 @@
   color: var(--color-text-primary);
 }
 
-.body {
+.load-error-body {
   margin: 0;
   font-family: var(--typography-body-family);
   font-size: var(--typography-body-size);
@@ -29,7 +30,7 @@
   color: var(--color-text-secondary);
 }
 
-.retry {
+.load-error-retry {
   min-width: var(--size-target-min);
   min-height: var(--button-hairline-height);
   padding-inline: var(--space-7);
@@ -52,22 +53,35 @@
 }
 
 @media (hover: hover) {
-  .retry:hover {
+  .load-error-retry:hover {
     background: var(--color-action-secondary);
   }
 }
 
-.retry:active {
+.load-error-retry:active {
   transform: scale(0.97);
   background: var(--button-hairline-bg-pressed);
 }
 
-.retry[aria-disabled="true"] {
+.load-error-retry[aria-disabled="true"] {
   cursor: progress;
 }
 
+/* The decorative dash where the total goes: the hero's scale, a quieter ink. */
+.load-error-dash {
+  display: block;
+  font-family: var(--typography-numeral-family);
+  font-size: var(--typography-numeral-size);
+  font-weight: var(--typography-numeral-weight);
+  line-height: var(--typography-numeral-lh);
+  letter-spacing: var(--typography-numeral-tracking);
+  /* Bebas Neue has one weight: never let the browser fake a bold. */
+  font-synthesis: none;
+  color: var(--color-text-tertiary);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .retry {
+  .load-error-retry {
     transition: none;
   }
 }
