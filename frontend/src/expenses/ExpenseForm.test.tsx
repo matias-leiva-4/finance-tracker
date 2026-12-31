@@ -123,6 +123,37 @@ describe("a new expense", () => {
     ).toEqual(["Automática", "Supermercado", "Transporte"]);
   });
 
+  it.each([
+    ["12.990,50", "12.990"],
+    ["12990,5", "12.990"],
+    ["12990.50", "12.990"],
+    ["12.990", "12.990"],
+    ["12,990", "12.990"],
+    ["1.250.000", "1.250.000"],
+    ["1,250,000", "1.250.000"],
+  ])("reads %s the same typed as pasted", async (text, amount) => {
+    const sent = serveSaving(() => HttpResponse.json(metro, { status: 201 }));
+    await openNew();
+    await userEvent.click(field("Monto"));
+    await userEvent.paste(text);
+    expect(field("Monto")).toHaveValue(amount);
+    await userEvent.clear(field("Monto"));
+    await userEvent.type(field("Monto"), text);
+    // Also with Enter, before the field is left.
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0].body).toMatchObject({
+      amount: Number(amount.replaceAll(".", "")),
+    });
+  });
+
+  it("drops the typed cents when the field is left", async () => {
+    await openNew();
+    await userEvent.type(field("Monto"), "12.990,50");
+    await userEvent.tab();
+    expect(field("Monto")).toHaveValue("12.990");
+  });
+
   it("is saved with what was typed, and the list has it", async () => {
     const sent = serveSaving(() => HttpResponse.json(metro, { status: 201 }));
     await openNew();

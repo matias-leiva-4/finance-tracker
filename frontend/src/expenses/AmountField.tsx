@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ComponentProps } from "react";
-import { editAmount, pastedAmount } from "./amount";
+import { editAmount, pastedAmount, withoutCents } from "./amount";
 
 type AmountFieldProps = Omit<
   ComponentProps<"input">,
@@ -34,13 +34,22 @@ export function AmountField({ value, onChange, ...input }: AmountFieldProps) {
       inputMode="numeric"
       autoComplete="off"
       value={value}
-      onChange={({ target, nativeEvent }) =>
-        change(
-          target.value,
-          target.selectionStart ?? target.value.length,
-          (nativeEvent as InputEvent).inputType === "deleteContentForward",
-        )
-      }
+      onChange={({ target, nativeEvent }) => {
+        const { inputType, data } = nativeEvent as InputEvent;
+        const cursor = target.selectionStart ?? target.value.length;
+        // Some keyboards write the cents after a dot. The field puts its own dots, so a typed one is a comma.
+        const typed =
+          data === "." && cursor === target.value.length
+            ? `${target.value.slice(0, -1)},`
+            : target.value;
+        change(typed, cursor, inputType === "deleteContentForward");
+      }}
+      onBlur={() => {
+        const pesos = withoutCents(value);
+        if (pesos !== value) {
+          onChange(pesos);
+        }
+      }}
       onPaste={(event) => {
         event.preventDefault();
         const { selectionStart, selectionEnd } = event.currentTarget;

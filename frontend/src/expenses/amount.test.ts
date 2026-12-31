@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { amountOf, editAmount, formatAmount, pastedAmount } from "./amount";
+import {
+  amountOf,
+  editAmount,
+  formatAmount,
+  pastedAmount,
+  withoutCents,
+} from "./amount";
 
 describe("an amount while it is typed", () => {
   // "|" is the cursor.
@@ -21,6 +27,33 @@ describe("an amount while it is typed", () => {
     expect(
       `${result.text.slice(0, result.cursor)}|${result.text.slice(result.cursor)}`,
     ).toBe(expected);
+  });
+
+  // Whole pesos: the comma is kept, with its cents, only to tell them from the amount.
+  it.each([
+    ["12.990,|", "12.990,|"],
+    ["12.990,5|", "12.990,5|"],
+    ["12.990,50|", "12.990,50|"],
+    ["1299|,50", "1.299|,50"],
+    ["12.990|50", "1.299.0|50"],
+    [",|", "|"],
+    ["12.990,,|", "12.990,|"],
+    // Three digits after it: it separated the thousands.
+    ["12,990|", "12.990|"],
+    ["1.250,000|", "1.250.000|"],
+  ])("with a comma, %s becomes %s", (typed, expected) => {
+    const cursor = typed.indexOf("|");
+    const result = editAmount(typed.replace("|", ""), cursor);
+    expect(
+      `${result.text.slice(0, result.cursor)}|${result.text.slice(result.cursor)}`,
+    ).toBe(expected);
+  });
+
+  it("never counts the cents", () => {
+    expect(amountOf("12.990,50")).toBe(12990);
+    expect(amountOf("12.990,")).toBe(12990);
+    expect(withoutCents("12.990,50")).toBe("12.990");
+    expect(withoutCents("12.990")).toBe("12.990");
   });
 
   it("steps over the separator when it is erased forwards", () => {
