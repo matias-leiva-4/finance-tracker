@@ -8,7 +8,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.5.0. Direction approved 2026-12-30; **the month as a ring of its categories, a navigation and lit borders** since the owner's decision of 2026-12-31 (§18) |
+| Version | 0.6.0. Direction approved 2026-12-30; **the month as a ring of its categories, a navigation and lit borders** since the owner's decision of 2026-12-31 (§18) |
 | Owner | Owner of the repository (directs); agents write (S7) |
 | Last reviewed | 2026-12-31 |
 | Applies to | web app (`frontend/`), later the Django login template (T6) |
@@ -306,6 +306,11 @@ Tone: direct, calm, "tú". Sentence case. Verb-first buttons.
 | Page titles | `Resumen · Finanzas`, `Gastos · Finanzas` |
 | Sheet title | `Por categoría` |
 | Null category | `Sin categoría` |
+| Days of the list | `Hoy`, `Ayer`, `Lunes 28`; in another month `Lunes 30 de noviembre`; in another year `Miércoles 31 de diciembre de 2025` |
+| Search | `Buscar comercio`, `Borrar búsqueda`; heard: `{n} gastos de «{texto}».` and `Hay más en días anteriores.` |
+| Older days | `Ver días anteriores`, `Cargando…`; `No pudimos cargar los días anteriores.` |
+| Empty list / no match | `Aún no tienes gastos.` / `No encontramos gastos de «{texto}».` |
+| Sign out failed | `No pudimos cerrar tu sesión. Intenta de nuevo.` |
 | Share (visible) | `{n} %`, or `<1 %` for a share that rounds to 0 |
 | Share (heard) | `{n} % del mes`, or `menos de 1 % del mes` |
 | Loading (visually hidden) | `Cargando tus gastos…` |
@@ -363,13 +368,14 @@ behind the glass at real data before trusting the effect. Open items: owner appr
 | 0.3.0 | 2026-12-30 | ink waves behind the login, and the contactless card after a successful login (T7, §15) |
 | 0.4.0 | 2026-12-31 | the total on a glass card; one frosted glass for everything; the login card stays and becomes the month's card (T11, §17) |
 | 0.5.0 | 2026-12-31 | the total inside a ring of the categories, icons, light on the glass's borders, the navigation and the page Gastos (§18) |
+| 0.6.0 | 2026-12-31 | the list of expenses with its search, signing out, and the login card that grows into the month (T5 and T8, §19) |
 
 ## 13. Review of record — the dashboard screen (T4, phase 7)
 
 > History. What it says about the frosted glass, its glow and the category bands was replaced by §14.
 
 Built in `frontend/src/dashboard/` and reviewed on 2026-12-30 from the review data mode
-(`VITE_DEMO=loaded|empty|error|loading`, development only; see `src/demo/demoFetch.ts`).
+(a development-only demo mode, removed since).
 
 | Gate | Grade | One line |
 |---|---|---|
@@ -528,11 +534,13 @@ a card, its waves light up one by one, a check appears, and that card gives way 
 | 0.40–0.72 | the three waves light up, 90 ms apart |
 | 0.46 | the card tilts back 14° |
 | 0.70–1.04 | the check grows, then its tick is drawn |
-| 1.12–1.56 | the card's texts and check fade while it goes to the month card's place, and it cross-fades into that card, the rest of the skeleton and the navigation; the browser goes to the dashboard |
-| 1.12–1.56 | when `next` leads somewhere else: the card leaves upwards |
+| 1.12–1.58 | the card goes up and grows into the month's card, one glass in the other's place |
+| 1.38–2.12 | the total appears, the ring draws itself once, then the categories and the navigation arrive (§19) |
+| 1.32–1.56 | without the month's data in time: the skeleton appears instead |
+| 1.12–1.56 | when `next` leads somewhere else, Gastos included: the card leaves upwards |
 
 **Rules**
-- Only after a login, never for a wrong password. Leaving is capped at 1.6 s after the server's answer, even if the
+- Only after a login, never for a wrong password. Leaving is capped at 2.4 s after the server's answer, even if the
   animation stalls, and the page is then put in its final state. `prefers-reduced-motion`, or no GSAP: straight to the dashboard.
 - Django decides the destination. The page follows Django's redirect and never reads its own `next`.
 - The card is the page's own glass in both modes. It names no bank or card
@@ -650,7 +658,7 @@ and that pair is checked by tokens.
 approved pictures. This reverses "no chart, no donut" (§1, §10): the ring does not compete with the total, it goes around it.
 
 **The login card** no longer *becomes* the month's card (§17): the new card has another shape, so the login card goes
-to its place and cross-fades into it. The end of that animation will be designed again.
+to its place and grows into it (§19).
 
 **The waves stay still** from page to page: the waterline counts from 56 px or lower, so the Mac's card, which stands
 higher beside the sidebar, does not move it.
@@ -693,3 +701,38 @@ difference, not the hue.
 
 **Not verified:** a real iPhone (the bar over Safari's own, the home indicator, the cost of the blur while scrolling)
 and a real screen reader.
+
+## 19. The list of expenses, signing out and the end of the login (T5 and T8 of expenses-ui, 2026-12-31)
+
+**The list.** One sheet of glass with every day in it. A day is a quiet line with its total; what separates two days
+is room, not a line. The badge has the glass's border, not a segment's colour: there is no ring here to match. The
+merchant takes one line and ends in an ellipsis; at 320 px and with large text the amount goes under it. Days and
+hours are Chile's, whatever the device says.
+
+**Older days** load with a button, not while scrolling: it works the same with a keyboard and a screen reader, and the
+end of the page can be reached. The focus goes to the first day that came. **The search** needs no button: it waits
+for a 300 ms pause, keeps the last results until the new ones arrive, and says how many it found.
+
+**Signing out** stands at the end of Resumen on the phone and at the bottom of the sidebar on the Mac. When a session
+ends, by this button or by itself, the page shows only its skeleton while the login comes, and forgets what it had
+loaded. A page that the back button brings back starts from nothing.
+
+**The end of the login.** The card *becomes* the month: 0.9 s from the check to the finished picture. The login asks
+for the month while the card plays. In time, it draws it (`src/frame/month.ts`, which `month.test.tsx` holds equal to
+React's) and hands it to the next page through this tab's storage; the first frame reads it once, deletes it and opens
+with the same picture, so the ring is never drawn twice. Late or failed, the skeleton holds and the dashboard loads, or
+says that it could not. Card and month card grow by `scale` only; the text appears when the scale is all but 1.
+
+**Contrast, worst rendered pixel** (as in §18, over the whole length of the list):
+
+| What | Dark | Light |
+|---|---|---|
+| Day | 4.61 | 7.86 |
+| Total of a day | 5.35 | 7.93 |
+| Merchant | 6.01 | 12.57 |
+| Category | 4.70 | 8.69 |
+| Amount | 4.69 | 7.83 |
+| Search placeholder | 7.79 | 11.04 |
+| Sign out (phone) | 11.16 | 8.63 |
+
+The category's caption is the secondary text with 15 % of the primary: alone it fell to 4.49 on the lightest wave.
