@@ -93,11 +93,28 @@ describe("vercel.json security headers", () => {
   it.each(["/", "/cualquier/ruta", "/assets/index.js"])(
     "adds them to web responses for %s",
     (path) => {
-      expect(headersFor("web", path)).toEqual(expected);
+      expect(headersFor("web", path)).toMatchObject(expected);
     },
   );
 
   it("leaves Django's responses to Django", () => {
     expect(config.services.django.headers).toBeUndefined();
   });
+});
+
+describe("vercel.json caching", () => {
+  // Vite puts a hash of the content in these names, so a file never changes under the same URL.
+  it("lets browsers keep the hashed files for a year without asking again", () => {
+    expect(headersFor("web", "/assets/index-CJG_z81G.js")).toHaveProperty(
+      "Cache-Control",
+      "public, max-age=31536000, immutable",
+    );
+  });
+
+  it.each(["/", "/index.html", "/cualquier/ruta", "/assets", "/mis/assets/a"])(
+    "leaves %s to Vercel's default, which asks every time",
+    (path) => {
+      expect(headersFor("web", path)).not.toHaveProperty("Cache-Control");
+    },
+  );
 });
