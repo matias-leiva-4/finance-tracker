@@ -16,18 +16,22 @@ Including another URLconf
 """
 
 from django.contrib import admin
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import include, path
 
 from expenses.forms import LoginForm
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    # Listed before django.contrib.auth.urls so it wins for /accounts/login/.
+    # Listed before django.contrib.auth.urls so that these two win over its own.
     path(
         "accounts/login/",
         LoginView.as_view(authentication_form=LoginForm),
         name="login",
+    ),
+    # Here and not in LOGOUT_REDIRECT_URL, which would change the admin's logout too.
+    path(
+        "accounts/logout/", LogoutView.as_view(next_page="login"), name="logout"
     ),
     path("accounts/", include("django.contrib.auth.urls")),
     path("api/", include("expenses.urls")),
