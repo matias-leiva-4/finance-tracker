@@ -5,7 +5,7 @@
 import { routes, type Route } from "../navigation/routes";
 import { navigationIcons } from "./navigationIcons";
 
-const iconHtml = (path: string) =>
+export const iconHtml = (path: string) =>
   `<svg class="frame-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${path}"></path></svg>`;
 
 const labelHtml = (label: string) =>

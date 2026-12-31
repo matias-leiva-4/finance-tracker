@@ -2,6 +2,9 @@
  * The dashboard's loading skeleton, as plain HTML: the first frame of index.html, React and Django's login page
  * all show it, and only one of them is React. Its look is in frame.css, with the real screen's own boxes.
  */
+import { routes } from "../navigation/routes";
+import { iconHtml } from "./navigation";
+import { navigationIcons } from "./navigationIcons";
 import { RING_BOX, RING_RADIUS } from "./ringShape";
 
 const ROWS = 3;
@@ -50,3 +53,22 @@ export function skeletonHtml(month: string): string {
     "</div></div>"
   );
 }
+
+/** One day of the list of expenses. */
+const DAY =
+  '<p class="frame-day"><span class="skeleton-day"></span><span class="skeleton-day"></span></p>';
+
+/** What fills the sheet of Gastos while the list loads. */
+export const expenseRowsSkeletonHtml = () =>
+  `<div data-skeleton="" class="skeleton-rows" aria-hidden="true" style="--skeleton-clock:${skeletonClock()}">` +
+  `${DAY}${ROW.repeat(2)}${DAY}${ROW.repeat(3)}</div>`;
+
+const searchLabel = "Buscar comercio";
+
+/** The page Gastos while its list loads, as ExpensesScreen.tsx draws it. */
+export const expensesSkeletonHtml = () =>
+  `<h1 class="frame-page-title" data-frame="hero">${routes.expenses.name}</h1>` +
+  `<form role="search" class="frame-search frame-glass" data-frame="search">${iconHtml(navigationIcons.search)}` +
+  `<input type="search" class="frame-search-input" aria-label="${searchLabel}" placeholder="${searchLabel}" ` +
+  'autocomplete="off" enterkeyhint="search" value=""></form>' +
+  `<div class="frame-sheet frame-glass" data-frame="sheet"><div>${expenseRowsSkeletonHtml()}</div></div>`;

@@ -2,7 +2,7 @@
  * The dashboard's skeleton for Django's login page, with its navigation: the login card gives way to it.
  * `npm run sync:login` bundles this file into expenses/static/expenses/skeleton.js.
  */
-import { monthName } from "../dashboard/monthName";
+import { monthName } from "../format/chileTime";
 import { navigationHtml } from "./navigation";
 import { isSidebarCollapsed, setSidebarCollapsed } from "./sidebar";
 import { skeletonHtml } from "./skeleton";

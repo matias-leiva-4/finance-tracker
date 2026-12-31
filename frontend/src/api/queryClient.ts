@@ -1,5 +1,5 @@
 import { QueryClient, type QueryClientConfig } from "@tanstack/react-query";
-import { ApiError, TimeLimitError } from "./client";
+import { ApiError, TimeLimitError } from "./errors";
 
 const MAX_RETRIES = 3;
 

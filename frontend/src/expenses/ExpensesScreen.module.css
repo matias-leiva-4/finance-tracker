@@ -1,0 +1,17 @@
+.empty {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--typography-body-family);
+  font-size: var(--typography-body-size);
+  line-height: var(--typography-body-lh);
+  color: var(--color-text-secondary);
+}
+
+.older {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block-start: var(--space-3);
+  text-align: center;
+}

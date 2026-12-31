@@ -1,18 +1,17 @@
 /*
- * The very first frame: the ink waves, the navigation and the loading skeleton (or the title of Gastos), before
- * React has loaded. vite.config.ts bundles
- * this file into a small inline script at the end of index.html's body (production build only). It draws inside
+ * The very first frame: the ink waves, the navigation and the loading skeleton of the page, before React
+ * has loaded. vite.config.ts bundles this file into a small inline script at the end of index.html's body (production build only). It draws inside
  * #root, so React's first commit replaces it with the same picture in the same place. If React never comes, it
  * says so and offers to load the page again.
  */
-import { monthName } from "../dashboard/monthName";
+import { monthName } from "../format/chileTime";
 import { inkWaves } from "../glass/inkWaves";
 import { measureScene } from "../glass/measureScene";
 import { routeAt, routes, titleOf } from "../navigation/routes";
 import { loadErrorText } from "./loadErrorText";
 import { navigationHtml } from "./navigation";
 import { isSidebarCollapsed, setSidebarCollapsed } from "./sidebar";
-import { errorCardHtml, skeletonHtml } from "./skeleton";
+import { errorCardHtml, expensesSkeletonHtml, skeletonHtml } from "./skeleton";
 
 /** A slow phone network needs under 2 s. A script that still arrives after this takes the page over anyway. */
 const LIMIT_MS = 15_000;
@@ -24,7 +23,7 @@ const route = routeAt(window.location.pathname);
 const isSummary = route === "summary";
 const expensesHead = `<h1 class="frame-page-title" data-frame="hero">${routes.expenses.name}</h1>`;
 
-/** The navigation over `content`. Its links are links; only the sidebar's button needs a hand. */
+/** The navigation over `content`. Its links are links; only its buttons need a hand. */
 function show(content: string) {
   let isCollapsed = isSidebarCollapsed();
   setSidebarCollapsed(isCollapsed);
@@ -72,10 +71,10 @@ function showError() {
       (isSummary ? errorCardHtml(month) : expensesHead) +
       '<div class="load-error"><div role="alert" class="load-error-message">' +
       `<${heading} class="load-error-title">${title}</${heading}><p class="load-error-body">${body}</p></div>` +
-      `<button type="button" class="load-error-retry">${retry}</button></div></main>`,
+      `<button type="button" class="frame-button">${retry}</button></div></main>`,
   );
   page
-    .querySelector(".load-error-retry")!
+    .querySelector(".frame-button")!
     .addEventListener("click", () => window.location.reload());
 }
 
@@ -107,7 +106,7 @@ document.getElementById("root")!.replaceChildren(page);
 show(
   isSummary
     ? skeletonHtml(month)
-    : `<main class="frame-screen">${expensesHead}</main>`,
+    : `<main class="frame-screen">${expensesSkeletonHtml()}</main>`,
 );
 // A script that fails to load tells nobody but itself, so listen on the way down.
 window.addEventListener("error", onError, true);

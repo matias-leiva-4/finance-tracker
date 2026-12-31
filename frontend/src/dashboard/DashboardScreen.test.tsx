@@ -8,7 +8,6 @@ import userEvent from "@testing-library/user-event";
 import { delay } from "msw";
 import { http, HttpResponse } from "msw/http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { navigateTo, stopNavigation } from "../api/navigation";
 import { createQueryClient } from "../api/queryClient";
 import { dashboardSummaryKey } from "../api/useDashboardSummary";
 import { categoryIcons } from "../icons/categoryIcons";
@@ -23,19 +22,12 @@ import {
 } from "../test/server";
 import { DashboardScreen } from "./DashboardScreen";
 
-vi.mock("../api/navigation", () => ({
-  navigateTo: vi.fn(),
-  stopNavigation: vi.fn(),
-}));
-
 const anyAmount = /\$\s?\d/;
 const skeleton = () => document.querySelector("[data-skeleton]");
 
 // Reset focus and network before rendering: resetting them after a test would refetch the previous
 // screen before cleanup unmounts it, and that request would land in the next test.
 beforeEach(() => {
-  vi.mocked(navigateTo).mockClear();
-  vi.mocked(stopNavigation).mockClear();
   onlineManager.setOnline(true);
   focusManager.setFocused(undefined);
 });
@@ -165,7 +157,6 @@ describe("DashboardScreen", () => {
 
     expect(await screen.findByText("$13.480")).toBeInTheDocument();
     expect(calls.count).toBe(1);
-    expect(stopNavigation).not.toHaveBeenCalled();
   });
 
   it("shows the skeleton while loading, and says so once to a screen reader", () => {
@@ -413,42 +404,6 @@ describe("DashboardScreen", () => {
 
     act(() => onlineManager.setOnline(true));
     expect(await screen.findByText("$13.480")).toBeInTheDocument();
-  });
-
-  it("stays in the loading state on 403 until the browser leaves, redirecting once", async () => {
-    const calls = serveDashboard(403, { detail: "Forbidden" });
-
-    renderWithClient(<DashboardScreen />);
-
-    await waitFor(() => expect(navigateTo).toHaveBeenCalledTimes(1));
-    // Let the query settle into its error, which must not reach the screen.
-    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
-    expect(
-      screen.queryByText("No pudimos cargar tus gastos"),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole("main")).toHaveAttribute("aria-busy", "true");
-    expect(skeleton()).toBeInTheDocument();
-    expect(navigateTo).toHaveBeenCalledWith("/accounts/login/?next=/");
-    expect(navigateTo).toHaveBeenCalledTimes(1);
-    expect(calls.count).toBe(1);
-  });
-
-  it("offers a way out when the browser never leaves for the login page", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    serveDashboard(403, { detail: "Forbidden" });
-    renderWithClient(<DashboardScreen />);
-    await waitFor(() => expect(navigateTo).toHaveBeenCalledTimes(1));
-
-    await act(() => vi.advanceTimersByTimeAsync(14_000));
-    expect(skeleton()).toBeInTheDocument();
-    await act(() => vi.advanceTimersByTimeAsync(1_100));
-
-    expect(skeleton()).not.toBeInTheDocument();
-    // Until then the login page may still arrive. After it, WebKit would refuse the new request.
-    expect(stopNavigation).not.toHaveBeenCalled();
-    act(() => screen.getByRole("button", { name: "Reintentar" }).click());
-    expect(stopNavigation).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(navigateTo).toHaveBeenCalledTimes(2));
   });
 
   describe("when the server stops answering", () => {

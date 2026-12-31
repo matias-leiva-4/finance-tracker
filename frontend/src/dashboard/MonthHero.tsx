@@ -1,15 +1,11 @@
 import { formatCLP } from "../format/formatCLP";
+import { formatCount } from "../format/formatCount";
 import styles from "./MonthHero.module.css";
 import { MonthRing } from "./MonthRing";
 import type { Segment } from "./ring";
 
 /** Nine characters and up ("$1.250.000") take the smaller numeral so the number never wraps. */
 const LONG_NUMERAL_LENGTH = 9;
-
-const countFormatter = new Intl.NumberFormat("es-CL");
-
-const formatCount = (count: number) =>
-  `${countFormatter.format(count)} ${count === 1 ? "gasto" : "gastos"}`;
 
 type MonthHeroProps = {
   month: string;

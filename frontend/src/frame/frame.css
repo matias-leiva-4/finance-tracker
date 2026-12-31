@@ -46,6 +46,91 @@
   color: var(--color-text-primary);
 }
 
+/* The search of Gastos: a line of the glass. */
+.frame-search.frame-glass {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: var(--size-control-lg);
+  padding-block: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+}
+
+.frame-search-input {
+  flex: 1;
+  align-self: stretch;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: none;
+  color: var(--color-text-primary);
+  font-family: var(--typography-body-family);
+  /* 17 px: under 16 px, Safari on the iPhone zooms into the field. */
+  font-size: var(--typography-body-size);
+  line-height: var(--typography-body-lh);
+  text-overflow: ellipsis;
+}
+
+.frame-search-input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+/* The whole line is the field for the eyes, so the ring goes around it. */
+.frame-search-input:focus {
+  outline: none;
+}
+
+.frame-search:has(.frame-search-input:focus) {
+  outline: calc(var(--border-width-hairline) * 2) solid var(--color-focus);
+  outline-offset: var(--space-1);
+}
+
+/* It has a button of its own, with a name. */
+.frame-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.frame-search-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--size-target-min);
+  block-size: var(--size-target-min);
+  /* Its icon ends where the glass's padding does. */
+  margin-inline-end: calc((var(--size-icon-sm) - var(--size-target-min)) / 2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.frame-search-clear .frame-icon {
+  inline-size: var(--size-icon-sm);
+  block-size: var(--size-icon-sm);
+}
+
+/* A day of the list of expenses, with its total. */
+.frame-day {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin: 0 0 var(--space-3);
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--typography-caption-lh);
+  color: var(--color-text-secondary);
+}
+
 .frame-backdrop {
   position: absolute;
   inset: 0;
@@ -642,7 +727,8 @@
   stroke: var(--skeleton-bg);
 }
 
-.skeleton .frame-badge,
+[data-skeleton] .frame-badge,
+.skeleton-day,
 .skeleton-total,
 .skeleton-count::before,
 .skeleton-name::before,
@@ -652,6 +738,7 @@
 }
 
 .skeleton-total,
+.skeleton-day,
 .skeleton-count::before,
 .skeleton-name::before,
 .skeleton-amount::before {
@@ -708,13 +795,33 @@
   inline-size: 6.5em;
 }
 
+/* Two of them in the line of a day. */
+.skeleton-day {
+  inline-size: 4.25em;
+  block-size: 1em;
+  margin-block: calc((var(--typography-caption-lh) - 1) * 0.5em);
+}
+
+.skeleton-rows .frame-day:not(:first-child) {
+  margin-block-start: var(--space-6);
+}
+
+/* A merchant over its category. */
+.skeleton-rows .frame-row-text {
+  min-block-size: calc(
+    var(--typography-body-size) * var(--typography-body-lh) +
+      var(--typography-caption-size) * var(--typography-caption-lh)
+  );
+}
+
 /* A soft breath. Every page sets its phase from the clock (skeleton.ts), so it carries on from one to the next. */
 @media (prefers-reduced-motion: no-preference) {
   .skeleton-total,
   .skeleton-count,
   .skeleton-name,
   .skeleton-amount,
-  .skeleton .frame-badge,
+  .skeleton-day,
+  [data-skeleton] .frame-badge,
   .skeleton .frame-ring-track {
     animation: skeleton-pulse var(--duration-pulse) ease-in-out infinite;
     animation-delay: var(--skeleton-clock);

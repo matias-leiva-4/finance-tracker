@@ -15,6 +15,8 @@ const styles = {
   "login.css": login,
   "MonthHero.module.css": read("../dashboard/MonthHero.module.css"),
   "CategorySheet.module.css": read("../dashboard/CategorySheet.module.css"),
+  "ExpenseDays.module.css": read("../expenses/ExpenseDays.module.css"),
+  "ExpensesScreen.module.css": read("../expenses/ExpensesScreen.module.css"),
 };
 const everything = Object.values(styles).join("\n");
 
@@ -70,6 +72,8 @@ describe("the one glass", () => {
         "frame.css",
         "MonthHero.module.css",
         "CategorySheet.module.css",
+        "ExpenseDays.module.css",
+        "ExpensesScreen.module.css",
       ] as const) {
         expect(styles[name]).not.toContain(variable);
       }

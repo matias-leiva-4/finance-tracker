@@ -32,7 +32,7 @@
   color: var(--color-text-secondary);
 }
 
-.load-error-retry {
+.frame-button {
   min-width: var(--size-target-min);
   min-height: var(--button-hairline-height);
   padding-inline: var(--space-7);
@@ -55,17 +55,17 @@
 }
 
 @media (hover: hover) {
-  .load-error-retry:hover {
+  .frame-button:hover {
     background: var(--color-action-secondary);
   }
 }
 
-.load-error-retry:active {
+.frame-button:active {
   transform: scale(0.97);
   background: var(--button-hairline-bg-pressed);
 }
 
-.load-error-retry[aria-disabled="true"] {
+.frame-button[aria-disabled="true"] {
   cursor: progress;
 }
 
@@ -75,7 +75,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .load-error-retry {
+  .frame-button {
     transition: none;
   }
 }

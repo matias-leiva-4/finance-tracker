@@ -1,17 +1,16 @@
 import { useId } from "react";
-import type { CategoryTotal } from "../api/pendingFields";
+import type { components } from "../api/schema";
 import { formatCLP } from "../format/formatCLP";
 import { CategoryIcon } from "../icons/CategoryIcon";
 import styles from "./CategorySheet.module.css";
 import type { Tone } from "./ring";
+import { UNCATEGORIZED } from "./uncategorized";
 import { formatShare, shareOfMonth, spokenShare } from "./shareOfMonth";
-
-const UNCATEGORIZED = "Sin categoría";
 
 type CategorySheetProps = {
   month: string;
   monthTotal: number;
-  categoryTotals: readonly CategoryTotal[];
+  categoryTotals: readonly components["schemas"]["CategoryTotal"][];
   /** The colour of each row's segment in the ring. */
   tones: readonly Tone[];
 };

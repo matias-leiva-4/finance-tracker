@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { navigationHtml } from "./navigation";
-import { skeletonHtml } from "./skeleton";
+import { expensesSkeletonHtml, skeletonHtml } from "./skeleton";
 
 const root = () => document.getElementById("root")!;
 const skeleton = () => root().querySelector("[data-skeleton]");
@@ -80,7 +80,11 @@ describe("the first frame, before React", () => {
 
     expect(document.title).toBe("Gastos · Finanzas");
     expect(root().querySelector("h1")).toHaveTextContent("Gastos");
-    expect(skeleton()).toBeNull();
+    const main = document.createElement("div");
+    main.innerHTML = expensesSkeletonHtml();
+    expect(skeleton()?.parentElement?.closest("main")?.innerHTML).toBe(
+      main.innerHTML,
+    );
     expect(root().querySelector("nav [aria-current]")).toHaveTextContent(
       "Gastos",
     );
@@ -117,7 +121,7 @@ describe("the first frame, before React", () => {
     );
     const reload = vi.fn<(error: Error) => void>();
     jsdom.virtualConsole.on("jsdomError", reload);
-    const button = root().querySelector<HTMLElement>(".load-error-retry")!;
+    const button = root().querySelector<HTMLElement>(".frame-button")!;
     expect(button).toHaveTextContent("Reintentar");
     button.click();
     // jsdom cannot navigate: it reports the attempt as an error instead.
