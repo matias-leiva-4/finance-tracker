@@ -6,10 +6,16 @@ import { navigateTo, stopNavigation } from "./api/navigation";
 import { startAgain } from "./api/session";
 import {
   dashboardSummaryFixture,
+  emptyMonthFixture,
+  expenseOn,
+  LOGOUT_URL,
   pageOf,
+  server,
   serveDashboard,
   serveExpenses,
 } from "./test/server";
+import { mockMatchMedia, prefersReducedMotion } from "./test/matchMedia";
+import { http, HttpResponse } from "msw/http";
 import { renderWithClient } from "./test/renderWithClient";
 import App from "./App";
 
@@ -172,5 +178,98 @@ describe("the back button", () => {
     expect(document.body).not.toHaveTextContent(/\$\d/);
     await waitFor(() => expect(navigateTo).toHaveBeenCalledTimes(1));
     expect(calls.count).toBe(1);
+  });
+});
+
+describe("signing out", () => {
+  // The button of Resumen comes in with the rows: here it is there at once.
+  beforeEach(() => {
+    mockMatchMedia(prefersReducedMotion);
+  });
+
+  const buttons = () =>
+    screen.getAllByRole("button", { name: "Cerrar sesión" });
+
+  /** Serves the logout like Django: only with the token of its cookie. */
+  function serveLogout(answer: () => Response | Promise<Response>) {
+    const tokens: (string | null)[] = [];
+    document.cookie = "csrftoken=token-1";
+    server.use(
+      http.post(LOGOUT_URL, ({ request }) => {
+        tokens.push(request.headers.get("X-CSRFToken"));
+        return answer();
+      }),
+    );
+    return tokens;
+  }
+
+  it("is in the sidebar, and at the end of Resumen for the phone", async () => {
+    serveDashboard(200, dashboardSummaryFixture);
+    renderWithClient(<App />);
+    // Nothing below the skeleton: it would move when the data arrives.
+    expect(buttons()).toHaveLength(1);
+    await screen.findByText("$13.480");
+
+    await waitFor(() => expect(buttons()).toHaveLength(2));
+    const [inSidebar, atTheEnd] = buttons();
+    expect(inSidebar.closest("nav")).not.toBeNull();
+    expect(screen.getByRole("main").lastElementChild).toBe(atTheEnd);
+    await userEvent.click(link("Gastos"));
+    expect(buttons()).toHaveLength(1);
+  });
+
+  it("posts with the token, clears the page and goes to the login", async () => {
+    serveDashboard(200, dashboardSummaryFixture);
+    const tokens = serveLogout(() => new HttpResponse("<form></form>"));
+    renderWithClient(<App />);
+    await screen.findByText("$13.480");
+
+    await waitFor(() => expect(buttons()).toHaveLength(2));
+    await userEvent.click(buttons()[1]);
+
+    await waitFor(() =>
+      expect(navigateTo).toHaveBeenCalledWith("/accounts/login/"),
+    );
+    expect(tokens).toEqual(["token-1"]);
+    expect(document.body).not.toHaveTextContent(/\$\d/);
+  });
+
+  it("sends one request for two presses", async () => {
+    serveDashboard(200, emptyMonthFixture);
+    let answer = () => {};
+    const tokens = serveLogout(
+      () =>
+        new Promise((resolve) => {
+          answer = () => resolve(new HttpResponse());
+        }),
+    );
+    renderWithClient(<App />);
+    await screen.findByText("$0");
+
+    await userEvent.dblClick(buttons()[0]);
+
+    await waitFor(() => expect(tokens).toHaveLength(1));
+    answer();
+    await waitFor(() => expect(navigateTo).toHaveBeenCalledTimes(1));
+    expect(tokens).toHaveLength(1);
+  });
+
+  it.each([
+    ["refuses", () => new HttpResponse(null, { status: 403 })],
+    ["does not answer", () => HttpResponse.error()],
+  ])("stays and says so when the server %s", async (_, answer) => {
+    serveExpenses(() => pageOf([expenseOn("2026-12-31", "Metro", 6490)]));
+    window.history.replaceState(null, "", "/gastos");
+    serveLogout(answer);
+    renderWithClient(<App />);
+    await screen.findByText("Metro");
+
+    await userEvent.click(buttons()[0]);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No pudimos cerrar tu sesión. Intenta de nuevo.",
+    );
+    expect(navigateTo).not.toHaveBeenCalled();
+    expect(screen.getByText("Metro")).toBeInTheDocument();
   });
 });

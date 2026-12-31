@@ -1,6 +1,7 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
-import { startAgain, useSession } from "./api/session";
+import { leaveSignedOut, startAgain, useSession } from "./api/session";
+import { signOut } from "./api/signOut";
 import { DashboardScreen } from "./dashboard/DashboardScreen";
 import { ExpensesScreen } from "./expenses/ExpensesScreen";
 import { InkBackdrop } from "./glass/InkBackdrop";
@@ -9,6 +10,7 @@ import { LeavingScreen } from "./LeavingScreen";
 import { Navigation } from "./navigation/Navigation";
 import { titleOf } from "./navigation/routes";
 import { useRoute } from "./navigation/useRoute";
+import { Notice } from "./notices/Notice";
 
 /** What never changes from page to page: the waves, the navigation and the session. */
 export default function App() {
@@ -18,6 +20,10 @@ export default function App() {
   const scene = useInkScene(pageRef);
   const queryClient = useQueryClient();
   const { state, visit } = useSession();
+  const signingOut = useMutation({
+    mutationFn: signOut,
+    onSuccess: leaveSignedOut,
+  });
 
   useEffect(() => {
     document.title = titleOf(route);
@@ -47,10 +53,12 @@ export default function App() {
     return () => window.removeEventListener("pageshow", onShow);
   }, [queryClient]);
 
+  const onSignOut = () => signingOut.mutate();
+
   return (
     <div ref={pageRef} className="frame-page">
       <InkBackdrop scene={scene} />
-      <Navigation route={route} />
+      <Navigation route={route} onSignOut={onSignOut} />
       {state !== "open" ? (
         <LeavingScreen
           route={route}
@@ -58,9 +66,14 @@ export default function App() {
           onRetry={startAgain}
         />
       ) : route === "summary" ? (
-        <DashboardScreen key={visit} />
+        <DashboardScreen key={visit} onSignOut={onSignOut} />
       ) : (
         <ExpensesScreen key={visit} />
+      )}
+      {signingOut.isError && (
+        <Notice onEnd={signingOut.reset}>
+          No pudimos cerrar tu sesión. Intenta de nuevo.
+        </Notice>
       )}
     </div>
   );

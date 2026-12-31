@@ -108,7 +108,9 @@ describe("the navigation", () => {
       if (collapsed) {
         localStorage.setItem("finanzas:sidebar", "collapsed");
       }
-      const { container } = render(<Navigation route={route} />);
+      const { container } = render(
+        <Navigation route={route} onSignOut={() => {}} />,
+      );
       const plain = document.createElement("div");
       plain.innerHTML = navigationHtml(route, collapsed);
       expect(container.innerHTML).toBe(plain.innerHTML);

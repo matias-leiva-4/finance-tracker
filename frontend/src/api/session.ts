@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { routeAt, routes } from "../navigation/routes";
 import { navigateTo, stopNavigation } from "./navigation";
-
-const LOGIN_PATH = "/accounts/login/";
+import { LOGIN_PATH } from "./signOut";
 
 /** A page still here this long after it was sent to the login has lost its way out. */
 const LEAVING_MS = 15_000;
@@ -41,6 +40,9 @@ export function leaveForLogin(): void {
   const { path } = routes[routeAt(window.location.pathname)];
   leaveTo(`${LOGIN_PATH}?next=${path}`);
 }
+
+/** The person signed out: to the login, which will open the app from its start. */
+export const leaveSignedOut = () => leaveTo(LOGIN_PATH);
 
 /** Starts again on this page. If there is no session, the first request says so. */
 export function startAgain(): void {

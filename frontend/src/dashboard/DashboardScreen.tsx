@@ -1,6 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import { useDashboardSummary } from "../api/useDashboardSummary";
 import { DashboardSkeleton } from "../frame/DashboardSkeleton";
+import { navigationIcons } from "../frame/navigationIcons";
+import { LineIcon } from "../icons/LineIcon";
 import { routes } from "../navigation/routes";
 import { CategorySheet } from "./CategorySheet";
 import { LoadError } from "./LoadError";
@@ -10,7 +12,7 @@ import { ringOf } from "./ring";
 import { useEntrance } from "./useEntrance";
 
 /** "Cuánto gasté este mes": the month total in the ring of its categories, the breakdown on a sheet of the same glass. */
-export function DashboardScreen() {
+export function DashboardScreen({ onSignOut }: { onSignOut?: () => void }) {
   const { data, dataUpdatedAt, errorUpdatedAt, fetchStatus, isError, refetch } =
     useDashboardSummary();
   const viewRef = useRef<HTMLDivElement>(null);
@@ -75,6 +77,17 @@ export function DashboardScreen() {
               tones={ring.tones}
             />
           </>
+        )}
+        {view !== "loading" && onSignOut && (
+          <button
+            type="button"
+            className="frame-sign-out"
+            data-enter="row"
+            onClick={onSignOut}
+          >
+            <LineIcon path={navigationIcons.signOut} />
+            Cerrar sesión
+          </button>
         )}
       </main>
       {(view === "loading" || isSkeletonLeaving) && (

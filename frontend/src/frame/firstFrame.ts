@@ -4,6 +4,7 @@
  * #root, so React's first commit replaces it with the same picture in the same place. If React never comes, it
  * says so and offers to load the page again.
  */
+import { LOGIN_PATH, signOut } from "../api/signOut";
 import { monthName } from "../format/chileTime";
 import { inkWaves } from "../glass/inkWaves";
 import { measureScene } from "../glass/measureScene";
@@ -33,6 +34,12 @@ function show(content: string) {
     isCollapsed = !isCollapsed;
     setSidebarCollapsed(isCollapsed);
     toggle.setAttribute("aria-expanded", String(!isCollapsed));
+  });
+  page.querySelector(".frame-nav-out")!.addEventListener("click", () => {
+    signOut().then(
+      () => window.location.assign(LOGIN_PATH),
+      () => {},
+    );
   });
   draw();
 }

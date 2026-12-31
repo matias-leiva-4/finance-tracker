@@ -9,6 +9,7 @@ export type ExpensePage = Schemas["ExpensePage"];
 
 export const DASHBOARD_URL = "/api/dashboard/";
 export const EXPENSES_URL = "/api/expenses/";
+export const LOGOUT_URL = "/accounts/logout/";
 
 export const dashboardSummaryFixture: DashboardSummary = {
   month_total: 13480,

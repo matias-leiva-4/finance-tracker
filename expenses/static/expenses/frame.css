@@ -131,6 +131,33 @@
   color: var(--color-text-secondary);
 }
 
+/* The end of Resumen on the phone; the Mac has it in the sidebar. */
+.frame-sign-out {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-3);
+  min-block-size: var(--size-target-min);
+  margin-block-start: var(--space-3);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text-secondary);
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--typography-caption-weight);
+  line-height: var(--typography-caption-lh);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.frame-sign-out .frame-icon {
+  inline-size: var(--size-icon-sm);
+  block-size: var(--size-icon-sm);
+}
+
 .frame-backdrop {
   position: absolute;
   inset: 0;
@@ -331,6 +358,10 @@
   .frame-page,
   .skeleton {
     padding-inline-start: var(--nav-room);
+  }
+
+  .frame-sign-out {
+    display: none;
   }
 
   .frame-screen {

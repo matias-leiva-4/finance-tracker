@@ -22,6 +22,8 @@ export function createQueryClient(overrides: QueryDefaults = {}): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: { retry: shouldRetry, ...overrides },
+      // Without a connection it fails and says so, instead of waiting for one without a word.
+      mutations: { networkMode: "always" },
     },
   });
 }
