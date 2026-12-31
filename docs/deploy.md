@@ -72,7 +72,13 @@ Open the preview URL in a browser that is logged in to Vercel, but **not** logge
 
   A React page on any of them means the rewrite sources stopped matching.
 - [ ] **`/admin/`** shows the Django admin login **with its CSS**. The CSS proves `/static/` reaches Django's collected files.
-- [ ] **`/accounts/login/`** shows the Django login page. Log in.
+- [ ] **`/accounts/login/`** shows the Django login page. Its response carries `Cross-Origin-Opener-Policy: same-origin`.
+- [ ] **Login files**: in the Network tab, every `/static/expenses/*` file returns **200**, and the scripts arrive as JavaScript.
+- [ ] **A wrong password** shows the message without reloading the page.
+- [ ] **A correct login** plays the card and lands on `/`.
+- [ ] **JavaScript off**: the login still works. `/` then shows "Activa JavaScript para ver tus gastos del mes."
+- [ ] **`/assets/*`** responses can be cached (`Cache-Control`). The login preloads these files; without caching they download twice.
+- [ ] **On an iPhone**: the password is offered for saving and filled in, the keyboard does not cover the card, and the back gesture returns to a clean form.
 - [ ] After login you land on **`/`**, which is `LOGIN_REDIRECT_URL`. The React app loads the dashboard without redirecting you back to the login page.
 - [ ] **`/api/dashboard/`** now returns **200** with JSON.
 - [ ] **Shortcut POST, against the preview URL only.** Never send test expenses to production. The preview writes to its own Neon branch.

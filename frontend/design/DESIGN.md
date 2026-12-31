@@ -181,7 +181,8 @@ case everywhere; es-CL month names are lowercase (`diciembre`).
 ## 4. Spacing, sizing, layout
 
 - Base unit 4 px on an 8 pt rhythm: `space.1–11` = 2, 4, 8, 12, 16, 20, 24, 32, 40, 56, 72.
-- Page margin `space.margin.page` = `clamp(1rem, 5.3vw, 1.5rem)` (20 px on a 375–390 pt iPhone).
+- Page margin `space.margin.page` = `min(5.3vw, 1.5rem)` (20 px on a 375–390 pt iPhone). It does not grow with
+  the text size: large text needs that room.
 - One column, max `size.content.max` = 34rem, centred on the Mac.
 - Radius: `radius.sheet` 30 px (concentric with the iPhone corner), `radius.control` capsule, `radius.meter` capsule, `radius.skeleton` 10 px. Rows have no radius: they are divided, not boxed.
 - Control height 50 px (iOS large button); targets ≥ 44 px.
@@ -206,7 +207,7 @@ case everywhere; es-CL month names are lowercase (`diciembre`).
 
 | State | Hero | Sheet |
 |---|---|---|
-| Loading | label shown; a `skeleton` block the height of the numeral, 60 % wide | title + 3 skeleton rows; no shimmer; `aria-busy="true"` and visually hidden "Cargando tus gastos…" |
+| Loading | label shown; a `skeleton` block the height of the numeral, 60 % wide | title + 3 skeleton rows (§16); a soft opacity pulse, none under reduced motion; `aria-busy="true"` and visually hidden "Cargando tus gastos…" |
 | Loaded | label + total | rows on the clear sheet |
 | Empty month (`month_total: 0`, no rows) | label + `$0` (the true value) | body text: "Aún no tienes gastos en diciembre." |
 | Error | label hidden; in its place `title` "No pudimos cargar tus gastos", `body` "Revisa tu conexión e intenta de nuevo.", hairline button "Reintentar" | not rendered — never a fake `$0` |
@@ -221,8 +222,13 @@ case everywhere; es-CL month names are lowercase (`diciembre`).
 | `duration.sheet` | 560 ms | sheet entrance |
 | `duration.numeral` | 720 ms | number entrance |
 | `duration.stagger` | 40 ms | rows, meters |
+| `duration.pulse` | 1600 ms | one breath of the skeleton |
 | `ease.enter` | `cubic-bezier(0.16, 1, 0.3, 1)` | entrances (GSAP `expo.out`) |
 | `ease.press` | `cubic-bezier(0.3, 0, 0.2, 1)` | press |
+
+**The loading skeleton gives way to the data** (T9, `motion.ts`): the new sheet fades in over the old one (0–0.16 s),
+the skeleton then fades out (0.08–0.32 s), the number rises from 0 s, the rows from 0.12 s and the meters from 0.18 s.
+The plan below is the original one; `motion.ts` holds the current times.
 
 **The one orchestrated entrance (plan for T4, `gsap-react`):**
 
@@ -523,9 +529,8 @@ a card, its waves light up one by one, a check appears, and the card leaves upwa
 - The login sheet stays **solid**. "Finanzas" (`text.tertiary`) and the heading stand above the waves' crests.
 - **One source for the waves:** `frontend/src/glass/inkWaves.ts`. `npm run sync:login` writes Django's copy, and GSAP's
   and Bebas Neue's; `frontend/deploy/loginAssets.test.ts` fails when a copy is out of date. The waterline comes from
-  the same type and spacing tokens as the hero. If the hero's **structure** changes, change it in `login.css` and
-  `firstInk.ts` too: no committed test covers that.
-- **The first frame already has the waves.** `src/glass/firstInk.ts` is bundled into a small inline script in the
+  `--hero-height` in `src/frame/frame.css`, which both pages load; the same test covers that file.
+- **The first frame already has the waves.** `src/frame/firstFrame.ts` is bundled into a small inline script in the
   built `index.html`; React replaces its drawing. A future Content-Security-Policy must allow it (hash).
 
 **Copy added:** `Verificando…` while the server answers; `No pudimos iniciar sesión. Intenta de nuevo.` when the
@@ -533,7 +538,31 @@ request itself fails (not for wrong credentials, which keep Django's message).
 
 **Measured** (Chromium and WebKit): the waves are identical on both pages at 320, 375, 812 and 1440 px wide; worst text
 contrast 5.31:1 (the button, light), 5.94:1 on the card; frames without waves between the pages, 31 of 32 logins before
-`firstInk.ts` and 0 of 32 after.
+the inline script and 0 of 32 after.
 
 **Not verified:** a real iPhone (password saving, the keyboard closing under the card, back gesture), a screen reader,
 and the largest text sizes.
+
+## 16. The skeleton: no empty moment (T9, 2026-12-30)
+
+The skeleton appears behind the leaving card, stays while the page changes, and gives way to the data in place.
+
+- **One source.** `src/frame/skeleton.ts` (the shape) and `src/frame/frame.css` (its boxes, shared with the real screen).
+  The login page, the first frame of `index.html` and React all use them. `npm run sync:login` writes Django's copies;
+  `loginAssets.test.ts` fails when one is out of date.
+- **It invents nothing:** the month label and "Por categoría" are true; the rest are blocks without text. It is
+  `aria-hidden`; a screen reader hears "Cargando tus gastos…".
+- **The pulse follows the clock**, so it carries on from one page to the next.
+- **Preload.** Once Django accepts the login, `preload.js` reads the page `fetch` already received and preloads its
+  `/assets/` files during the card. The login never waits for it.
+- **If the main script fails**, or has not run after 15 s, the first frame shows the error state itself, with
+  "Reintentar" (it reloads the page).
+- **Rows with large text.** The amount moves to its own line when the name's longest word does not fit beside it. A
+  word breaks only when it is wider than the whole row.
+
+**Measured** (production build, real Django, Chromium and WebKit, 375 px, dark and light; warm cache, empty cache,
+slow network; after the login and opening `/` directly): 0 ms without card, skeleton or data in every recording,
+layout shift 0. From leaving the login to React on a slow 4G: about 1340 ms without the preload, about 50 ms with it.
+
+**Not verified:** a real iPhone and a real screen reader. At 320 px and 200 % text, "Entretenimiento" and
+"Supermercado" are wider than the row and still break.
