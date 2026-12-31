@@ -1,0 +1,16 @@
+/*
+ * What the dashboard, its first frame (src/glass/firstInk.ts) and Django's login page must agree on, so that
+ * nothing moves when one gives way to the other. `npm run sync:login` copies this file for Django.
+ */
+:root {
+  /* Sizes in cqi: they only mean something inside the hero's own container. */
+  --hero-gap: var(--space-3);
+  --hero-numeral-height: calc(
+    var(--typography-numeral-size) * var(--typography-numeral-lh)
+  );
+  /* The month label, the gap, and the total on one line. The ink waves start where it ends. */
+  --hero-height: calc(
+    var(--typography-caption-size) * var(--typography-caption-lh) +
+      var(--hero-gap) + var(--hero-numeral-height)
+  );
+}

@@ -2,6 +2,7 @@
 /* Bebas Neue: the only weight (400), Latin subset. */
 @import "@fontsource/bebas-neue/latin-400.css";
 @import "../../tokens/build/tokens.css";
+@import "../frame/frame.css";
 
 /* Montserrat, variable, Latin subset only: the package's own CSS would also ship Cyrillic, Vietnamese and
    Latin Extended files. The unicode-range is copied from @fontsource-variable/montserrat/wght.css. */

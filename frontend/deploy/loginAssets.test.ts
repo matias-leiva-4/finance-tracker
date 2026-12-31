@@ -16,6 +16,18 @@ describe("files the Django login page shares with the React app", () => {
     expect(readFileSync(target).equals(content())).toBe(true);
   });
 
+  // The waves hang from the hero's bottom on both pages, so a second copy of its height could move them.
+  it.each([
+    "src/dashboard/MonthHero.module.css",
+    "src/glass/firstInk.ts",
+    "../expenses/static/expenses/login.css",
+  ])("%s takes the hero's height from frame.css", (path) => {
+    const source = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+
+    expect(source).toContain("var(--hero-height)");
+    expect(source).not.toMatch(/calc\([^;]*--typography-numeral/);
+  });
+
   it("serves the GSAP version the frontend has installed, with its licence notice", () => {
     const { version } = JSON.parse(
       readFileSync(

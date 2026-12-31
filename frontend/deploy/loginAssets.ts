@@ -34,6 +34,7 @@ const asset = (name: string, content: () => Buffer): LoginAsset => ({
 
 export const loginAssets: LoginAsset[] = [
   asset("inkWaves.js", inkWavesModule),
+  asset("frame.css", () => read("src/frame/frame.css")),
   asset("vendor/gsap.min.js", () => read("node_modules/gsap/dist/gsap.min.js")),
   asset("fonts/bebas-neue-latin-400-normal.woff2", () =>
     read(
@@ -42,5 +43,13 @@ export const loginAssets: LoginAsset[] = [
   ),
   asset("fonts/OFL-BebasNeue.txt", () =>
     read("node_modules/@fontsource/bebas-neue/LICENSE"),
+  ),
+  asset("fonts/montserrat-latin-wght-normal.woff2", () =>
+    read(
+      "node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2",
+    ),
+  ),
+  asset("fonts/OFL.txt", () =>
+    read("node_modules/@fontsource-variable/montserrat/LICENSE"),
   ),
 ];

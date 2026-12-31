@@ -622,6 +622,7 @@ class LoginPageTests(TestCase):
         page = parse_login_page(response)
         self.assertEqual(page.html_lang, "es-CL")
         self.assertIn(static("tokens.css"), page.stylesheets)
+        self.assertIn(static("expenses/frame.css"), page.stylesheets)
         self.assertIn(static("expenses/login.css"), page.stylesheets)
         self.assertContains(response, "Iniciar sesión</h1>")
 
@@ -750,6 +751,7 @@ class LoginStaticFilesTests(SimpleTestCase):
             published = Path(static_root) / "expenses"
             for name in (
                 "backdrop.js",
+                "frame.css",
                 "inkWaves.js",
                 "login.js",
                 "loginCard.js",

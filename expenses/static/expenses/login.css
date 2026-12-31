@@ -104,17 +104,11 @@ p {
   pointer-events: none;
 }
 
-/*
- * As tall as the dashboard's hero (label, gap, month total: MonthHero.module.css). The waves start at its
- * bottom, so they sit at the same height on both pages.
- */
+/* As tall as the dashboard's hero (frame.css). The waves start at its bottom, at the same height on both pages. */
 .login-waterline {
   position: absolute;
   inset-block-start: 0;
-  block-size: calc(
-    var(--typography-caption-size) * var(--typography-caption-lh) + var(--space-3) + var(--typography-numeral-size) *
-      var(--typography-numeral-lh)
-  );
+  block-size: var(--hero-height);
   visibility: hidden;
 }
 

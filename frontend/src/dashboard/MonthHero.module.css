@@ -5,7 +5,9 @@
 .heading {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--hero-gap);
+  /* A long total is smaller, but it takes the same room: the sheet and the waves stay where they are. */
+  min-height: var(--hero-height);
   margin: 0;
   font-weight: inherit;
 }
@@ -66,7 +68,7 @@
 .skeleton {
   display: block;
   width: 60%;
-  height: calc(var(--typography-numeral-size) * var(--typography-numeral-lh));
+  height: var(--hero-numeral-height);
   border-radius: var(--skeleton-radius);
   background: var(--skeleton-bg);
 }
