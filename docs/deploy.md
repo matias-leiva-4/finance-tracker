@@ -13,6 +13,8 @@ The Django sources use the form `/api(/.*)?`. Vercel compiles `source` with path
 
 The `web` service adds the security headers Django used to send on `/`: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and `Cross-Origin-Opener-Policy: same-origin`. They are scoped to `web`, so Django's own responses are not doubled.
 
+`web` also serves `/assets/*` with `Cache-Control: public, max-age=31536000, immutable`. Vite puts a hash of the content in those names, so a file never changes under the same URL. `/api/dashboard/` answers `private, no-store` from Django: the month's expenses are never stored.
+
 `frontend/deploy/vercelRoutes.test.ts` compiles this `vercel.json` with Vercel's `@vercel/routing-utils` and checks which service gets each path and which headers `web` adds. It runs with `npm test` in `frontend/`. Run it after every change to `vercel.json`.
 
 Vercel Services is in **Beta**. Treat the first preview deploy as the real test of this file. The list of claims that only a preview can prove is in [Unverified until a preview deploy](#unverified-until-a-preview-deploy).
@@ -65,7 +67,7 @@ Open the preview URL in a browser that is logged in to Vercel, but **not** logge
 - [ ] **`/`** shows the React app. The tab title is `Finanzas`.
 - [ ] **A deep link** such as `/cualquier/ruta` also shows the React app, not a 404. This proves the SPA fallback works.
 - [ ] **Security headers**: in the browser's developer tools (Network tab), the response for `/` carries `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and `Cross-Origin-Opener-Policy: same-origin`.
-- [ ] **`/api/dashboard/`** returns **403** with a DRF JSON body (`{"detail": ...}`). It comes from Django, not from Vercel.
+- [ ] **`/api/dashboard/`** returns **403** with a DRF JSON body (`{"detail": ...}`). It comes from Django, not from Vercel, and carries `Cache-Control: private, no-store`.
 - [ ] **Trailing slashes** reach Django in both forms:
   - `/api/dashboard/`, `/admin/` and `/accounts/login/` (with the slash) show Django, never the React app;
   - `/admin` and `/accounts/login` (no slash) are redirected by Django to the same path with a slash.
@@ -77,10 +79,10 @@ Open the preview URL in a browser that is logged in to Vercel, but **not** logge
 - [ ] **A wrong password** shows the message without reloading the page.
 - [ ] **A correct login** plays the card and lands on `/`.
 - [ ] **JavaScript off**: the login still works. `/` then shows "Activa JavaScript para ver tus gastos del mes."
-- [ ] **`/assets/*`** responses can be cached (`Cache-Control`). The login preloads these files; without caching they download twice.
+- [ ] **`/assets/*`** responses carry `Cache-Control: public, max-age=31536000, immutable`, and `/` does not. Open the page a second time: these files come from the browser's cache, without a request.
 - [ ] **On an iPhone**: the password is offered for saving and filled in, the keyboard does not cover the card, and the back gesture returns to a clean form.
 - [ ] After login you land on **`/`**, which is `LOGIN_REDIRECT_URL`. The React app loads the dashboard without redirecting you back to the login page.
-- [ ] **`/api/dashboard/`** now returns **200** with JSON.
+- [ ] **`/api/dashboard/`** now returns **200** with JSON, still with `Cache-Control: private, no-store`.
 - [ ] **Shortcut POST, against the preview URL only.** Never send test expenses to production. The preview writes to its own Neon branch.
   1. Create a token for your user in the preview database:
 

@@ -375,6 +375,16 @@ class DashboardSummaryEndpointTests(APITestCase):
 
         self.assertEqual(response.status_code, 403)
 
+    def test_no_answer_may_be_stored(self):
+        anonymous = self.client.get(self.url)
+        self.client.force_login(self.user)
+        logged_in = self.client.get(self.url)
+
+        for response, status in ((anonymous, 403), (logged_in, 200)):
+            with self.subTest(status=status):
+                self.assertEqual(response.status_code, status)
+                self.assertEqual(response["Cache-Control"], "private, no-store")
+
     def test_logged_in_user_gets_month_summary(self):
         groceries = Category.objects.create(name="Groceries")
         Expense.objects.create(
