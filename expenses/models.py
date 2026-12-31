@@ -111,7 +111,8 @@ class Expense(models.Model):
 
 
 class CategoryRule(models.Model):
-    pattern = models.CharField(max_length=100)
+    # As long as Expense.merchant: remembering a merchant stores its full name.
+    pattern = models.CharField(max_length=250)
 
     category = models.ForeignKey(
         Category,

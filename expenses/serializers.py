@@ -143,3 +143,9 @@ class DashboardSummarySerializer(serializers.Serializer):
     month_total = serializers.IntegerField()
     expense_count = serializers.IntegerField()
     category_totals = CategoryTotalSerializer(many=True)
+
+
+class RememberedCategorySerializer(serializers.Serializer):
+    categorized = serializers.IntegerField(
+        help_text="How many uncategorized expenses of the merchant were filled in."
+    )

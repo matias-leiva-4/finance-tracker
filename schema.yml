@@ -137,6 +137,27 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/expenses/{id}/remember-category/:
+    post:
+      operationId: expenses_remember_category_create
+      description: Use the expense's category for its merchant from now on.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - expenses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RememberedCategory'
+          description: ''
   /api/expenses/shortcut/:
     post:
       operationId: expenses_shortcut_create
@@ -370,6 +391,15 @@ components:
           type: integer
           writeOnly: true
           nullable: true
+    RememberedCategory:
+      type: object
+      properties:
+        categorized:
+          type: integer
+          description: How many uncategorized expenses of the merchant were filled
+            in.
+      required:
+      - categorized
     ShortcutExpense:
       type: object
       properties:

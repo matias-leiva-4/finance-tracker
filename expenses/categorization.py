@@ -1,6 +1,8 @@
 import unicodedata
 
-from .models import CategoryRule
+from django.db import connection, transaction
+
+from .models import Category, CategoryRule, Expense
 
 
 def normalize(text):
@@ -26,3 +28,55 @@ def find_category(merchant):
         return None
 
     return min(matches, key=lambda match: match[:3])[3]
+
+
+@transaction.atomic
+def remember_category(expense_pk):
+    """Use the expense's category for its merchant from now on.
+
+    Creates or updates the rule with the merchant's full name, and fills in that
+    merchant's uncategorized expenses. Returns how many, or None when the expense
+    has no category to remember.
+
+    The locks are taken in the order in which deleting a category touches the
+    same tables, so the two can wait for each other without a deadlock.
+    """
+    expense = Expense.objects.select_for_update().get(pk=expense_pk)
+    category = (
+        Category.objects.select_for_update(no_key=True)
+        .filter(pk=expense.category_id)
+        .first()
+    )
+    if category is None:
+        return None
+
+    name = normalize(expense.merchant)
+    lock_rules()
+    rule = next(
+        (
+            rule
+            for rule in CategoryRule.objects.order_by("pk")
+            if normalize(rule.pattern) == name
+        ),
+        None,
+    )
+    if rule is None:
+        CategoryRule.objects.create(pattern=expense.merchant, category=category)
+    else:
+        rule.category = category
+        rule.save(update_fields=["category"])
+
+    uncategorized = Expense.objects.filter(category__isnull=True)
+    same_merchant = [
+        merchant
+        for merchant in uncategorized.values_list("merchant", flat=True).distinct()
+        if normalize(merchant) == name
+    ]
+    return uncategorized.filter(merchant__in=same_merchant).update(category=category)
+
+
+def lock_rules():
+    """Let one transaction at a time look for a rule and create it. Reads go on."""
+    table = connection.ops.quote_name(CategoryRule._meta.db_table)
+    with connection.cursor() as cursor:
+        cursor.execute(f"LOCK TABLE {table} IN SHARE ROW EXCLUSIVE MODE")

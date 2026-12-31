@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.http import Http404
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -7,11 +8,13 @@ from django.views.decorators.cache import cache_control
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication, TokenAuthentication
+from rest_framework.exceptions import ValidationError
 from rest_framework.generics import CreateAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .categorization import remember_category
 from .dashboard import month_summary
 from .expense_list import expenses_by_day
 from .models import Category, Expense
@@ -21,6 +24,7 @@ from .serializers import (
     ExpenseListQuerySerializer,
     ExpensePageSerializer,
     ExpenseSerializer,
+    RememberedCategorySerializer,
     ShortcutExpenseSerializer,
 )
 
@@ -110,3 +114,18 @@ class ExpenseDetailView(WebAppView):
         """Delete the expense for good."""
         get_object_or_404(Expense, pk=pk).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class RememberCategoryView(WebAppView):
+    @extend_schema(request=None, responses=RememberedCategorySerializer)
+    def post(self, request, pk):
+        """Use the expense's category for its merchant from now on."""
+        try:
+            categorized = remember_category(pk)
+        except Expense.DoesNotExist:
+            raise Http404 from None
+        if categorized is None:
+            raise ValidationError({"category": ["El gasto no tiene categoría."]})
+        return Response(
+            RememberedCategorySerializer({"categorized": categorized}).data
+        )

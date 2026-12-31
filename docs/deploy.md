@@ -62,7 +62,7 @@ DATABASE_URL='<preview pooled url>' python manage.py createsuperuser   # only if
 
 ## Run the category migrations
 
-Migrations `0004_category_icon` and `0005_base_categories` add an icon to each category, and a base set of 15 categories with 152 words. They run on a database in use:
+Migrations `0004_category_icon`, `0005_base_categories` and `0006_longer_rule_pattern` add an icon to each category, add a base set of 15 categories with 152 words, and let a rule hold 250 characters. They run on a database in use:
 
 - they only add rows, and fill in the icon of categories that have none;
 - they reuse a category with the same name, ignoring case and accents, and skip a word that already has a rule;
@@ -100,7 +100,7 @@ Do every step on Preview first, then on production. Use the **direct** connectio
 
 New expenses use the new words from this moment. Older expenses without a category change only when you run "Categorizar según reglas" in `/admin/`.
 
-**Rolling back.** Roll back the code only, and leave the database migrated: the earlier code works on it. Reversing `0005` deletes nothing, because expenses may already use the new categories. Reversing `0004` drops the column, so every icon chosen by hand is lost, and the new code stops working. Restoring the backup loses every expense recorded after it.
+**Rolling back.** Roll back the code only, and leave the database migrated: the earlier code works on it. Reversing `0005` deletes nothing, because expenses may already use the new categories. Reversing `0004` drops the column, so every icon chosen by hand is lost, and the new code stops working. Reversing `0006` fails while a rule is longer than 100 characters. Restoring the backup loses every expense recorded after it.
 
 ## 3. Check a preview deployment
 

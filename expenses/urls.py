@@ -5,6 +5,7 @@ from .views import (
     DashboardSummaryView,
     ExpenseDetailView,
     ExpenseListView,
+    RememberCategoryView,
     ShortcutExpenseCreateView,
 )
 
@@ -13,6 +14,11 @@ urlpatterns = [
     path("categories/", CategoryListView.as_view(), name="category-list"),
     path("expenses/", ExpenseListView.as_view(), name="expense-list"),
     path("expenses/<int:pk>/", ExpenseDetailView.as_view(), name="expense-detail"),
+    path(
+        "expenses/<int:pk>/remember-category/",
+        RememberCategoryView.as_view(),
+        name="expense-remember-category",
+    ),
     path(
         "expenses/shortcut/",
         ShortcutExpenseCreateView.as_view(),
