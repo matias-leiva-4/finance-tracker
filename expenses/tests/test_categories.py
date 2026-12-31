@@ -1,7 +1,52 @@
+from django.contrib.auth.models import User
+from django.db import connection
 from django.test import TestCase
+from django.urls import reverse
 
 from expenses.categorization import find_category
 from expenses.models import Category, CategoryRule
+
+ICON_KEYS = (
+    "cart basket utensils bus fuel pill house bolt repeat bag ticket dumbbell book "
+    "plane scissors tag gift heart paw baby phone wifi laptop music gamepad coffee "
+    "shirt car coins wrench"
+).split()
+
+
+class CategoryIconTests(TestCase):
+    def test_the_collection_is_the_30_keys_of_the_contract(self):
+        self.assertEqual(len(ICON_KEYS), 30)
+        self.assertEqual(Category.Icon.values, ICON_KEYS)
+
+    def test_a_category_without_an_icon_gets_the_tag(self):
+        self.assertEqual(Category.objects.create(name="Nueva").icon, "tag")
+
+    def test_the_database_fills_the_icon_for_code_that_does_not_know_it(self):
+        with connection.cursor() as cursor:
+            cursor.execute("INSERT INTO expenses_category (name) VALUES ('Antigua')")
+
+        self.assertEqual(Category.objects.get(name="Antigua").icon, "tag")
+
+
+class CategoryAdminTests(TestCase):
+    def setUp(self):
+        self.client.force_login(User.objects.create_superuser("admin"))
+
+    def test_the_icon_is_chosen_with_a_spanish_label(self):
+        response = self.client.get(reverse("admin:expenses_category_add"))
+
+        self.assertContains(
+            response, '<option value="cart">Carrito de compras</option>', html=True
+        )
+
+    def test_the_chosen_icon_is_saved_and_shown_in_the_list(self):
+        self.client.post(
+            reverse("admin:expenses_category_add"), {"name": "Feria", "icon": "cart"}
+        )
+
+        self.assertEqual(Category.objects.get(name="Feria").icon, "cart")
+        response = self.client.get(reverse("admin:expenses_category_changelist"))
+        self.assertContains(response, "Carrito de compras")
 
 
 class AccentMatchingTests(TestCase):
