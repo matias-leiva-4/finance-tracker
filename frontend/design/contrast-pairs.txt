@@ -1,0 +1,28 @@
+#! design/contrast-pairs.txt: pairs contrast.py --tokens cannot know about: text on the frosted glass and on the bare ink waves.
+#! A blurred backdrop has no single colour. Each background here is the worst pixel found behind that text in Chromium and WebKit
+#! at 320, 375, 812 (landscape) and 1440 px with 1, 2, 5 and 12 categories (DESIGN.md section 17). Playwright's WebKit does not blur,
+#! so it shows the waves at full strength: a harder case than the real glass.
+#! Run: python3 scripts/contrast.py --pairs frontend/design/contrast-pairs.txt   (exit 1 = a pair fails WCAG AA)
+#! text.tertiary and text.link are NOT checked: no component places them on the glass (DESIGN.md section 6).
+#ccd0cf #25373f month label, text.secondary (dark)
+#eaeff1 #2f5465 total, text.primary (dark)
+#eaeff1 #326075 sheet title, text.primary (dark)
+#eaeff1 #3c5f6e category name, text.primary (dark)
+#ccd0cf #2e5e73 share, text.secondary (dark)
+#ccd0cf #345868 amount, text.secondary (dark)
+#ccd0cf #2d5e74 empty month, text.secondary (dark)
+#ccd0cf #355868 login label, text.secondary (dark)
+#eaeff1 #2a5d74 error title on the waves, text.primary (dark)
+#ccd0cf #2a5d74 error body on the waves, text.secondary (dark)
+#253745 #f3f8fb month label, text.secondary (light)
+#06141b #bbe4f9 total, text.primary (light)
+#06141b #c3e6f7 sheet title, text.primary (light)
+#06141b #c6e2f0 category name, text.primary (light)
+#253745 #c5e2f0 share, text.secondary (light)
+#253745 #c1e0ef amount, text.secondary (light)
+#253745 #b7e2f7 empty month, text.secondary (light)
+#253745 #c7e3f0 login label, text.secondary (light)
+#06141b #99cae1 error title on the waves, text.primary (light)
+#253745 #9fcfe5 error body on the waves, text.secondary (light)
+#80c8ee #06141b text.link inside the solid retry button (dark)
+#005e83 #f4f7f9 text.link inside the solid retry button (light)

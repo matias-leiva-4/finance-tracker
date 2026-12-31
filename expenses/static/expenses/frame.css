@@ -1,0 +1,281 @@
+/*
+ * The dashboard's shape, shared by the real screen, its loading skeleton (skeleton.ts), the first frame of
+ * index.html (firstFrame.ts) and Django's login page, so that nothing moves when one gives way to the other.
+ * Plain class names, because three of them are not React. `npm run sync:login` copies this file for Django.
+ */
+:root {
+  /* Sizes in cqi: they only mean something inside the card. */
+  --card-mark: min(2.75rem, 15cqi);
+}
+
+/* The backdrop fills this box and scrolls with it, so the glass and the waves never move apart. */
+.frame-page {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 100dvh;
+}
+
+.frame-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  box-sizing: content-box;
+  max-width: var(--size-content-max);
+  margin-inline: auto;
+  padding-top: calc(env(safe-area-inset-top) + var(--space-10));
+  padding-inline: max(var(--space-margin-page), env(safe-area-inset-left))
+    max(var(--space-margin-page), env(safe-area-inset-right));
+  /* The sheet fits its content, so the home indicator inset goes under the page, not inside the glass. */
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--space-10));
+}
+
+.frame-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  pointer-events: none;
+}
+
+/*
+ * The one glass: the month's card, the category sheet, the login form and the login card. Solid by default; the
+ * blur is an enhancement. An element around it must never have an opacity, a filter or a mask of its own: the
+ * blur would then see only that element, and not the waves.
+ */
+.frame-glass {
+  padding: var(--glass-padding);
+  border-radius: var(--glass-radius);
+  background: var(--glass-solid);
+  box-shadow: var(--shadow-glass);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .frame-glass {
+    background: linear-gradient(
+      135deg,
+      var(--glass-tint-start),
+      var(--glass-tint-middle) 45%,
+      var(--glass-tint-end)
+    );
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturation));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .frame-glass {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The month's card, in the proportion of the login card that settles into it. With large text it grows instead of
+   cutting its content. */
+.frame-hero {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: var(--ratio-card);
+  color: var(--color-text-primary);
+}
+
+/* The contactless mark, in the card's top right corner. */
+.frame-mark {
+  position: absolute;
+  inset-block-start: var(--glass-padding);
+  inset-inline-end: var(--glass-padding);
+  inline-size: var(--card-mark);
+  block-size: var(--card-mark);
+  stroke: currentcolor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.frame-heading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: 0;
+  font-weight: inherit;
+}
+
+.frame-label {
+  display: flow-root;
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--typography-caption-weight);
+  line-height: var(--typography-caption-lh);
+  letter-spacing: var(--typography-caption-tracking);
+  color: var(--color-text-secondary);
+}
+
+/* Room for the mark: a long label goes around it. */
+.frame-label::before {
+  content: "";
+  float: inline-end;
+  inline-size: var(--card-mark);
+  block-size: var(--card-mark);
+  margin-inline-start: var(--space-4);
+}
+
+/* The total's line, the same for a short total, a long one, the error's dash and the skeleton. It clips the number
+   while it rises into place. The margin takes back the empty part of the line under the figures. */
+.frame-total {
+  display: flow-root;
+  overflow: clip;
+  margin-block-end: calc(-1 * var(--space-3));
+  font-family: var(--typography-numeral-family);
+  font-size: var(--typography-numeral-size);
+  font-weight: var(--typography-numeral-weight);
+  line-height: var(--typography-numeral-lh);
+  letter-spacing: var(--typography-numeral-tracking);
+  /* Bebas Neue has one weight: never let the browser fake a bold. */
+  font-synthesis: none;
+  color: var(--color-text-primary);
+}
+
+.frame-title {
+  margin: 0 0 var(--space-4);
+  font-family: var(--typography-sheet-title-family);
+  font-size: var(--typography-sheet-title-size);
+  font-weight: var(--typography-sheet-title-weight);
+  line-height: var(--typography-sheet-title-lh);
+  letter-spacing: var(--typography-sheet-title-tracking);
+  color: var(--color-text-primary);
+}
+
+/* No lines between rows: a name is closer to its own meter than to the next row. The amount moves to its own line
+   when the name's longest word no longer fits beside it (large text). */
+.frame-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-inline-md);
+  align-items: baseline;
+  padding-block: var(--space-3) var(--space-4);
+}
+
+.frame-row:last-child {
+  padding-block-end: var(--space-1);
+}
+
+.frame-meter {
+  flex: 0 0 100%;
+  display: block;
+  height: var(--category-row-meter-height);
+  overflow: hidden;
+  border-radius: var(--radius-meter);
+  background: var(--category-row-meter-track);
+}
+
+/*
+ * The loading skeleton: the shape above, with quiet blocks where the text will be. It lies behind the page
+ * instead of in it, so the data can come in underneath while it fades and nothing has to move.
+ */
+.skeleton {
+  position: absolute;
+  inset: 0;
+  /* Over the waves, under the real content (and the login's form and card). */
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  /* The login page's own defaults differ; the text must look the same on both. */
+  font-family: var(--font-family-text);
+  font-size: var(--typography-body-size);
+  line-height: var(--typography-body-lh);
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The data is in. The real card is the same as this one, so it takes over at once, and all that is left here is
+ * the block of the total, on top of it. The old sheet stays under the new one. Not one layer any more, so that
+ * the two can be apart.
+ */
+.skeleton[data-leaving] {
+  z-index: auto;
+}
+
+.skeleton[data-leaving] .frame-sheet {
+  position: relative;
+  z-index: -1;
+}
+
+.skeleton[data-leaving] .frame-hero {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.skeleton[data-leaving] :is(.frame-label, .frame-mark) {
+  visibility: hidden;
+}
+
+.skeleton-total,
+.skeleton-name::before,
+.skeleton-amount::before {
+  display: block;
+  border-radius: var(--skeleton-radius);
+  background: var(--skeleton-bg);
+}
+
+/* Where the figures will stand: Bebas Neue's are 0.7em tall, and this is where its baseline falls in the line. */
+.skeleton-total {
+  inline-size: 60%;
+  block-size: 0.7em;
+  margin-block: 0.06em 0.16em;
+}
+
+/* As tall as the real row's line of text, with the block in its middle. */
+.skeleton-name,
+.skeleton-amount {
+  display: flex;
+  align-items: center;
+  max-inline-size: 100%;
+  block-size: calc(var(--typography-body-size) * var(--typography-body-lh));
+}
+
+.skeleton-name::before,
+.skeleton-amount::before {
+  content: "";
+  block-size: var(--typography-caption-size);
+}
+
+.skeleton-name::before {
+  inline-size: 8.5em;
+}
+
+.frame-row:nth-of-type(2n + 1) .skeleton-name::before {
+  inline-size: 6.5em;
+}
+
+.skeleton-amount {
+  margin-inline-start: auto;
+}
+
+.skeleton-amount::before {
+  inline-size: 4.25em;
+}
+
+/* A soft breath. Every page sets its phase from the clock (skeleton.ts), so it carries on from one to the next. */
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-total,
+  .skeleton-name,
+  .skeleton-amount,
+  .skeleton .frame-meter {
+    animation: skeleton-pulse var(--duration-pulse) ease-in-out infinite;
+    animation-delay: var(--skeleton-clock);
+  }
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

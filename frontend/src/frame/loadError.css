@@ -1,0 +1,81 @@
+/* The error state, shared by React (LoadError.tsx) and the first frame of index.html (firstFrame.ts). */
+.load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-7);
+  /* On the card's own text edge. */
+  padding: var(--space-6) var(--glass-padding);
+}
+
+.load-error-message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.load-error-title {
+  margin: 0;
+  font-family: var(--typography-title-family);
+  font-size: var(--typography-title-size);
+  font-weight: var(--typography-title-weight);
+  line-height: var(--typography-title-lh);
+  letter-spacing: var(--typography-title-tracking);
+  color: var(--color-text-primary);
+}
+
+.load-error-body {
+  margin: 0;
+  font-family: var(--typography-body-family);
+  font-size: var(--typography-body-size);
+  line-height: var(--typography-body-lh);
+  color: var(--color-text-secondary);
+}
+
+.load-error-retry {
+  min-width: var(--size-target-min);
+  min-height: var(--button-hairline-height);
+  padding-inline: var(--space-7);
+  border: var(--button-hairline-border-width) solid
+    var(--button-hairline-border);
+  border-radius: var(--button-hairline-radius);
+  /* Solid: over the waves, text.link would fall below 4.5:1. */
+  background: var(--color-surface-base);
+  color: var(--button-hairline-fg);
+  font-family: var(--typography-label-family);
+  font-size: var(--typography-label-size);
+  font-weight: var(--typography-label-weight);
+  line-height: var(--typography-label-lh);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--duration-press) var(--ease-press),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .load-error-retry:hover {
+    background: var(--color-action-secondary);
+  }
+}
+
+.load-error-retry:active {
+  transform: scale(0.97);
+  background: var(--button-hairline-bg-pressed);
+}
+
+.load-error-retry[aria-disabled="true"] {
+  cursor: progress;
+}
+
+/* The decorative dash where the total goes (.frame-total), in a quieter ink. */
+.load-error-dash {
+  color: var(--color-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .load-error-retry {
+    transition: none;
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "$description": "Component tokens for the dashboard. Alias semantics only.",
+  "glass": {
+    "$description": "The one material: month card, category sheet, login form and login card.",
+    "solid": {
+      "$type": "color",
+      "$value": "{color.surface.glass}"
+    },
+    "tint-start": {
+      "$type": "color",
+      "$value": "{color.glass.tint-start}"
+    },
+    "tint-middle": {
+      "$type": "color",
+      "$value": "{color.glass.tint-middle}"
+    },
+    "tint-end": {
+      "$type": "color",
+      "$value": "{color.glass.tint-end}"
+    },
+    "blur": {
+      "$type": "dimension",
+      "$value": "{size.glass.blur}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.sheet}"
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": "{space.inset.sheet}"
+    }
+  },
+  "category-row": {
+    "meter-height": {
+      "$type": "dimension",
+      "$value": "{size.meter}"
+    },
+    "meter-track": {
+      "$type": "color",
+      "$value": "{color.chart.track}"
+    }
+  },
+  "button": {
+    "hairline": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.action.primary}"
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.text.link}"
+      },
+      "bg-pressed": {
+        "$type": "color",
+        "$value": "{color.selection}"
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "{size.control.lg}"
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{radius.control}"
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{border.width.hairline}"
+      }
+    }
+  },
+  "skeleton": {
+    "bg": {
+      "$type": "color",
+      "$value": "{color.skeleton}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.skeleton}"
+    }
+  }
+}

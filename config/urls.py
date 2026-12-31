@@ -16,13 +16,19 @@ Including another URLconf
 """
 
 from django.contrib import admin
+from django.contrib.auth.views import LoginView
 from django.urls import include, path
 
-from expenses.views import DashboardView
+from expenses.forms import LoginForm
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # Listed before django.contrib.auth.urls so it wins for /accounts/login/.
+    path(
+        "accounts/login/",
+        LoginView.as_view(authentication_form=LoginForm),
+        name="login",
+    ),
     path("accounts/", include("django.contrib.auth.urls")),
     path("api/", include("expenses.urls")),
-    path("", DashboardView.as_view(), name="dashboard"),
 ]

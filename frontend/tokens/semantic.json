@@ -1,0 +1,149 @@
+{
+  "$description": "Semantic tokens, light mode. UI code references ONLY these and component tokens.",
+  "color": {
+    "$type": "color",
+    "surface": {
+      "base":    { "$value": "{color.neutral.1}", "$description": "page background" },
+      "sunken":  { "$value": "{color.neutral.2}", "$description": "skeleton wells" },
+      "overlay": { "$value": "{color.white}" },
+      "glass":   { "$value": "{color.neutral.2}", "$description": "SOLID fallback of the glass: no backdrop-filter, or prefers-reduced-transparency. Never translucent." },
+      "inverse": { "$value": "{color.neutral.12}" }
+    },
+    "text": {
+      "primary":        { "$value": "{color.neutral.12}", "$description": "the hero number, row names" },
+      "secondary":      { "$value": "{color.neutral.11}", "$description": "row amounts, body" },
+      "tertiary":       { "$value": "{color.neutral.10}", "$description": "month label, captions; >= 4.5:1 on every surface; never on the waves or the glass" },
+      "disabled":       { "$value": "{color.neutral.8}" },
+      "on-action":      { "$value": "{color.white}" },
+      "on-inverse":     { "$value": "{color.neutral.1}" },
+      "on-destructive": { "$value": "{color.white}" },
+      "link":           { "$value": "{color.brand.11}" }
+    },
+    "border": {
+      "strong": { "$value": "{color.neutral.9}", "$description": "the login's fields: 3:1 on the glass" },
+      "focus":  { "$value": "{color.brand.10}" }
+    },
+    "action": {
+      "primary":           { "$value": "{color.brand.10}" },
+      "primary-hover":     { "$value": "{color.brand.11}" },
+      "primary-pressed":   { "$value": "{color.brand.12}" },
+      "secondary":         { "$value": "{color.neutral.3}" },
+      "secondary-hover":   { "$value": "{color.neutral.4}" },
+      "secondary-pressed": { "$value": "{color.neutral.5}" },
+      "destructive":       { "$value": "{color.danger.9}" },
+      "destructive-hover": { "$value": "{color.danger.11}" }
+    },
+    "status": {
+      "success": { "fill": { "$value": "{color.success.9}" }, "surface": { "$value": "{color.success.3}" }, "text": { "$value": "{color.success.11}" } },
+      "warning": { "fill": { "$value": "{color.warning.9}" }, "surface": { "$value": "{color.warning.3}" }, "text": { "$value": "{color.warning.11}" } },
+      "danger":  { "fill": { "$value": "{color.danger.9}" },  "surface": { "$value": "{color.danger.3}" },  "text": { "$value": "{color.danger.11}" } },
+      "info":    { "fill": { "$value": "{color.brand.9}" },   "surface": { "$value": "{color.brand.2}" },   "text": { "$value": "{color.brand.11}" } }
+    },
+    "glass": {
+      "tint-start":  { "$value": "{color.alpha.frost-start-light}" },
+      "tint-middle": { "$value": "{color.alpha.frost-middle-light}" },
+      "tint-end":    { "$value": "{color.alpha.frost-end-light}" }
+    },
+    "chart": {
+      "$description": "Category meters, ranked: 1 = the biggest category (accent), then slate steps; 'none' = Sin categoría.",
+      "1":     { "$value": "{color.brand.10}" },
+      "2":     { "$value": "{color.neutral.11}" },
+      "3":     { "$value": "{color.neutral.10}" },
+      "4":     { "$value": "{color.neutral.9}" },
+      "none":  { "$value": "{color.neutral.9}" },
+      "track": { "$value": "{color.alpha.track-light}" }
+    },
+    "backdrop": {
+      "$description": "The ink waves behind the whole dashboard, first wave first. Decorative.",
+      "wave-1": { "$value": "{color.wave.1}" },
+      "wave-2": { "$value": "{color.wave.2}" },
+      "wave-3": { "$value": "{color.wave.3}" },
+      "wave-4": { "$value": "{color.wave.4}" },
+      "wave-5": { "$value": "{color.wave.5}" }
+    },
+    "field":     { "$value": "{color.alpha.field-light}" },
+    "focus":     { "$value": "{color.brand.10}" },
+    "selection": { "$value": "{color.brand.3}" },
+    "skeleton":  { "$value": "{color.alpha.block-light}" }
+  },
+  "space": {
+    "$type": "dimension",
+    "inset": {
+      "row":   { "$value": "{space.4}" },
+      "sheet": { "$value": "{space.6}" }
+    },
+    "stack": {
+      "xs": { "$value": "{space.2}" },
+      "sm": { "$value": "{space.3}" },
+      "md": { "$value": "{space.5}" },
+      "lg": { "$value": "{space.8}" },
+      "xl": { "$value": "{space.10}" }
+    },
+    "inline": {
+      "sm": { "$value": "{space.3}" },
+      "md": { "$value": "{space.5}" }
+    },
+    "margin": {
+      "page": { "$value": "min(5.3vw, 1.5rem)", "$description": "20px on a 375-390pt iPhone" }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sheet":    { "$value": "{radius.xl}" },
+    "control":  { "$value": "{radius.full}", "$description": "capsule buttons, as iOS 26" },
+    "meter":    { "$value": "{radius.full}" },
+    "skeleton": { "$value": "{radius.sm}" }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "glass": {
+      "$description": "The rim, brighter along the top and the left, and the shadow under the glass.",
+      "$value": [
+        { "inset": true, "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "1px", "color": "rgb(255 255 255 / 0.75)" },
+        { "inset": true, "offsetX": "0px", "offsetY": "1.5px", "blur": "1px", "spread": "-0.5px", "color": "rgb(255 255 255 / 1)" },
+        { "inset": true, "offsetX": "1.5px", "offsetY": "0px", "blur": "1px", "spread": "-1px", "color": "rgb(255 255 255 / 1)" },
+        { "offsetX": "0px", "offsetY": "24px", "blur": "48px", "spread": "-24px", "color": "rgb(20 60 85 / 0.45)" }
+      ]
+    }
+  },
+  "typography": {
+    "$type": "typography",
+    "$description": "Operate scale, ratio ~1.2 on a 17px body in Montserrat. The numeral (Bebas Neue) sits outside the scale on purpose: it is the screen's one bold move.",
+    "numeral": {
+      "$value": { "fontFamily": "{font.family.display}", "fontSize": "min(30cqi, 10.25rem)", "fontWeight": "{font.weight.regular}", "lineHeight": 0.92, "letterSpacing": "0" },
+      "$description": "Hero month total up to 8 characters ($450.000), in Bebas Neue at its only weight. Proportional to the room inside the card: 89px at a 375px phone, 74px at 320px. Bebas figures are tabular: 8 characters = 2.988em. Needs container-type: inline-size on the card."
+    },
+    "numeral-long": {
+      "$value": { "fontFamily": "{font.family.display}", "fontSize": "min(24cqi, 8.25rem)", "fontWeight": "{font.weight.regular}", "lineHeight": 0.92, "letterSpacing": "0" },
+      "$description": "9+ characters ($1.250.000); $12.500.000 = 3.976em always fits: 95 % of the card's content width."
+    },
+    "title": {
+      "$value": { "fontFamily": "{font.family.text}", "fontSize": "1.25rem", "fontWeight": "{font.weight.bold}", "lineHeight": 1.2, "letterSpacing": "-0.01em" },
+      "$description": "state headings, e.g. 'No pudimos cargar tus gastos'"
+    },
+    "sheet-title": {
+      "$value": { "fontFamily": "{font.family.text}", "fontSize": "1.0625rem", "fontWeight": "{font.weight.semibold}", "lineHeight": 1.3, "letterSpacing": "0" },
+      "$description": "the sheet heading 'Por categoría', at body size"
+    },
+    "heading": {
+      "$value": { "fontFamily": "{font.family.text}", "fontSize": "1.75rem", "fontWeight": "{font.weight.bold}", "lineHeight": 1.15, "letterSpacing": "-0.01em" },
+      "$description": "page heading on the Django login, 'Iniciar sesión', in sentence case (owner: 'lo haria mas pequeño usaria Montserrat')"
+    },
+    "body": {
+      "$value": { "fontFamily": "{font.family.text}", "fontSize": "1.0625rem", "fontWeight": "{font.weight.regular}", "lineHeight": 1.4, "letterSpacing": "0" },
+      "$description": "17px, the iOS body size"
+    },
+    "amount": {
+      "$value": { "fontFamily": "{font.family.text}", "fontSize": "1.0625rem", "fontWeight": "{font.weight.semibold}", "lineHeight": 1.3, "letterSpacing": "0" },
+      "$description": "row amounts; set font-variant-numeric: tabular-nums"
+    },
+    "label": {
+      "$value": { "fontFamily": "{font.family.text}", "fontSize": "1.0625rem", "fontWeight": "{font.weight.semibold}", "lineHeight": 1.2, "letterSpacing": "0" },
+      "$description": "button label"
+    },
+    "caption": {
+      "$value": { "fontFamily": "{font.family.text}", "fontSize": "0.9375rem", "fontWeight": "{font.weight.medium}", "lineHeight": 1.35, "letterSpacing": "0" },
+      "$description": "15px: the month label above the number, state body"
+    }
+  }
+}

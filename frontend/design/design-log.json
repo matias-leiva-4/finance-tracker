@@ -1,0 +1,72 @@
+{
+  "$schema": "no-slop-design/design-log v1",
+  "project": "finance-tracker-dashboard",
+  "created": "2026-12-30",
+  "brief": {
+    "memorable_thing": "Cuánto gasté este mes: the month total is the hero",
+    "attributes": ["immediate", "calm, private", "native to the iPhone"],
+    "anti_attributes": ["busy", "alarming, gamified", "web template"],
+    "surface_mode": "operate",
+    "platforms": ["web app (iPhone Safari first, Mac second)"],
+    "register": "R2 — owner's choice (S6d): a fact read in a second by one user, no assets",
+    "interaction": "I2 — Operate read-out; retry and press feedback only"
+  },
+  "existing_system": { "level": 0, "source": "none", "notes": "built from the owner's palette and references" },
+  "direction": {
+    "name": "Tinta y vidrio",
+    "approved": "",
+    "thesis": "newspaper one-fact front page × owner's blue-slate ink × an iOS glass sheet the month's categories shine through",
+    "fonts": { "display": "Schibsted Grotesk", "text": "SF Pro (system)", "mono": "" },
+    "hue": 240,
+    "chroma_ceiling": "0.12 (accent), 0.035 (neutrals)",
+    "neutral_temperature": "cool",
+    "density": "comfortable",
+    "radius_scale": "sheet 30, control capsule, meter capsule, skeleton 10",
+    "motion_posture": "one GSAP entrance on first success; CSS press; nothing under reduced motion",
+    "rejected": [
+      "Libreta (R1): light, no glass, total at h1 scale, dense table",
+      "ui-ux-pro-max palette #1E40AF + green CTA (imported blue, off-palette)",
+      "Caveat / Quicksand (wrong voice)",
+      "count-up of the total"
+    ],
+    "register": "R2",
+    "anchor_type": "type as image",
+    "art_direction": { "subject": "the month total", "people": "none", "light": "glass rim + blurred data bands", "treatment": "owner palette, one celeste accent", "ratios": [] },
+    "techniques": ["poster-scale numeral", "one orchestrated entrance", "press feedback", "liquid glass (one surface, solid fallbacks)"],
+    "interaction_depth": "I2",
+    "signature_interaction": "none owed (Operate)"
+  },
+  "references": [
+    { "id": "R01", "source": "https://www.stepbro.site/", "type": "UI", "taken": "monochrome restraint; one heavy grotesk word as the image", "serves": "numeral, palette" },
+    { "id": "R02", "source": "https://www.tenpo.cl/", "type": "UI (CL)", "taken": "dark field, one accent for the single action", "serves": "accent budget" },
+    { "id": "R03", "source": "https://www.somosmach.com/", "type": "UI (CL)", "taken": "informal tú money copy, $ with dot thousands", "serves": "microcopy" },
+    { "id": "R04", "source": "https://fintual.cl/", "type": "UI (CL)", "taken": "calm pacing for money", "serves": "anti-attributes" },
+    { "id": "R05", "source": "https://www.monarch.com/", "type": "UI (global)", "taken": "category read-out; a chart beside the total weakens both", "serves": "ranked list" },
+    { "id": "R06", "source": "Maison de Verre, Pierre Chareau, 1932", "type": "architecture", "taken": "glass passes colour, not shapes", "serves": "data bands behind glass" },
+    { "id": "R07", "source": "Swiss railway departure boards", "type": "signage", "taken": "a number read in one glance", "serves": "numeral" },
+    { "id": "R08", "source": "single-figure newspaper front pages (Schibsted tradition)", "type": "print", "taken": "headline weight for one fact", "serves": "typeface" }
+  ],
+  "research": {
+    "methods": ["job stories", "shoot.py --profile on 5 first screens (3 CL)", "ui-ux-pro-max --design-system second opinion"],
+    "top_jobs": ["see the month total right after paying", "see which category it went to", "confirm the new payment counts"],
+    "insights_to_decisions": [
+      "CL fintech buries spending behind balances and offers → the total is the screen",
+      "one-handed, seconds at a till → no interaction to the answer, 17 px body, tabular amounts",
+      "glass over flat colour is a tinted card → glass over bands drawn from the month's categories"
+    ]
+  },
+  "reviews": [
+    { "date": "2026-12-30", "grades": { "0": "pass", "1": "A", "5": "A-", "13": "B+" }, "slop_grade": "pending T4", "fixed": ["dark border.strong 2.70 → 3.86", "light text.link on darkest band 4.27 → 5.76"], "open": ["owner approval", "meter = share of month (proposal)", "follow system light/dark (proposal)"] }
+  ],
+  "anti_convergence": {
+    "$description": "Read at session start. The next unrelated project in this workspace must differ from the last on >= 2 axes.",
+    "previous_directions": ["logistica-g5: R2 light, teal-cyan, Hanken Grotesk, diagram"],
+    "previous_registers": ["R2"]
+  },
+  "decisions": [
+    { "date": "2026-12-30", "decision": "dark signature mode from the owner palette; light follows prefers-color-scheme", "context": "4 of the owner's 6 colours are ink; market is light ×4", "alternatives": ["light only", "dark only"], "consequences": "two palettes to keep AA; both verified" },
+    { "date": "2026-12-30", "decision": "SF Pro for UI text, Schibsted Grotesk for the number only", "context": "opened from Apple Pay; iPhone first", "alternatives": ["one brand face everywhere"], "consequences": "one webfont, two weights" },
+    { "date": "2026-12-30", "decision": "glass contrast proven on worst-case composites in contrast-pairs.txt", "context": "contrast.py cannot read translucency", "alternatives": ["check the solid fallback only"], "consequences": "changing glass alpha or band colours needs a re-run" },
+    { "date": "2026-12-30", "decision": "clear glass over drawn ink waves (owner: 'dale, vamos con el clear sobre olas de tinta')", "context": "owner asked for iOS-style clear liquid glass", "alternatives": ["frosted sheet over category bands", "clear sheet over the bands (2.25:1, rejected)"], "consequences": "refraction drawn on a canvas because Safari ignores backdrop-filter: url(); solid sheet as fallback" }
+  ]
+}
