@@ -87,7 +87,29 @@ Do every step on Preview first, then on production. Use the **direct** connectio
 
    A name that is close to one of the set but not the same becomes a second category: "Restaurant" stays next to the new "Restaurantes", and "Gym" next to "Deporte". To avoid it, rename yours in `/admin/` **before** migrating, for example "Restaurant" to "Restaurantes". The migration then reuses it, with its expenses.
 
-3. **Read the plan, then migrate.**
+3. **Compare your rules with the base words.** The longest pattern wins, so a base word that is longer than your rule takes over for new expenses. With a rule "uber" of yours, "Uber Eats" would go to "Restaurantes", because "uber eats" is a base word. This lists, for each of your rules, the base words that contain it, with their category. It works before migrating, and PostgreSQL refuses any write from it:
+
+   ```sh
+   PGOPTIONS='-c default_transaction_read_only=on' DATABASE_URL='<direct url>' python manage.py shell -c '
+   from importlib import import_module
+   from expenses.models import CategoryRule
+
+   base = import_module("expenses.migrations.0005_base_categories")
+   rules = list(CategoryRule.objects.values_list("pattern", "category__name"))
+   taken = {base.normalize(pattern) for pattern, _ in rules}
+   for pattern, category in rules:
+       for base_category, _, words in base.BASE_SET:
+           for word in words:
+               if base.normalize(pattern) in base.normalize(word) and base.normalize(word) not in taken:
+                   print(f"{pattern} -> {category} | {word} -> {base_category}")
+   '
+   ```
+
+   Each line is one of your rules, then the base word that would win over it. Where you want to keep your category, add that base word in `/admin/` as a rule of your own **before** migrating: the migration skips a word that already has a rule.
+
+   The list cannot show every case. A longer base word also wins when the merchant contains both in different places: with a rule "sur" of yours, "Farmacia Sur" goes to "Salud", because of "farmacia". Any rule can be changed in `/admin/` later, and no existing expense changes.
+
+4. **Read the plan, then migrate.**
 
    ```sh
    DATABASE_URL='<direct url>' python manage.py migrate --plan
@@ -96,7 +118,7 @@ Do every step on Preview first, then on production. Use the **direct** connectio
 
    If it fails, PostgreSQL undoes the migration that failed. Fix the cause and run it again.
 
-4. **Check** in `/admin/` that your categories and rules are still there, and run the Shortcut once. Then merge.
+5. **Check** in `/admin/` that your categories and rules are still there, and run the Shortcut once. Then merge.
 
 New expenses use the new words from this moment. Older expenses without a category change only when you run "Categorizar según reglas" in `/admin/`.
 
