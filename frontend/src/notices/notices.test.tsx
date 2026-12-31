@@ -128,6 +128,39 @@ describe("a deletion", () => {
     expect(undo()).toBeNull();
   });
 
+  it("loads the older days when it was the last of the ones on screen", async () => {
+    const old = { ...expenseOn("2026-12-01", "Cine", 7000), id: 3 };
+    const queries = serveExpenses(({ before }) =>
+      before ? pageOf([old]) : pageOf(saved, "2026-12-30"),
+    );
+    await open();
+    await remove("Kiosko");
+    await remove("Supermercado Uno");
+    expect(screen.queryByText("Aún no tienes gastos.")).toBeNull();
+    expect(await screen.findByText("Cine")).toBeInTheDocument();
+    expect(queries.filter(({ before }) => before)).toHaveLength(1);
+    // Nobody asked for them: the focus stays.
+    expect(screen.getByRole("main")).toHaveFocus();
+  });
+
+  it("offers to try again when those older days fail", async () => {
+    let fails = true;
+    const old = { ...expenseOn("2026-12-01", "Cine", 7000), id: 3 };
+    serveExpenses(({ before }) =>
+      before ? (fails ? 400 : pageOf([old])) : pageOf(saved, "2026-12-30"),
+    );
+    await open();
+    await remove("Kiosko");
+    await remove("Supermercado Uno");
+    expect(
+      await screen.findByText("No pudimos cargar los días anteriores."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Aún no tienes gastos.")).toBeNull();
+    fails = false;
+    await press("Reintentar");
+    expect(await screen.findByText("Cine")).toBeInTheDocument();
+  });
+
   it("is not brought back by a refetch", async () => {
     await open();
     await remove("Kiosko");
