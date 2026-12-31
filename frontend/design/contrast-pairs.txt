@@ -1,30 +1,28 @@
-#! design/contrast-pairs.txt: pairs contrast.py --tokens cannot know about: text on the CLEAR GLASS sheet and on the bare ink waves.
-#! The sheet is not blurred, so each pair is text on one real colour: glass.clear-tint alpha-blended over the page or over a wave.
-#! The refracted edge only moves these colours around, it never makes new ones. The rim's highlight is 1px, outside the text.
-#! The same ratios were measured from rendered pixels in Chromium and WebKit (DESIGN.md section 14).
+#! design/contrast-pairs.txt: pairs contrast.py --tokens cannot know about: text on the frosted glass and on the bare ink waves.
+#! A blurred backdrop has no single colour. Each background here is the worst pixel found behind that text in Chromium and WebKit
+#! at 320, 375, 812 (landscape) and 1440 px with 1, 2, 5 and 12 categories (DESIGN.md section 17). Playwright's WebKit does not blur,
+#! so it shows the waves at full strength: a harder case than the real glass.
 #! Run: python3 scripts/contrast.py --pairs frontend/design/contrast-pairs.txt   (exit 1 = a pair fails WCAG AA)
-#! text.tertiary and text.link are NOT checked on the waves: no component places them there (DESIGN.md section 6). On the brightest
-#! dark wave they reach 3.61:1 and 4.80:1 through the sheet, 2.94:1 and 3.91:1 bare. "Reintentar" has a solid fill for this reason.
-#! dark sheet: clear-tint = #06141B at 18%
-#eaeff1 #06141b text.primary on the sheet over surface.base (dark)
-#ccd0cf #06141b text.secondary on the sheet over surface.base (dark)
-#eaeff1 #0d2633 text.primary on the sheet over wave-1 (dark)
-#ccd0cf #0d2633 text.secondary on the sheet over wave-1 (dark)
-#eaeff1 #193c4e text.primary on the sheet over wave-2 (dark)
-#ccd0cf #193c4e text.secondary on the sheet over wave-2 (dark)
-#eaeff1 #245064 text.primary on the sheet over wave-3, the brightest (dark)
-#ccd0cf #245064 text.secondary on the sheet over wave-3, the brightest (dark)
-#eaeff1 #132b39 text.primary on the sheet over wave-4 (dark)
-#ccd0cf #132b39 text.secondary on the sheet over wave-4 (dark)
-#! light sheet: clear-tint = white at 28%
-#06141b #badced text.primary on the sheet over wave-3, the darkest (light)
-#253745 #badced text.secondary on the sheet over wave-3, the darkest (light)
-#06141b #dae4e9 text.primary on the sheet over wave-4 (light)
-#253745 #dae4e9 text.secondary on the sheet over wave-4 (light)
-#! the error message stands on the bare waves
-#eaeff1 #2a5d74 text.primary on bare wave-3 (dark)
-#ccd0cf #2a5d74 text.secondary on bare wave-3 (dark)
-#06141b #9fcfe6 text.primary on bare wave-3 (light)
-#253745 #9fcfe6 text.secondary on bare wave-3 (light)
+#! text.tertiary and text.link are NOT checked: no component places them on the glass (DESIGN.md section 6).
+#ccd0cf #25373f month label, text.secondary (dark)
+#eaeff1 #2f5465 total, text.primary (dark)
+#eaeff1 #326075 sheet title, text.primary (dark)
+#eaeff1 #3c5f6e category name, text.primary (dark)
+#ccd0cf #2e5e73 share, text.secondary (dark)
+#ccd0cf #345868 amount, text.secondary (dark)
+#ccd0cf #2d5e74 empty month, text.secondary (dark)
+#ccd0cf #355868 login label, text.secondary (dark)
+#eaeff1 #2a5d74 error title on the waves, text.primary (dark)
+#ccd0cf #2a5d74 error body on the waves, text.secondary (dark)
+#253745 #f3f8fb month label, text.secondary (light)
+#06141b #bbe4f9 total, text.primary (light)
+#06141b #c3e6f7 sheet title, text.primary (light)
+#06141b #c6e2f0 category name, text.primary (light)
+#253745 #c5e2f0 share, text.secondary (light)
+#253745 #c1e0ef amount, text.secondary (light)
+#253745 #b7e2f7 empty month, text.secondary (light)
+#253745 #c7e3f0 login label, text.secondary (light)
+#06141b #99cae1 error title on the waves, text.primary (light)
+#253745 #9fcfe5 error body on the waves, text.secondary (light)
 #80c8ee #06141b text.link inside the solid retry button (dark)
 #005e83 #f4f7f9 text.link inside the solid retry button (light)

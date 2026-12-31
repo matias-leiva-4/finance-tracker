@@ -8,9 +8,9 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2.0. Direction approved 2026-12-30; **the sheet is clear glass over ink waves** since the owner's decision of the same day (§6, §14) |
+| Version | 0.4.0. Direction approved 2026-12-30; **a glass card for the total, and one frosted glass** since the owner's decision of 2026-12-31 (§6, §17) |
 | Owner | Owner of the repository (directs); agents write (S7) |
-| Last reviewed | 2026-12-30 |
+| Last reviewed | 2026-12-31 |
 | Applies to | web app (`frontend/`), later the Django login template (T6) |
 | Market & audience | Chile · Spanish es-CL, Latin script · iPhone first, Mac second · CLP without decimals (`$13.480`) |
 | Primary language | `es-CL` — `<html lang="es-CL">` |
@@ -37,24 +37,24 @@ screens were measured with `shoot.py --profile` (stepbro.site, Tenpo, Fintual, M
 | The owner reads it one-handed in a few seconds at a till | no interaction needed to get the answer; 17 px iOS body; amounts right-aligned with tabular figures | rows, `typography.amount` |
 | All five references use grotesk type and capsule or hairline controls | grotesk display, capsule hairline button | `font.family.display`, `button.hairline` |
 | Monarch-style dashboards let charts compete with the total | no chart, no donut: a ranked list with one thin meter per row | category rows |
-| The owner asked for liquid glass; glass over a flat colour is just a tinted card | the sheet sits over a drawn scene, waves in the owner's blues, so there is something to see through it and to bend at its edges | `color.backdrop.wave-*` |
+| The owner asked for liquid glass; glass over a flat colour is just a tinted card | the sheet sits over a drawn scene, waves in the owner's blues, so there is light and colour for it to blur | `color.backdrop.wave-*` |
 
 **Attributes / anti-attributes:**
 
 | We are | We are not | Visual consequence |
 |---|---|---|
-| Immediate | Busy | one number at poster scale; no cards, charts or badges competing |
+| Immediate | Busy | one number at poster scale; one card, for the number itself; no charts or badges competing |
 | Calm, private | Alarming, gamified | owner's ink and slate; one celeste accent for the biggest category and the one action; no red or green for money |
 | Native to the iPhone | Web template | Montserrat for UI text (the owner's choice, §3), capsule controls, a glass sheet with a 30 px radius concentric with the screen corner |
 
 **Direction: "Tinta y vidrio" (ink and glass)** — the typographic gravity of a newspaper's one-fact front page ×
 the owner's blue-slate ink palette × a sheet of clear iOS glass over waves of ink.
 
-The month total is set in Bebas Neue at poster scale, flush left, on the owner's darkest ink
-(`#06141B`). Below it the ink moves: five waves in the owner's blues start where the number ends and run behind the
-whole page. One clear sheet lies on them and holds the breakdown: a ranked list, a name and an amount per row, and a
-thin meter showing that category's share of the month. The sheet does not blur. The waves pass through it sharp and in
-place, and bend along its rim. (Until 0.1.0 the sheet was frosted over bands coloured by category; §14.)
+The month total is set in Bebas Neue at poster scale, flush left, on a card of frosted glass with a contactless mark:
+paying by phone is where the expenses come from. Under it, a sheet of the same glass holds the breakdown: a ranked
+list, a name and an amount per row, and a thin meter with that category's share of the month. Behind both, five waves
+in the owner's blues start behind the card and run down the page; the glass turns them into soft light. (Frosted over
+category bands in 0.1.0; one clear sheet with a refracted edge in 0.2.0, §14; the number on bare ink until 0.4.0.)
 
 **Design language** (`design-language.md` §4): `dark;achromatic;grotesk;medium;pill;type;left;choreographed;hairline`
 Market: `light;achromatic;grotesk;medium;pill;none;asymmetric;functional;hairline` — from 5 pages: https://www.stepbro.site/ https://www.tenpo.cl/ https://fintual.cl/ https://www.somosmach.com/ https://www.monarch.com/
@@ -108,7 +108,7 @@ Placed: one screen, two regions (hero, sheet). The screen ends on the last categ
 
 **Design principles:**
 1. *The number first* — when anything competes with the month total for size, weight or colour, the number wins.
-2. *Glass is a material, not a decoration* — glass is used once (the sheet) and only where something sits behind it; when glass and legibility conflict, legibility wins and the solid fallback is used.
+2. *Glass is a material, not a decoration* — one glass, for the card and the sheet, and only where something sits behind it; when glass and legibility conflict, legibility wins and the solid fallback is used.
 3. *Native before novel* — when a web idiom and an iOS idiom disagree (radius, type, control shape), iOS wins.
 4. *Calm money* — no red, no green, no counting up: a fact, not a scoreboard.
 
@@ -129,52 +129,51 @@ as anchor steps (marked "owner" in `primitives.json`).
 | Role | Light | Dark | Use |
 |---|---|---|---|
 | `surface.base` | `#f4f7f9` | `#06141B` | page |
-| `surface.glass` | `#ecf1f3` | `#11212D` | **solid** fallback of the glass sheet |
-| `glass.clear-tint` | white / 28 % | `#06141B` / 18 % | the clear sheet's tint |
-| `glass.clear-rim` / `glass.clear-specular` | white / 80 % · / 100 % | ink-white / 28 % · white / 50 % | the clear sheet's 1 px rim and its top highlight |
-| `glass.clear-line` | slate / 24 % | slate / 40 % | row dividers and meter outlines on the clear sheet |
-| `glass.rim` / `glass.sheen` | white / 75 % · / 90 % | ink-white / 14 % · / 22 % | edge and top highlight of the **solid** sheet (fallback and login) |
+| `surface.glass` | `#ecf1f3` | `#11212D` | **solid** fallback of the glass |
+| `glass.tint-start / -middle / -end` | white / 72 · 42 · 34 % | `rgb(93 102 106)` / 43 % · `rgb(30 49 59)` / 38 % · `rgb(7 20 27)` / 41 % | the glass's tint, corner to corner at 135° |
+| `field` | white / 75 % | `rgb(6 20 27)` / 55 % | the login's fields: more opaque than the glass |
 | `text.primary` | `#06141B` | `#eaeff1` | the number, row names |
-| `text.secondary` | `#253745` | `#CCD0CF` | amounts, state body |
-| `text.tertiary` | `#4A5C6A` | `#9BA8AB` | month label, captions |
+| `text.secondary` | `#253745` | `#CCD0CF` | month label, amounts, state body, field labels |
+| `text.tertiary` | `#4A5C6A` | `#9BA8AB` | "Finanzas" over the login form; **never on the glass** |
 | `text.link` | `#005e83` | `#80c8ee` | retry label |
 | `action.primary` | `#00739f` | `#80c8ee` | hairline button border, focus |
-| `chart.1…4`, `chart.none`, `chart.track` | celeste, then slates | celeste, then slates | row meters, ranked; `none` = Sin categoría |
-| `chart.track-clear` | white | `#06141B` | the meter track on the clear sheet |
+| `chart.1…4`, `chart.none` | celeste, then slates | celeste, then slates | row meters, ranked; `none` = Sin categoría; 3:1 against the track |
+| `chart.track` / `skeleton` | slate / 13 % | white / 8 % · / 15 % | meter track / skeleton blocks |
 | `backdrop.wave-1…5` | `#dbe8ef #b9dbeb #9fcfe6 #ccd9e0 #e8eff3` | `#0f2a38 #1d4559 #2a5d74 #16303f #0b1d27` | the ink waves, from the top down |
-| `border.subtle` | `#d9dfe2` | `#253745` | row dividers |
+| `border.strong` | `neutral.9` | `neutral-dark.10` | the login's fields, 3:1 |
 
-**Dark mode rules:** elevation by lightness (the glass rim and sheen, no shadow), text off-white `#eaeff1`, accent at
+**Dark mode rules:** elevation by the glass's rim, brighter at the top, and a soft shadow under it, text off-white `#eaeff1`, accent at
 `brand.6`. Dark is its own palette, not an inversion.
 
-**Contrast policy:** WCAG 2.2 AA for every text role, verified twice: `contrast.py --tokens` (every text role × every
-surface, both modes) and `contrast.py --pairs design/contrast-pairs.txt` (text on the clear tint over each wave, and on
-the bare waves). The same ratios were then measured on rendered pixels (§14). Results in §11. APCA is advisory here: dark `text.tertiary`
-(owner's `#9BA8AB`) reads APCA Lc 53 — fine for the 15 px medium month label by WCAG (7.6:1), not for long text, so
+**Contrast policy:** WCAG 2.2 AA for every text role; 3:1 for field borders, the focus ring and meter fills. Text on
+solid surfaces: `contrast.py --tokens`. On the glass, a blurred backdrop has no single colour, so it is measured on
+rendered pixels (§17) and the worst ones are kept in `contrast-pairs.txt`. If a pair fails, change the tint first,
+never the text size. APCA is advisory here: dark `text.tertiary`
+(owner's `#9BA8AB`) reads APCA Lc 53 — fine for a 15 px medium label by WCAG (7.6:1), not for long text, so
 tertiary is never used for paragraphs.
 
 ## 3. Typography
 
 | Role | Family | Why this face | Weights loaded |
 |---|---|---|---|
-| Display (the number, the error dash, the sheet title) | **Bebas Neue** (OFL-1.1, `@fontsource/bebas-neue`) | the owner's choice (2026-12-30, from four sampled pairings: "dale, usemos Bebas Neue + Montserrat"). A condensed display face with one weight and capitals only: the total stands tall and narrow, so it reads at poster scale in less width; its figures are tabular (every 8-character total is 2.988 em) | 400 only, Latin; `font-synthesis: none` so the browser never fakes a bold |
+| Display (the number, the error dash; on the login, "Finanzas" on the card) | **Bebas Neue** (OFL-1.1, `@fontsource/bebas-neue`) | the owner's choice (2026-12-30, from four sampled pairings: "dale, usemos Bebas Neue + Montserrat"). A condensed display face with one weight and capitals only: the total stands tall and narrow, so it reads at poster scale in less width; its figures are tabular (every 8-character total is 2.988 em) | 400 only, Latin; `font-synthesis: none` so the browser never fakes a bold |
 | Text / UI | **Montserrat** (OFL-1.1, `@fontsource-variable/montserrat`) | the owner's choice, fixed by the owner with the display face; it replaces the earlier "SF on purpose" reason (the screen no longer imitates the OS). A geometric sans that pairs with Bebas Neue's geometry; it has lining tabular figures (`lining-nums tabular-nums` on amounts and shares). It is wider than SF, checked with long names at 320 px | variable 100–900, Latin subset only (40 KB); 400, 500, 600 and 700 used |
 
 **Scale:** Operate, ratio ≈ 1.2 on a 17 px Montserrat body. The numeral is outside the scale: it is the one bold move.
 
 | Token | Size | Line-height | Tracking | Use |
 |---|---|---|---|---|
-| `typography.numeral` | `clamp(2.5rem, 30cqi, 10.25rem)`, Bebas 400 | 0.92 | 0 | month total up to 8 characters (`$450.000`): 86 px at 320, 100 px at 375, 163 px on the Mac. Proportional to the hero width, about 100 px at 375 by the owner's word: "y tambien haria un poco mas pequeño lo gastado en el mes, si resalta harto, pero unos px mas pequeños estaria bien" |
-| `typography.numeral-long` | `clamp(2rem, 24cqi, 8.25rem)`, Bebas 400 | 0.92 | 0 | 9+ characters (`$1.250.000`), picked by `formatted.length`; `$12.500.000` is 273 px in the 286 px hero at 320 |
+| `typography.numeral` | `min(30cqi, 10.25rem)`, Bebas 400 | 0.92 | 0 | month total up to 8 characters (`$450.000`): 74 px at 320, 89 px at 375. Proportional to the room inside the card, so the card's padding made it about 12 % smaller than before it. The size comes from the owner's word: "y tambien haria un poco mas pequeño lo gastado en el mes, si resalta harto, pero unos px mas pequeños estaria bien" |
+| `typography.numeral-long` | `min(24cqi, 8.25rem)`, Bebas 400 | 0.92 | 0 | 9+ characters (`$1.250.000`), picked by `formatted.length`; `$12.500.000` takes 95 % of the card's content width at any size |
 | `typography.title` | 20 px Montserrat bold | 1.2 | −0.01em | state headings ("No pudimos cargar tus gastos") |
-| `typography.sheet-title` | 26 px Bebas 400 | 1 | 0.02em | "Por categoría", shown in capitals by the face; the text stays sentence case |
+| `typography.sheet-title` | 17 px Montserrat semibold | 1.3 | 0 | "Por categoría" |
 | `typography.heading` | 28 px Montserrat bold | 1.15 | −0.01em | the Django login `h1` "Iniciar sesión", sentence case (owner: "no me gusta como se ve el iniciar sesion tan grande lo haria mas pequeño usaria Montserrat") |
 | `typography.body` | 17 px | 1.4 | 0 | row names, state body |
 | `typography.amount` | 17 px semibold | 1.3 | 0 | row amounts, with `font-variant-numeric: lining-nums tabular-nums` |
 | `typography.label` | 17 px semibold | 1.2 | 0 | button |
 | `typography.caption` | 15 px medium | 1.35 | 0 | month label |
 
-**Rules:** `cqi` needs `container-type: inline-size` on the hero wrapper. The number never wraps (`white-space:
+**Rules:** `cqi` needs `container-type: inline-size` on the card. The number never wraps (`white-space:
 nowrap`). Both stacks fall back to the system face (`-apple-system`, `system-ui`), so a font failure still reads; Bebas Neue's line height is set for its glyphs (cap and `$` reach 0.745 em), so a fallback may sit differently in the clip box. Sentence
 case everywhere; es-CL month names are lowercase (`diciembre`).
 
@@ -186,31 +185,32 @@ case everywhere; es-CL month names are lowercase (`diciembre`).
 - One column, max `size.content.max` = 34rem, centred on the Mac.
 - Radius: `radius.sheet` 30 px (concentric with the iPhone corner), `radius.control` capsule, `radius.meter` capsule, `radius.skeleton` 10 px. Rows have no radius: they are divided, not boxed.
 - Control height 50 px (iOS large button); targets ≥ 44 px.
-- Elevation: light mode `shadow.glass` (two layers, hue 240); dark mode none.
+- Elevation: `shadow.glass` in both modes: the rim, its brighter top and left, and one shadow.
 
 **Screen composition (T4 builds this):**
 
-1. **Hero** (on `surface.base`, never under glass). Top: `env(safe-area-inset-top)` + `space.10`. Month label
-   "Gastado en diciembre" (`caption`, `text.tertiary`), then `space.3`, then the total (`numeral`, `text.primary`).
-   Semantics: one `<h1>` containing both spans, so a screen reader hears "Gastado en diciembre, $13.480".
-2. **Glass sheet**, `space.8` below the number. Title "Por categoría" (`title`). A `<ul>` of rows: name left
-   (`body`, `text.primary`), amount right (`amount`, `text.secondary`), then a 6 px meter (`chart.track`, fill
-   `chart.<rank>`, width = category total ÷ month total). Row padding `space.inset.row`, hairline `border.subtle`
-   between rows. `category: null` renders "Sin categoría" with `chart.none`. Rank = position in the API order
-   (already `-total`), ranks ≥ 4 use `chart.4`. Each row also shows its share as text after the name ("Supermercado 56 %", `caption` size, regular, `text.secondary`, `aria-hidden` because the meter announces it); a share above 0 that rounds to 0 reads "<1 %".
-   On the phone the sheet runs to the bottom edge (`padding-bottom: env(safe-area-inset-bottom)`), top corners
-   rounded; on the Mac all four corners are rounded.
-3. **Ink waves** (`aria-hidden`, no pointer events), behind the whole page in every state. They start at the
-   waterline, the bottom of the hero, and scroll with the page. §6 has the rules.
+1. **The month's card** (`.frame-hero`). Same width as the sheet, padding `glass.padding` (20 px), radius 30 px.
+   "Gastado en diciembre" (`caption`, `text.secondary`) top left, the contactless mark (`aria-hidden`) top right, the
+   total bottom left. `ratio.card` (1.586, a bank card's) is a **minimum** height: with large text the card grows and
+   cuts nothing, and a long label goes around the mark. One `<h1>` holds both spans, so a screen reader hears
+   "Gastado en diciembre, $13.480".
+2. **The sheet**, `space.4` below. Title "Por categoría" (`sheet-title`), a `<ul>` of rows: name left (`body`,
+   `text.primary`), amount right (`amount`, `text.secondary`), then a 4 px meter (`chart.track`, fill `chart.<rank>`,
+   width = category total ÷ month total). **No lines between rows**: 8 px from a name to its meter, 20 px from a
+   meter to the next name. `category: null` renders "Sin categoría" with `chart.none`. Rank = position in the API
+   order, ranks ≥ 4 use `chart.4`. Each row also shows its share after the name ("Supermercado 56 %", `aria-hidden`
+   because the meter announces it); a share above 0 that rounds to 0 reads "<1 %".
+3. **Ink waves** (`aria-hidden`, no pointer events), behind the whole page in every state. They start behind the
+   card, 0.19 of its width below its top, and scroll with the page. §6 has the rules.
 
 **States:**
 
-| State | Hero | Sheet |
+| State | Card | Sheet |
 |---|---|---|
-| Loading | label shown; a `skeleton` block the height of the numeral, 60 % wide | title + 3 skeleton rows (§16); a soft opacity pulse, none under reduced motion; `aria-busy="true"` and visually hidden "Cargando tus gastos…" |
-| Loaded | label + total | rows on the clear sheet |
+| Loading | label and mark; a `skeleton` block where the figures will be, 60 % wide | title + 3 skeleton rows (§16); a soft opacity pulse, none under reduced motion; `aria-busy="true"` and visually hidden "Cargando tus gastos…" |
+| Loaded | label + total | rows |
 | Empty month (`month_total: 0`, no rows) | label + `$0` (the true value) | body text: "Aún no tienes gastos en diciembre." |
-| Error | label hidden; in its place `title` "No pudimos cargar tus gastos", `body` "Revisa tu conexión e intenta de nuevo.", hairline button "Reintentar" | not rendered — never a fake `$0` |
+| Error | label + "—" | not rendered — never a fake `$0`. On the waves, under the card: `title` "No pudimos cargar tus gastos", `body` "Revisa tu conexión e intenta de nuevo.", button "Reintentar" |
 
 ## 5. Motion
 
@@ -226,8 +226,10 @@ case everywhere; es-CL month names are lowercase (`diciembre`).
 | `ease.enter` | `cubic-bezier(0.16, 1, 0.3, 1)` | entrances (GSAP `expo.out`) |
 | `ease.press` | `cubic-bezier(0.3, 0, 0.2, 1)` | press |
 
-**The loading skeleton gives way to the data** (T9, `motion.ts`): the new sheet fades in over the old one (0–0.16 s),
-the skeleton then fades out (0.08–0.32 s), the number rises from 0 s, the rows from 0.12 s and the meters from 0.18 s.
+**The loading skeleton gives way to the data** (`motion.ts`): the real card takes over from the skeleton's at once,
+because they are the same; the two sheets cross-fade (0–0.24 s); the number rises inside the card from 0 s, the rows
+from 0.12 s and the meters from 0.18 s. Never fade an element **around** the glass: an ancestor with opacity below 1
+becomes the backdrop's root, and the blur loses the waves.
 The plan below is the original one; `motion.ts` holds the current times.
 
 **The one orchestrated entrance (plan for T4, `gsap-react`):**
@@ -239,7 +241,7 @@ The plan below is the original one; `motion.ts` holds the current times.
 - Built inside `gsap.matchMedia()`: the timeline exists only under `(prefers-reduced-motion: no-preference)`. Under
   `reduce` nothing animates: the content is simply there.
 - Only `gsap.from()` / `fromTo()` on transform and opacity (`autoAlpha`), so content is visible at rest if
-  JavaScript or GSAP fails (`motion.md` §7b). Never animate the waves, the lens or the sheet.
+  JavaScript or GSAP fails (`motion.md` §7b). Never animate the waves or the blur.
 
 ```
 tl = gsap.timeline({ defaults: { ease: "expo.out" } })
@@ -256,37 +258,27 @@ of a second and read as a slot machine.
 **Press feedback:** CSS only — `:active { transform: scale(0.97) }` over `duration.press` / `ease.press` on the
 retry button; `background: button.hairline.bg-pressed`. Rows are not interactive in v1, so they get no press state.
 
-## 6. The clear glass and the ink waves (rules)
+## 6. The frosted glass and the ink waves (rules)
 
-- **One glass surface:** the category sheet. Not the number, not the button, not a header.
-- **Clear, never frosted.** No `backdrop-filter`. The middle of the sheet is really transparent: the page's own waves
-  show through it, so they line up with the waves outside by construction. Only the outer `glass-sheet.bezel` (36 px)
-  is painted, on a canvas under the text (`src/glass/drawLens.ts`).
-- **The bend reads outwards** (`glass-sheet.refraction`, 40 px at the rim). Reading inwards, as the prototype did,
-  mirrors the scene, and a wave crest near the edge turns into a stray blob.
-- **Why a canvas:** `backdrop-filter: url()` has no effect in Safari (WebKit bug 245510), and an SVG displacement
-  filter rendered broken in WebKit. Canvas and page use the same geometry (`inkWaves.ts`) and the same tokens.
-- **The waves** hang from the waterline and depend only on it and on the page width. A new row or a taller page never
-  moves them. They have no outlines, and neighbours stay close in lightness, so an edge never reads as a line struck
-  through text. A set is five waves; a very long page repeats it after a calm stretch.
-- **Solid by default.** The CSS sheet is the solid one (`--glass-sheet-bg-fallback`). It gets `data-glass="clear"` only
-  after the lens is drawn, so without canvas, after a failed drawing, or under `prefers-reduced-transparency`, the
-  solid sheet stays. Text never depends on the effect.
-- **Draw once** per size, position or colour scheme. Never per frame, never on scroll.
-- **Contrast is proven on composites and on pixels** (§2, §14). Changing a `backdrop.wave-*` colour or
-  `glass.clear-tint` requires re-running `contrast.py --pairs`.
-- **Meters on the clear sheet** use `chart.track-clear` with a `glass.clear-line` outline, so the whole track shows
-  over every wave.
-- The hero number never sits under glass, at rest or while scrolling (no sticky glass header in v1).
-- **Text roles:** only `text.primary` and `text.secondary` on the sheet and on the bare waves. **`text.tertiary` and
-  `text.link` stay off both.** Re-measured for the clear sheet over the brightest dark wave: tertiary 3.61:1 (fails),
-  link 4.80:1 (passes with little room, and nothing needs it); on the bare wave 2.94:1 and 3.91:1. So the rule stays,
-  the month label sits above the waves, and "Reintentar" has a solid `surface.base` fill. Guarded on the sheet by
-  `src/dashboard/glassTextRoles.test.ts`.
+- **One glass, written once:** `.frame-glass` in `src/frame/frame.css`. The month's card, the category sheet, the login
+  form and the login card use it. `src/frame/glass.test.ts` fails if a second one appears.
+- **The material:** 38 px blur, saturation 1.5, a tint from corner to corner, a 1 px rim brighter along the top and the
+  left, one shadow. All of it tokens (`glass.*`, `shadow.glass`).
+- **Solid by default.** The blur comes inside `@supports`, with the `-webkit-` prefix older iPhones need, and
+  `prefers-reduced-transparency: reduce` takes it back to `surface.glass`. Written that way round on purpose: a browser
+  that does not know the media feature must still get the glass.
+- **Never** give an element around the glass an opacity, a filter or a mask (§5).
+- **The waves** start behind the card (`waterlineBehind()` in `inkWaves.ts`) and depend only on the card's top and
+  width, never on its height, so large text does not move them. A set is five waves without outlines; a very long page
+  repeats it after a calm stretch.
+- **Text on the glass:** only `text.primary` and `text.secondary`. `text.tertiary` and `text.link` stay off it and off
+  the bare waves; "Reintentar" has a solid fill. Red text goes on its own solid surface: the login's field errors use
+  the same box as its alert. Guarded by `glass.test.ts`.
+- **Changing a `backdrop.wave-*` colour or a `glass.tint-*`** means measuring the pixels again (§17).
 
 ## 7. Iconography & imagery
 
-- No icons are needed in v1. If one is added later: Lucide, 1.5 px stroke, `text.tertiary`. Never emoji.
+- The contactless mark on the card is the only icon; its three paths live in `src/frame/contactless.ts`. If one is added later: Lucide, 1.5 px stroke, `text.tertiary`. Never emoji.
 - No illustration; empty and error states are typographic.
 
 ## 8. Voice & microcopy (es-CL)
@@ -323,7 +315,7 @@ Amounts: always `Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP"
 - No count-up animation of the total.
 - No red/green money colours; no badges, streaks or progress-to-budget rings.
 - No chart or donut next to the number; no card per category.
-- No glass on the number; no blur; no animated waves; no second glass surface (the login sheet and its card are solid).
+- No second kind of glass; no animated blur; no animated waves; no lines between rows.
 - No gradient text, no glow blobs, no imported blue/indigo/violet (`ui-ux-pro-max` suggested `#1E40AF` + a green CTA: rejected, off the owner's palette).
 - No Inter, no Caveat/Quicksand (also suggested by `ui-ux-pro-max`: wrong voice for money).
 
@@ -353,6 +345,7 @@ behind the glass at real data before trusting the effect. Open items: owner appr
 | 0.1.0 | 2026-12-30 | initial direction and tokens (T1) |
 | 0.2.0 | 2026-12-30 | clear glass over ink waves replaces the frosted glass and the category bands (T8, §14) |
 | 0.3.0 | 2026-12-30 | ink waves behind the login, and the contactless card after a successful login (T7, §15) |
+| 0.4.0 | 2026-12-31 | the total on a glass card; one frosted glass for everything; the login card stays and becomes the month's card (T11, §17) |
 
 ## 13. Review of record — the dashboard screen (T4, phase 7)
 
@@ -442,6 +435,8 @@ tween of the entrance (see above).
 
 ## 14. Review of record — clear glass over ink waves (T8, 2026-12-30)
 
+> Superseded by §17: the sheet is frosted again and the lens is gone. Kept as a record.
+
 **Owner's decision.** Asked for "el liquid glass dcomo ios en clear"; after seeing three samples: "dale, vamos con el
 clear sobre olas de tinta". This replaces the frosted sheet, the category bands and decision 2 of §13 ("Más brillo").
 
@@ -507,29 +502,30 @@ Chromium only); the largest text sizes.
 siguiente pagina para eso usa gsap"; after five prototypes: "dale, vamos con la tarjeta sin contacto".
 
 **What it says.** Paying by phone is how the expenses get here, so entering looks like one payment: the sheet becomes
-a card, its waves light up one by one, a check appears, and the card leaves upwards.
+a card, its waves light up one by one, a check appears, and that card stays: it becomes the month's card (§17).
 
 | Time | What moves |
 |---|---|
 | 0.00 | the form's content and the heading fade |
-| 0.08–0.38 | the sheet closes to the card's height (`scaleY`) while the card fades in over it |
+| 0.08–0.44 | the form closes to the card's height (`scaleY`) and one glass fades out as the other fades in |
 | 0.40–0.72 | the three waves light up, 90 ms apart |
 | 0.46 | the card tilts back 14° |
 | 0.70–1.04 | the check grows, then its tick is drawn |
-| 1.12–1.56 | the card leaves upwards, and the browser goes to the dashboard, which plays its own entrance (§5) |
+| 1.12–1.56 | the card goes to the month card's exact place; its texts and the check give way to "Gastado en {mes}" and the block of the total; the skeleton's sheet appears under it; the browser goes to the dashboard |
+| 1.12–1.56 | when `next` leads somewhere else: the card leaves upwards |
 
 **Rules**
 - Only after a login, never for a wrong password. Leaving is capped at 1.6 s after the server's answer, even if the
-  animation stalls. `prefers-reduced-motion`, or no GSAP: straight to the dashboard.
+  animation stalls, and the page is then put in its final state. `prefers-reduced-motion`, or no GSAP: straight to the dashboard.
 - Django decides the destination. The page follows Django's redirect and never reads its own `next`.
-- The card is the same dark object in both modes (`data-theme="dark"` on the element). It names no bank or card
+- The card is the page's own glass in both modes. It names no bank or card
   network, and it is `aria-hidden`: it repeats what the page already said.
-- Its proportions are fixed, so its contents scale with it (`cqi`) and stop growing with the text size. A long
+- What only the login shows scales with the card (`cqi`) and stops growing with the text size. A long
   username ends in an ellipsis before the check.
-- The login sheet stays **solid**. "Finanzas" (`text.tertiary`) and the heading stand above the waves' crests.
+- The form is on the glass; its fields are more opaque, and its errors solid. "Finanzas" (`text.tertiary`) and the heading stand above the waves' crests.
 - **One source for the waves:** `frontend/src/glass/inkWaves.ts`. `npm run sync:login` writes Django's copy, and GSAP's
   and Bebas Neue's; `frontend/deploy/loginAssets.test.ts` fails when a copy is out of date. The waterline comes from
-  `--hero-height` in `src/frame/frame.css`, which both pages load; the same test covers that file.
+  `waterlineBehind()` in the same file, and the card's shape from `src/frame/frame.css`; the same test covers both.
 - **The first frame already has the waves.** `src/frame/firstFrame.ts` is bundled into a small inline script in the
   built `index.html`; React replaces its drawing. A future Content-Security-Policy must allow it (hash).
 
@@ -545,7 +541,7 @@ and the largest text sizes.
 
 ## 16. The skeleton: no empty moment (T9, 2026-12-30)
 
-The skeleton appears behind the leaving card, stays while the page changes, and gives way to the data in place.
+The skeleton appears around the card, which is its month card, stays while the page changes, and gives way to the data in place.
 
 - **One source.** `src/frame/skeleton.ts` (the shape) and `src/frame/frame.css` (its boxes, shared with the real screen).
   The login page, the first frame of `index.html` and React all use them. `npm run sync:login` writes Django's copies;
@@ -570,3 +566,63 @@ layout shift 0. From leaving the login to React on a slow 4G: about 1340 ms with
 
 **Not verified:** a real iPhone and a real screen reader. At 320 px and 200 % text, "Entretenimiento" and
 "Supermercado" are wider than the row and still break.
+
+## 17. The month's card, on frosted glass (T11, 2026-12-31)
+
+**Owner's decision.** After seeing the four screens before and after: "dale, lo apruebo así, con la tarjeta del login
+quedándose" and "dale, apruebo los cinco cambios". This replaces the clear sheet of §14 and its lens (canvas, tokens
+and tests removed).
+
+**What changed.** The total stands on a card; card, sheet, login form and login card are one frosted glass (§6); no
+lines between rows and 4 px meters; "Por categoría" in Montserrat; the waves start behind the card; and the card of the
+login stays, and becomes the month's card (§15).
+
+**The page change.** The login card is laid out in the month card's place from the start and a transform holds it over
+the form, so it ends without one, on whole pixels. The login page keeps the skeleton over the card, because the
+dashboard paints its sheet over the card's shadow. Measured with the settled login page against the dashboard's first
+screen, at five sizes and both modes: 0 pixels differ in WebKit; in Chromium, 0 where the column starts on a whole
+pixel, and otherwise only the smoothing of some letter edges (up to 0.13 % of the pixels).
+
+**Contrast, worst rendered pixel** (Chromium and WebKit; 320, 375, 812 landscape and 1440 px; 1, 2, 5 and 12 categories).
+The dark tint is deeper than in the approved picture for these to pass; no text size changed.
+
+| What | Dark | Light |
+|---|---|---|
+| Month label | 7.95 | 11.47 |
+| Total | 7.03 | 13.86 |
+| Total, 9+ characters | 7.03 | 13.51 |
+| Error dash | 5.24 | 9.10 |
+| "Por categoría" | 5.91 | 14.22 |
+| Category name | 5.93 | 13.83 |
+| Share | 4.55 | 9.06 |
+| Amount | 4.92 | 8.87 |
+| Empty month | 4.55 | 8.90 |
+| Error title (waves) | 6.21 | 10.58 |
+| Error body (waves) | 4.63 | 7.32 |
+| Login label | 4.91 | 9.16 |
+| Typed text | 11.40 | 17.19 |
+| Login alert and field errors | 7.08 | 6.68 |
+| Login button | 10.16 | 5.31 |
+| Field border / glass | 4.03 | 3.72 |
+| Field border / field | 6.93 | 4.68 |
+| Invalid border / glass | 3.75 | 5.87 |
+| Focus ring / glass | 4.21 | 3.85 |
+| Meter 1 / track | 3.35 | 3.21 |
+| Meter 2 / track | 4.12 | 7.32 |
+| Meter 3 / track | 5.22 | 4.79 |
+| Meter 4+ / track | 4.58 | 3.66 |
+| Sin categoría / track | 3.16 | 3.01 |
+| Track / glass (decorative) | 1.10 | 1.13 |
+
+The track is decorative: the share is written beside it and is the meter's accessible value.
+
+**Smoothness.** Login animation in Chromium with the CPU 4 times slower, 6 runs each: median 16.7 ms and 95th
+percentile 16.8 ms before and after; no frame over 20 ms after.
+
+**Recordings** (production build, real Django, 375 px, dark and light; warm cache, empty cache, slow network; after
+the login and opening `/` directly; both engines): 24 of 24 without an empty moment, layout shift 0, card and sheet in
+one place throughout.
+
+**Not verified:** a real iPhone. Playwright's WebKit does not paint `backdrop-filter`, so how the blur looks and what it
+costs was only seen in Chromium. Autofill colours were not rendered either: the field is solid `surface.base` then,
+and that pair is checked by tokens.
