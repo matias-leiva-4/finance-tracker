@@ -11,15 +11,22 @@ async function showFirstFrame() {
   await import("./firstFrame");
 }
 
-/** What the browser does when the main script cannot be loaded. */
-function failMainScript() {
-  const script = document.createElement("script");
-  script.src = "/assets/index.js";
-  // jsdom does not load scripts by itself.
-  document.head.append(script);
-  script.dispatchEvent(new Event("error"));
-  script.remove();
+/** What the browser does when a file cannot be loaded. */
+function fail(html: string) {
+  // Parsed on its own, so jsdom does not try to load anything.
+  const file = new DOMParser()
+    .parseFromString(html, "text/html")
+    .querySelector("script, link, img")!;
+  document.head.append(file);
+  file.dispatchEvent(new Event("error"));
+  file.remove();
 }
+
+/** The main script, as Vite writes it into index.html. */
+const failMainScript = () =>
+  fail(
+    '<script type="module" crossorigin src="/assets/index-DChmYvhW.js"></script>',
+  );
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -73,6 +80,30 @@ describe("the first frame, before React", () => {
     button.click();
     // jsdom cannot navigate: it reports the attempt as an error instead.
     expect(reload.mock.calls[0][0].message).toMatch(/navigation/);
+  });
+
+  it.each([
+    [
+      "another site's script",
+      '<script src="https://tool.example/a.js"></script>',
+    ],
+    [
+      "another site's module",
+      '<script type="module" src="https://tool.example/assets/a.js"></script>',
+    ],
+    [
+      "another script of this site",
+      '<script src="/static/toolbar.js"></script>',
+    ],
+    ["a font", '<link rel="preload" as="font" href="/assets/bebas.woff2">'],
+    ["an image", '<img src="/assets/a.png">'],
+  ])("keeps the skeleton when what fails is %s", async (_, html) => {
+    await showFirstFrame();
+
+    fail(html);
+
+    expect(skeleton()).not.toBeNull();
+    expect(alertText()).toBeUndefined();
   });
 
   it("gives way after 15 s when the main script never answers", async () => {

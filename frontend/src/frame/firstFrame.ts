@@ -64,8 +64,11 @@ function showError() {
   draw();
 }
 
+/** The app's own script, as Vite writes it into index.html. A tool or an extension may add others. */
+const APP_SCRIPT = 'script[type="module"][src^="/assets/"]';
+
 const onError = ({ target }: Event) => {
-  if (target instanceof HTMLScriptElement) {
+  if (target instanceof Element && target.matches(APP_SCRIPT)) {
     showError();
   }
 };
