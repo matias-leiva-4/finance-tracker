@@ -404,9 +404,10 @@ class DashboardSummaryEndpointTests(APITestCase):
             response.json(),
             {
                 "month_total": 13482,
+                "expense_count": 2,
                 "category_totals": [
-                    {"category": "Groceries", "total": 13481},
-                    {"category": None, "total": 1},
+                    {"category": "Groceries", "icon": "tag", "total": 13481},
+                    {"category": None, "icon": "tag", "total": 1},
                 ],
             },
         )
@@ -455,12 +456,14 @@ class DashboardSummaryMonthTests(WithoutBaseSet, APITestCase):
 
         self.assertEqual(late_last_month.astimezone(UTC).month, self.month_start.month)
         self.assertEqual(
-            self.get_summary(), {"month_total": 0, "category_totals": []}
+            self.get_summary(),
+            {"month_total": 0, "expense_count": 0, "category_totals": []},
         )
 
     def test_empty_month_has_zero_total_and_no_categories(self):
         self.assertEqual(
-            self.get_summary(), {"month_total": 0, "category_totals": []}
+            self.get_summary(),
+            {"month_total": 0, "expense_count": 0, "category_totals": []},
         )
 
     def test_category_totals_are_grouped_and_ordered_by_total(self):
@@ -471,8 +474,8 @@ class DashboardSummaryMonthTests(WithoutBaseSet, APITestCase):
         self.assertEqual(
             self.get_summary()["category_totals"],
             [
-                {"category": "Transport", "total": 5000},
-                {"category": "Food", "total": 3000},
+                {"category": "Transport", "icon": "tag", "total": 5000},
+                {"category": "Food", "icon": "tag", "total": 3000},
             ],
         )
 
@@ -483,8 +486,8 @@ class DashboardSummaryMonthTests(WithoutBaseSet, APITestCase):
         self.assertEqual(
             self.get_summary()["category_totals"],
             [
-                {"category": "Food", "total": 1000},
-                {"category": None, "total": 500},
+                {"category": "Food", "icon": "tag", "total": 1000},
+                {"category": None, "icon": "tag", "total": 500},
             ],
         )
 
@@ -496,7 +499,7 @@ class DashboardSummaryMonthTests(WithoutBaseSet, APITestCase):
 
         self.assertEqual(
             self.get_summary()["category_totals"],
-            [{"category": "Food", "total": 1000}],
+            [{"category": "Food", "icon": "tag", "total": 1000}],
         )
 
     def test_equal_totals_are_ordered_by_category_name(self):
@@ -508,8 +511,8 @@ class DashboardSummaryMonthTests(WithoutBaseSet, APITestCase):
         self.assertEqual(
             self.get_summary()["category_totals"],
             [
-                {"category": "Alfa", "total": 1000},
-                {"category": "Zeta", "total": 1000},
+                {"category": "Alfa", "icon": "tag", "total": 1000},
+                {"category": "Zeta", "icon": "tag", "total": 1000},
             ],
         )
 

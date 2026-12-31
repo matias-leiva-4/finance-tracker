@@ -3,9 +3,27 @@ info:
   title: Finance Tracker API
   version: 1.0.0
 paths:
+  /api/categories/:
+    get:
+      operationId: categories_list
+      description: List the categories by name.
+      tags:
+      - categories
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
   /api/dashboard/:
     get:
       operationId: dashboard_retrieve
+      description: Summarize the current month.
       tags:
       - dashboard
       security:
@@ -17,6 +35,108 @@ paths:
               schema:
                 $ref: '#/components/schemas/DashboardSummary'
           description: ''
+  /api/expenses/:
+    get:
+      operationId: expenses_list
+      description: List the expenses by day, 14 days with expenses per page.
+      parameters:
+      - in: query
+        name: before
+        schema:
+          type: string
+          format: date
+        description: 'Only days earlier than this one: the next_before of the last
+          page.'
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Part of the merchant, ignoring case and accents.
+      tags:
+      - expenses
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpensePage'
+          description: ''
+    post:
+      operationId: expenses_create
+      description: Add an expense by hand. Without a category the rules apply.
+      tags:
+      - expenses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Expense'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Expense'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Expense'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+  /api/expenses/{id}/:
+    patch:
+      operationId: expenses_partial_update
+      description: Change any of the fields. A null category_id clears the category.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - expenses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExpense'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExpense'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExpense'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+    delete:
+      operationId: expenses_destroy
+      description: Delete the expense for good.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - expenses
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/expenses/shortcut/:
     post:
       operationId: expenses_shortcut_create
@@ -45,21 +165,43 @@ paths:
           description: ''
 components:
   schemas:
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        icon:
+          allOf:
+          - $ref: '#/components/schemas/IconEnum'
+          readOnly: true
+      required:
+      - icon
+      - id
+      - name
     CategoryTotal:
       type: object
       properties:
         category:
           type: string
           nullable: true
+        icon:
+          $ref: '#/components/schemas/IconEnum'
         total:
           type: integer
       required:
       - category
+      - icon
       - total
     DashboardSummary:
       type: object
       properties:
         month_total:
+          type: integer
+        expense_count:
           type: integer
         category_totals:
           type: array
@@ -67,7 +209,167 @@ components:
             $ref: '#/components/schemas/CategoryTotal'
       required:
       - category_totals
+      - expense_count
       - month_total
+    Expense:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        amount:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        merchant:
+          type: string
+          maxLength: 250
+        occurred_at:
+          type: string
+          format: date-time
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category'
+          readOnly: true
+          nullable: true
+        category_id:
+          type: integer
+          writeOnly: true
+          nullable: true
+      required:
+      - amount
+      - category
+      - id
+      - merchant
+      - occurred_at
+      - source
+    ExpenseDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        total:
+          type: integer
+        expenses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Expense'
+      required:
+      - date
+      - expenses
+      - total
+    ExpensePage:
+      type: object
+      properties:
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseDay'
+        next_before:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - days
+      - next_before
+    IconEnum:
+      enum:
+      - cart
+      - basket
+      - utensils
+      - bus
+      - fuel
+      - pill
+      - house
+      - bolt
+      - repeat
+      - bag
+      - ticket
+      - dumbbell
+      - book
+      - plane
+      - scissors
+      - tag
+      - gift
+      - heart
+      - paw
+      - baby
+      - phone
+      - wifi
+      - laptop
+      - music
+      - gamepad
+      - coffee
+      - shirt
+      - car
+      - coins
+      - wrench
+      type: string
+      description: |-
+        * `cart` - Carrito de compras
+        * `basket` - Canasto
+        * `utensils` - Cubiertos
+        * `bus` - Bus
+        * `fuel` - Bencina
+        * `pill` - Remedio
+        * `house` - Casa
+        * `bolt` - Rayo
+        * `repeat` - Repetición
+        * `bag` - Bolsa
+        * `ticket` - Entrada
+        * `dumbbell` - Pesa
+        * `book` - Libro
+        * `plane` - Avión
+        * `scissors` - Tijeras
+        * `tag` - Etiqueta
+        * `gift` - Regalo
+        * `heart` - Corazón
+        * `paw` - Huella
+        * `baby` - Bebé
+        * `phone` - Teléfono
+        * `wifi` - Wifi
+        * `laptop` - Computador
+        * `music` - Música
+        * `gamepad` - Videojuegos
+        * `coffee` - Café
+        * `shirt` - Polera
+        * `car` - Auto
+        * `coins` - Monedas
+        * `wrench` - Herramienta
+    PatchedExpense:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        amount:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        merchant:
+          type: string
+          maxLength: 250
+        occurred_at:
+          type: string
+          format: date-time
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category'
+          readOnly: true
+          nullable: true
+        category_id:
+          type: integer
+          writeOnly: true
+          nullable: true
     ShortcutExpense:
       type: object
       properties:
