@@ -8,7 +8,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.4.0. Direction approved 2026-12-30; **a glass card for the total, and one frosted glass** since the owner's decision of 2026-12-31 (§6, §17) |
+| Version | 0.5.0. Direction approved 2026-12-30; **the month as a ring of its categories, a navigation and lit borders** since the owner's decision of 2026-12-31 (§18) |
 | Owner | Owner of the repository (directs); agents write (S7) |
 | Last reviewed | 2026-12-31 |
 | Applies to | web app (`frontend/`), later the Django login template (T6) |
@@ -36,7 +36,7 @@ screens were measured with `shoot.py --profile` (stepbro.site, Tenpo, Fintual, M
 | Chilean fintech first screens lead with balances, offers and cards; spending is two taps deep | the month total is the first and largest thing; nothing above it but its label | hero, `typography.numeral` |
 | The owner reads it one-handed in a few seconds at a till | no interaction needed to get the answer; 17 px iOS body; amounts right-aligned with tabular figures | rows, `typography.amount` |
 | All five references use grotesk type and capsule or hairline controls | grotesk display, capsule hairline button | `font.family.display`, `button.hairline` |
-| Monarch-style dashboards let charts compete with the total | no chart, no donut: a ranked list with one thin meter per row | category rows |
+| Monarch-style dashboards let charts compete with the total | the total stands inside the only chart, a ring in one hue; the list says the same in words (no chart at all until 0.5.0) | the month's card |
 | The owner asked for liquid glass; glass over a flat colour is just a tinted card | the sheet sits over a drawn scene, waves in the owner's blues, so there is light and colour for it to blur | `color.backdrop.wave-*` |
 
 **Attributes / anti-attributes:**
@@ -50,9 +50,8 @@ screens were measured with `shoot.py --profile` (stepbro.site, Tenpo, Fintual, M
 **Direction: "Tinta y vidrio" (ink and glass)** — the typographic gravity of a newspaper's one-fact front page ×
 the owner's blue-slate ink palette × a sheet of clear iOS glass over waves of ink.
 
-The month total is set in Bebas Neue at poster scale, flush left, on a card of frosted glass with a contactless mark:
-paying by phone is where the expenses come from. Under it, a sheet of the same glass holds the breakdown: a ranked
-list, a name and an amount per row, and a thin meter with that category's share of the month. Behind both, five waves
+The month total is set in Bebas Neue inside a ring of the month's categories, on a card of frosted glass. Under it, a
+sheet of the same glass holds the breakdown: a ranked list with each category's icon, name, amount and share. Behind both, five waves
 in the owner's blues start behind the card and run down the page; the glass turns them into soft light. (Frosted over
 category bands in 0.1.0; one clear sheet with a refracted edge in 0.2.0, §14; the number on bare ink until 0.4.0.)
 
@@ -98,7 +97,7 @@ with solid fallbacks.
 on error is the only action. Result form: **figure** — the answer is one number.
 
 **Proposals to confirm** (not stated by the owner):
-- The meter shows each category's **share of the month total** (not its size relative to the biggest category) — so the meters of all rows add up to the whole month. Owner confirms at check-in.
+- Each category shows its **share of the month total** (not its size relative to the biggest one), so the ring is the whole month. Owner confirms at check-in.
 - The screen follows the phone's light/dark setting; dark is the designed signature mode. Owner may prefer dark always.
 
 **Convergence overrides** (warnings in `design/convergence-warnings.json`):
@@ -137,15 +136,15 @@ as anchor steps (marked "owner" in `primitives.json`).
 | `text.tertiary` | `#4A5C6A` | `#9BA8AB` | "Finanzas" over the login form; **never on the glass** |
 | `text.link` | `#005e83` | `#80c8ee` | retry label |
 | `action.primary` | `#00739f` | `#80c8ee` | hairline button border, focus |
-| `chart.1…4`, `chart.none` | celeste, then slates | celeste, then slates | row meters, ranked; `none` = Sin categoría; 3:1 against the track |
-| `chart.track` / `skeleton` | slate / 13 % | white / 8 % · / 15 % | meter track / skeleton blocks |
+| `chart.1…6`, `chart.none` | dark to light blue, one hue | light to darker blue, one hue | ring segments and their rows' circles, ranked; `none` = Sin categoría; 3:1 against the glass |
+| `chart.track` / `skeleton` | slate / 13 % | white / 8 % · / 15 % | the ring without expenses / skeleton blocks |
 | `backdrop.wave-1…5` | `#dbe8ef #b9dbeb #9fcfe6 #ccd9e0 #e8eff3` | `#0f2a38 #1d4559 #2a5d74 #16303f #0b1d27` | the ink waves, from the top down |
 | `border.strong` | `neutral.9` | `neutral-dark.10` | the login's fields, 3:1 |
 
 **Dark mode rules:** elevation by the glass's rim, brighter at the top, and a soft shadow under it, text off-white `#eaeff1`, accent at
 `brand.6`. Dark is its own palette, not an inversion.
 
-**Contrast policy:** WCAG 2.2 AA for every text role; 3:1 for field borders, the focus ring and meter fills. Text on
+**Contrast policy:** WCAG 2.2 AA for every text role; 3:1 for field borders, the focus ring and the ring's segments. Text on
 solid surfaces: `contrast.py --tokens`. On the glass, a blurred backdrop has no single colour, so it is measured on
 rendered pixels (§17) and the worst ones are kept in `contrast-pairs.txt`. If a pair fails, change the tint first,
 never the text size. APCA is advisory here: dark `text.tertiary`
@@ -163,11 +162,11 @@ tertiary is never used for paragraphs.
 
 | Token | Size | Line-height | Tracking | Use |
 |---|---|---|---|---|
-| `typography.numeral` | `min(30cqi, 10.25rem)`, Bebas 400 | 0.92 | 0 | month total up to 8 characters (`$450.000`): 74 px at 320, 89 px at 375. Proportional to the room inside the card, so the card's padding made it about 12 % smaller than before it. The size comes from the owner's word: "y tambien haria un poco mas pequeño lo gastado en el mes, si resalta harto, pero unos px mas pequeños estaria bien" |
-| `typography.numeral-long` | `min(24cqi, 8.25rem)`, Bebas 400 | 0.92 | 0 | 9+ characters (`$1.250.000`), picked by `formatted.length`; `$12.500.000` takes 95 % of the card's content width at any size |
+| `typography.numeral` | `min(23.6cqi, 3.625rem)`, Bebas 400 | 0.92 | 0 | month total up to 8 characters (`$450.000`), inside the ring: 58 px. When the ring gives way to large text, 30cqi |
+| `typography.numeral-long` | `min(18.6cqi, 2.85rem)`, Bebas 400 | 0.92 | 0 | 9+ characters (`$1.250.000`), picked by `formatted.length`; `$12.500.000` fits inside the ring at 320 px. With large text, 24cqi |
 | `typography.title` | 20 px Montserrat bold | 1.2 | −0.01em | state headings ("No pudimos cargar tus gastos") |
 | `typography.sheet-title` | 17 px Montserrat semibold | 1.3 | 0 | "Por categoría" |
-| `typography.heading` | 28 px Montserrat bold | 1.15 | −0.01em | the Django login `h1` "Iniciar sesión", sentence case (owner: "no me gusta como se ve el iniciar sesion tan grande lo haria mas pequeño usaria Montserrat") |
+| `typography.heading` | 28 px Montserrat bold | 1.15 | −0.01em | a page's title without a card ("Gastos") and the Django login `h1` "Iniciar sesión", sentence case (owner: "no me gusta como se ve el iniciar sesion tan grande lo haria mas pequeño usaria Montserrat") |
 | `typography.body` | 17 px | 1.4 | 0 | row names, state body |
 | `typography.amount` | 17 px semibold | 1.3 | 0 | row amounts, with `font-variant-numeric: lining-nums tabular-nums` |
 | `typography.label` | 17 px semibold | 1.2 | 0 | button |
@@ -182,24 +181,25 @@ case everywhere; es-CL month names are lowercase (`diciembre`).
 - Base unit 4 px on an 8 pt rhythm: `space.1–11` = 2, 4, 8, 12, 16, 20, 24, 32, 40, 56, 72.
 - Page margin `space.margin.page` = `min(5.3vw, 1.5rem)` (20 px on a 375–390 pt iPhone). It does not grow with
   the text size: large text needs that room.
-- One column, max `size.content.max` = 34rem, centred on the Mac.
-- Radius: `radius.sheet` 30 px (concentric with the iPhone corner), `radius.control` capsule, `radius.meter` capsule, `radius.skeleton` 10 px. Rows have no radius: they are divided, not boxed.
+- One column, max `size.content.max` = 26.25rem (420 px), centred on the Mac in the space beside the sidebar.
+- Radius: `radius.sheet` 30 px (concentric with the iPhone corner), `radius.control` capsule, `radius.skeleton` 10 px. Rows have no radius: they are divided, not boxed.
 - Control height 50 px (iOS large button); targets ≥ 44 px.
-- Elevation: `shadow.glass` in both modes: the rim, its brighter top and left, and one shadow.
+- Elevation: the light on the glass's border (§6) and one shadow, `shadow.glass`, in both modes.
 
 **Screen composition (T4 builds this):**
 
-1. **The month's card** (`.frame-hero`). Same width as the sheet, padding `glass.padding` (20 px), radius 30 px.
-   "Gastado en diciembre" (`caption`, `text.secondary`) top left, the contactless mark (`aria-hidden`) top right, the
-   total bottom left. `ratio.card` (1.586, a bank card's) is a **minimum** height: with large text the card grows and
-   cuts nothing, and a long label goes around the mark. One `<h1>` holds both spans, so a screen reader hears
-   "Gastado en diciembre, $13.480".
-2. **The sheet**, `space.4` below. Title "Por categoría" (`sheet-title`), a `<ul>` of rows: name left (`body`,
-   `text.primary`), amount right (`amount`, `text.secondary`), then a 4 px meter (`chart.track`, fill `chart.<rank>`,
-   width = category total ÷ month total). **No lines between rows**: 8 px from a name to its meter, 20 px from a
-   meter to the next name. `category: null` renders "Sin categoría" with `chart.none`. Rank = position in the API
-   order, ranks ≥ 4 use `chart.4`. Each row also shows its share after the name ("Supermercado 56 %", `aria-hidden`
-   because the meter announces it); a share above 0 that rounds to 0 reads "<1 %".
+1. **The month's card** (`.frame-month`). A ring of 240 px (15rem) and, inside it, "Gastaste en diciembre" (`caption`,
+   `text.secondary`), the total, and "23 gastos". One `<h1>` holds the label and the total. Under 11rem of room (large text
+   on a phone) the ring becomes small, above, and the text takes the card's width.
+   **The ring** (`ring.ts`): segments in the API's order, clockwise from the top, 3 units apart. At most six: from the
+   seventh category on, the smallest join in the last one, in the ring only; their rows keep their names and take its
+   colour. A tiny segment is at least 6 units long, and the larger ones pay for it in proportion. It is `aria-hidden`:
+   the rows say the same.
+2. **The sheet**, `space.4` below. Title "Por categoría" (`sheet-title`), a `<ul>` of rows: the icon in a 36 px circle
+   whose border is the colour of its segment, name (`body`, `text.primary`), and on the right the amount (`amount`)
+   over its share (`caption`), both `text.secondary`. **No lines between rows.** On a narrow phone or with larger text
+   the amount and the share go under the name, in every row. `category: null` renders "Sin categoría", in
+   grey unless it joined the last segment. A share above 0 that rounds to 0 reads "<1 %".
 3. **Ink waves** (`aria-hidden`, no pointer events), behind the whole page in every state. They start behind the
    card, 0.19 of its width below its top, and scroll with the page. §6 has the rules.
 
@@ -207,10 +207,20 @@ case everywhere; es-CL month names are lowercase (`diciembre`).
 
 | State | Card | Sheet |
 |---|---|---|
-| Loading | label and mark; a `skeleton` block where the figures will be, 60 % wide | title + 3 skeleton rows (§16); a soft opacity pulse, none under reduced motion; `aria-busy="true"` and visually hidden "Cargando tus gastos…" |
-| Loaded | label + total | rows |
-| Empty month (`month_total: 0`, no rows) | label + `$0` (the true value) | body text: "Aún no tienes gastos en diciembre." |
-| Error | label + "—" | not rendered — never a fake `$0`. On the waves, under the card: `title` "No pudimos cargar tus gastos", `body` "Revisa tu conexión e intenta de nuevo.", button "Reintentar" |
+| Loading | label; an empty ring, with `skeleton` blocks where the total and the count will be | title + 3 skeleton rows (§16); a soft opacity pulse, none under reduced motion; `aria-busy="true"` and visually hidden "Cargando tus gastos…" |
+| Loaded | ring, label, total, count | rows |
+| Empty month (`month_total: 0`, no rows) | empty ring, label, `$0` (the true value), "0 gastos" | body text: "Aún no tienes gastos en diciembre." |
+| Error | empty ring, label + "—", no count | not rendered — never a fake `$0`. On the waves, under the card: `title` "No pudimos cargar tus gastos", `body` "Revisa tu conexión e intenta de nuevo.", button "Reintentar" |
+
+**Navigation** (`Navigation.tsx`, `frame.css`): one markup, in the order "Resumen", "Gastos", "Agregar gasto", "Cerrar sesión".
+
+- **Phone:** a glass bar at the bottom with the two pages, and a round "+" beside it. It stands clear of the home
+  indicator, and the page always scrolls its last content clear of it. A phone lying down keeps the bar. "Cerrar
+  sesión" is not in the bar: on the phone its place is the end of Resumen.
+- **Mac** (62.5em and wider): a glass sidebar of 232 px, or 80 px with only the icons; it is remembered in the browser.
+  Collapsed, each name stays for a screen reader and comes out beside its icon on hover and on keyboard focus.
+- An action without a handler has no button. The current page has a fill, an edge and `aria-current`.
+- Pages: `/` and `/gastos`, each with its title. After a change of page the focus goes to `<main>`, named after it.
 
 ## 5. Motion
 
@@ -221,14 +231,14 @@ case everywhere; es-CL month names are lowercase (`diciembre`).
 | `duration.base` | 240 ms | state swaps |
 | `duration.sheet` | 560 ms | sheet entrance |
 | `duration.numeral` | 720 ms | number entrance |
-| `duration.stagger` | 40 ms | rows, meters |
+| `duration.stagger` | 40 ms | rows |
 | `duration.pulse` | 1600 ms | one breath of the skeleton |
 | `ease.enter` | `cubic-bezier(0.16, 1, 0.3, 1)` | entrances (GSAP `expo.out`) |
 | `ease.press` | `cubic-bezier(0.3, 0, 0.2, 1)` | press |
 
 **The loading skeleton gives way to the data** (`motion.ts`): the real card takes over from the skeleton's at once,
-because they are the same; the two sheets cross-fade (0–0.24 s); the number rises inside the card from 0 s, the rows
-from 0.12 s and the meters from 0.18 s. Never fade an element **around** the glass: an ancestor with opacity below 1
+because they are the same; the two sheets cross-fade (0–0.24 s); the number rises from 0 s while the ring draws
+itself once around (0.72 s), and the rows come from 0.12 s. Coming back from another page plays nothing. Never fade an element **around** the glass: an ancestor with opacity below 1
 becomes the backdrop's root, and the blur loses the waves.
 The plan below is the original one; `motion.ts` holds the current times.
 
@@ -249,7 +259,7 @@ tl = gsap.timeline({ defaults: { ease: "expo.out" } })
 0.06  numeral    inner span from { yPercent: 100 } inside an overflow-clip line box, 0.72 s   ← the number lands
 0.28  sheet      from { y: 32, autoAlpha: 0 }, 0.56 s, ease "power3.out"
 0.40  rows       from { y: 12, autoAlpha: 0 }, 0.40 s, stagger 0.04
-0.46  meters     from { scaleX: 0, transformOrigin: "left center" }, 0.60 s, stagger 0.04
+0.46  meters     (until 0.5.0; now the ring draws itself, see above)
 ```
 
 Total ≈ 1.2 s, and nothing blocks input while it runs. No count-up of the number: it would show wrong totals for most
@@ -260,10 +270,13 @@ retry button; `background: button.hairline.bg-pressed`. Rows are not interactive
 
 ## 6. The frosted glass and the ink waves (rules)
 
-- **One glass, written once:** `.frame-glass` in `src/frame/frame.css`. The month's card, the category sheet, the login
-  form and the login card use it. `src/frame/glass.test.ts` fails if a second one appears.
-- **The material:** 38 px blur, saturation 1.5, a tint from corner to corner, a 1 px rim brighter along the top and the
-  left, one shadow. All of it tokens (`glass.*`, `shadow.glass`).
+- **One glass, written once:** `.frame-glass` in `src/frame/frame.css`. The month's card, the category sheet, the
+  navigation, the login form and the login card use it. `src/frame/glass.test.ts` fails if a second one appears.
+- **The material:** 38 px blur, saturation 1.5, a tint from corner to corner, a lit border, one shadow. All of it
+  tokens (`glass.*`, `shadow.*`). The phone's bar has a denser tint (`nav.tint`), because anything may scroll under it.
+- **The light on the border:** a bright point on the top left corner and its answer on the opposite one, still. It is a
+  gradient cut to the border on `::after`, never on the glass itself: a mask there would break the blur. A browser
+  without `mask-composite` shows a plain border (`shadow.rim`).
 - **Solid by default.** The blur comes inside `@supports`, with the `-webkit-` prefix older iPhones need, and
   `prefers-reduced-transparency: reduce` takes it back to `surface.glass`. Written that way round on purpose: a browser
   that does not know the media feature must still get the glass.
@@ -278,7 +291,7 @@ retry button; `background: button.hairline.bg-pressed`. Rows are not interactive
 
 ## 7. Iconography & imagery
 
-- The contactless mark on the card is the only icon; its three paths live in `src/frame/contactless.ts`. If one is added later: Lucide, 1.5 px stroke, `text.tertiary`. Never emoji.
+- **Icons:** one family, drawn in the repository: 24 px grid, 1.8 stroke, round caps, one path each. The 30 category icons of the contract are in `src/icons/categoryIcons.ts` (an unknown key shows `tag`) and the navigation's in `src/frame/navigationIcons.ts`. Always beside a name, always `aria-hidden`. Never emoji. The contactless mark is only on the login card.
 - No illustration; empty and error states are typographic.
 
 ## 8. Voice & microcopy (es-CL)
@@ -287,11 +300,14 @@ Tone: direct, calm, "tú". Sentence case. Verb-first buttons.
 
 | Where | String |
 |---|---|
-| Month label | `Gastado en {mes}` — e.g. "Gastado en diciembre" |
+| Month label | `Gastaste en {mes}` — e.g. "Gastaste en diciembre" |
+| Count | `{n} gastos`, `1 gasto` |
+| Navigation | `Resumen`, `Gastos`, `Agregar gasto`, `Cerrar sesión`; the sidebar's button is `Barra lateral` |
+| Page titles | `Resumen · Finanzas`, `Gastos · Finanzas` |
 | Sheet title | `Por categoría` |
 | Null category | `Sin categoría` |
-| Share (visible, `aria-hidden`) | `{n} %`, or `<1 %` for a share that rounds to 0 |
-| Share (meter name, heard) | `{categoría}: {n} % del mes`, or `{categoría}: menos de 1 % del mes` |
+| Share (visible) | `{n} %`, or `<1 %` for a share that rounds to 0 |
+| Share (heard) | `{n} % del mes`, or `menos de 1 % del mes` |
 | Loading (visually hidden) | `Cargando tus gastos…` |
 | Empty | `Aún no tienes gastos en {mes}.` |
 | Error title / body / button | `No pudimos cargar tus gastos` / `Revisa tu conexión e intenta de nuevo.` / `Reintentar` |
@@ -314,7 +330,7 @@ Amounts: always `Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP"
 
 - No count-up animation of the total.
 - No red/green money colours; no badges, streaks or progress-to-budget rings.
-- No chart or donut next to the number; no card per category.
+- No chart other than the month's ring, no second hue in it, no legend; no card per category.
 - No second kind of glass; no animated blur; no animated waves; no lines between rows.
 - No gradient text, no glow blobs, no imported blue/indigo/violet (`ui-ux-pro-max` suggested `#1E40AF` + a green CTA: rejected, off the owner's palette).
 - No Inter, no Caveat/Quicksand (also suggested by `ui-ux-pro-max`: wrong voice for money).
@@ -346,6 +362,7 @@ behind the glass at real data before trusting the effect. Open items: owner appr
 | 0.2.0 | 2026-12-30 | clear glass over ink waves replaces the frosted glass and the category bands (T8, §14) |
 | 0.3.0 | 2026-12-30 | ink waves behind the login, and the contactless card after a successful login (T7, §15) |
 | 0.4.0 | 2026-12-31 | the total on a glass card; one frosted glass for everything; the login card stays and becomes the month's card (T11, §17) |
+| 0.5.0 | 2026-12-31 | the total inside a ring of the categories, icons, light on the glass's borders, the navigation and the page Gastos (§18) |
 
 ## 13. Review of record — the dashboard screen (T4, phase 7)
 
@@ -502,7 +519,7 @@ Chromium only); the largest text sizes.
 siguiente pagina para eso usa gsap"; after five prototypes: "dale, vamos con la tarjeta sin contacto".
 
 **What it says.** Paying by phone is how the expenses get here, so entering looks like one payment: the sheet becomes
-a card, its waves light up one by one, a check appears, and that card stays: it becomes the month's card (§17).
+a card, its waves light up one by one, a check appears, and that card gives way to the month's card (§18).
 
 | Time | What moves |
 |---|---|
@@ -511,7 +528,7 @@ a card, its waves light up one by one, a check appears, and that card stays: it 
 | 0.40–0.72 | the three waves light up, 90 ms apart |
 | 0.46 | the card tilts back 14° |
 | 0.70–1.04 | the check grows, then its tick is drawn |
-| 1.12–1.56 | the card goes to the month card's exact place; its texts and the check give way to "Gastado en {mes}" and the block of the total; the skeleton's sheet appears under it; the browser goes to the dashboard |
+| 1.12–1.56 | the card's texts and check fade while it goes to the month card's place, and it cross-fades into that card, the rest of the skeleton and the navigation; the browser goes to the dashboard |
 | 1.12–1.56 | when `next` leads somewhere else: the card leaves upwards |
 
 **Rules**
@@ -541,7 +558,7 @@ and the largest text sizes.
 
 ## 16. The skeleton: no empty moment (T9, 2026-12-30)
 
-The skeleton appears around the card, which is its month card, stays while the page changes, and gives way to the data in place.
+The skeleton takes over from the login card, stays while the page changes, and gives way to the data in place.
 
 - **One source.** `src/frame/skeleton.ts` (the shape) and `src/frame/frame.css` (its boxes, shared with the real screen).
   The login page, the first frame of `index.html` and React all use them. `npm run sync:login` writes Django's copies;
@@ -626,3 +643,53 @@ one place throughout.
 **Not verified:** a real iPhone. Playwright's WebKit does not paint `backdrop-filter`, so how the blur looks and what it
 costs was only seen in Chromium. Autofill colours were not rendered either: the field is solid `surface.base` then,
 and that pair is checked by tokens.
+
+## 18. The ring, the icons, the lit borders and the navigation (T4 of expenses-ui, 2026-12-31)
+
+**Owner's decision.** The owner chose the ring, the bar and sidebar, the icons and the light on the borders on
+approved pictures. This reverses "no chart, no donut" (§1, §10): the ring does not compete with the total, it goes around it.
+
+**The login card** no longer *becomes* the month's card (§17): the new card has another shape, so the login card goes
+to its place and cross-fades into it. The end of that animation will be designed again.
+
+**The waves stay still** from page to page: the waterline counts from 56 px or lower, so the Mac's card, which stands
+higher beside the sidebar, does not move it.
+
+**Contrast, worst rendered pixel** (full Chromium; 320, 375, 812 landscape, 1280 and 1920 px; 12 categories, a long
+total, empty, error and Gastos; the navigation at every 45 px of scroll). The approved picture's ring colours were
+moved until each one passed 3:1.
+
+| What | Dark | Light |
+|---|---|---|
+| Month label | 7.88 | 10.25 |
+| Total | 9.15 | 14.98 |
+| Total, 9+ characters | 9.01 | 15.12 |
+| Count | 6.91 | 9.63 |
+| Error dash | 7.43 | 9.78 |
+| "Por categoría" | 6.00 | 13.93 |
+| Category name | 6.20 | 13.96 |
+| Amount | 5.87 | 9.08 |
+| Share | 6.51 | 9.30 |
+| Empty month | 4.83 | 9.04 |
+| Error title (waves) | 6.21 | 10.72 |
+| Error body (waves) | 4.63 | 7.33 |
+| Navigation labels, over anything scrolled | 4.84 | 5.31 |
+| Navigation icons | 4.75 | 5.31 |
+| Category icon / its circle | 4.67 | 17.17 |
+| Circle / glass | 5.52 | 3.68 |
+| Segment 1 / glass | 8.70 | 10.04 |
+| Segment 2 / glass | 7.42 | 7.82 |
+| Segment 3 / glass | 6.34 | 6.01 |
+| Segment 4 / glass | 5.52 | 4.76 |
+| Segment 5 / glass | 4.82 | 3.85 |
+| Segment 6 / glass | 4.25 | 3.22 |
+| Sin categoría / glass | 3.92 | 3.74 |
+
+The dark tones 4 to 6 are close to each other. The gap between segments and the list under the ring carry the
+difference, not the hue.
+
+**How to measure:** Playwright's headless shell does not always paint `backdrop-filter`; launch the full build
+(`channel: "chromium"`). Its WebKit never paints it.
+
+**Not verified:** a real iPhone (the bar over Safari's own, the home indicator, the cost of the blur while scrolling)
+and a real screen reader.
