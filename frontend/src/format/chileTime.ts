@@ -23,6 +23,16 @@ export function chileDay(date: Date): string {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
+const timeFormatter = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: CHILE,
+});
+
+/** The day and the time as a date field writes them, "2026-12-31T15:05". */
+export const chileClock = (date: Date): string =>
+  `${chileDay(date)}T${timeFormatter.format(date)}`;
+
 /** A day has no hour, so it is read and written in UTC, where no clock ever changes. */
 const inUTC = (day: string) => new Date(`${day}T00:00:00Z`);
 

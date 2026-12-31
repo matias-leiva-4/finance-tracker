@@ -14,6 +14,7 @@ const styles = {
   "loadError.css": read("loadError.css"),
   "login.css": login,
   "ExpenseDays.module.css": read("../expenses/ExpenseDays.module.css"),
+  "ExpenseForm.module.css": read("../expenses/ExpenseForm.module.css"),
   "ExpensesScreen.module.css": read("../expenses/ExpensesScreen.module.css"),
   "Notice.module.css": read("../notices/Notice.module.css"),
 };
@@ -70,6 +71,7 @@ describe("the one glass", () => {
       for (const name of [
         "frame.css",
         "ExpenseDays.module.css",
+        "ExpenseForm.module.css",
         "ExpensesScreen.module.css",
         "Notice.module.css",
       ] as const) {

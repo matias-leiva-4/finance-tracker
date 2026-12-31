@@ -1,4 +1,4 @@
-import type { ExpenseDay } from "../api/useExpenseList";
+import type { Expense, ExpenseDay } from "../api/useExpenseList";
 import { UNCATEGORIZED } from "../dashboard/uncategorized";
 import { dayName } from "../format/chileTime";
 import { formatCLP } from "../format/formatCLP";
@@ -15,10 +15,11 @@ type ExpenseDaysProps = {
   days: readonly ExpenseDay[];
   /** "2026-12-31", in Chile. */
   today: string;
+  onOpen: (expense: Expense) => void;
 };
 
 /** The expenses under the day they were made on, with the day's total. */
-export function ExpenseDays({ days, today }: ExpenseDaysProps) {
+export function ExpenseDays({ days, today, onOpen }: ExpenseDaysProps) {
   return days.map(({ date, total, expenses }) => (
     <section
       key={date}
@@ -30,20 +31,34 @@ export function ExpenseDays({ days, today }: ExpenseDaysProps) {
         <span className={styles.total}>{formatCLP(total)}</span>
       </h2>
       <ul className={styles.list}>
-        {expenses.map(({ id, merchant, category, amount }) => (
-          <li key={id} className="frame-row">
-            <span className={`frame-badge ${styles.badge}`}>
-              <CategoryIcon icon={category?.icon ?? "tag"} />
-            </span>
-            <span className={styles.text}>
-              <span className={styles.merchant}>{merchant}</span>{" "}
-              <span className={styles.category}>
-                {category?.name ?? UNCATEGORIZED}
-              </span>{" "}
-              <span className={styles.amount}>{formatCLP(amount)}</span>
-            </span>
-          </li>
-        ))}
+        {expenses.map((expense) => {
+          const { id, merchant, category, amount } = expense;
+          return (
+            <li key={id} className={styles.item}>
+              <button
+                type="button"
+                className={`frame-row ${styles.row}`}
+                aria-haspopup="dialog"
+                onClick={({ currentTarget }) => {
+                  // Safari does not focus a pressed button, and the form gives the focus back to what had it.
+                  currentTarget.focus();
+                  onOpen(expense);
+                }}
+              >
+                <span className={`frame-badge ${styles.badge}`}>
+                  <CategoryIcon icon={category?.icon ?? "tag"} />
+                </span>
+                <span className={styles.text}>
+                  <span className={styles.merchant}>{merchant}</span>{" "}
+                  <span className={styles.category}>
+                    {category?.name ?? UNCATEGORIZED}
+                  </span>{" "}
+                  <span className={styles.amount}>{formatCLP(amount)}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </section>
   ));

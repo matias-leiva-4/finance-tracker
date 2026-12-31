@@ -3,6 +3,7 @@ import { apiClient } from "./client";
 import { load } from "./load";
 import type { components } from "./schema";
 
+export type Expense = components["schemas"]["Expense"];
 export type ExpenseDay = components["schemas"]["ExpenseDay"];
 
 export const expenseListKey = ["expenses"] as const;

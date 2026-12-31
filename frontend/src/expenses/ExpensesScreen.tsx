@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useExpenseList } from "../api/useExpenseList";
+import { useExpenseList, type Expense } from "../api/useExpenseList";
 import { LoadError } from "../dashboard/LoadError";
 import { chileDay } from "../format/chileTime";
 import { formatCount } from "../format/formatCount";
@@ -14,7 +14,11 @@ import { useSettled } from "./useSettled";
 const { name } = routes.expenses;
 
 /** Every expense, by day, and the search. */
-export function ExpensesScreen() {
+export function ExpensesScreen({
+  onOpen,
+}: {
+  onOpen: (expense: Expense) => void;
+}) {
   const [typed, setTyped] = useState("");
   const search = useSettled(typed.trim());
   const list = useExpenseList(search);
@@ -85,7 +89,11 @@ export function ExpensesScreen() {
           {list.isPending ? (
             <div dangerouslySetInnerHTML={skeleton} />
           ) : days.length > 0 ? (
-            <ExpenseDays days={days} today={chileDay(new Date())} />
+            <ExpenseDays
+              days={days}
+              today={chileDay(new Date())}
+              onOpen={onOpen}
+            />
           ) : (
             <p className={styles.empty} role={search ? "status" : undefined}>
               {search

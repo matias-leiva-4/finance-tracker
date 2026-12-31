@@ -58,7 +58,11 @@ export function Navigation({
           type="button"
           className="frame-nav-item frame-nav-add frame-glass"
           data-frame="nav"
-          onClick={onAddExpense}
+          onClick={({ currentTarget }) => {
+            // Safari does not focus a pressed button, and the form gives the focus back to what had it.
+            currentTarget.focus();
+            onAddExpense();
+          }}
         >
           <LineIcon path={navigationIcons.add} />
           <span className="frame-nav-label">Agregar gasto</span>

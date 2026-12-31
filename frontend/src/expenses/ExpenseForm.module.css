@@ -1,0 +1,277 @@
+/* The part of the screen that the phone's keyboard leaves free. The form scrolls inside it. */
+.dialog {
+  position: fixed;
+  inset: var(--visible-top, 0px) 0 auto;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: var(--visible-height, 100dvh);
+  max-block-size: none;
+  margin: 0;
+  padding: max(var(--space-5), env(safe-area-inset-top))
+    max(var(--space-margin-page), env(safe-area-inset-right))
+    max(var(--space-5), env(safe-area-inset-bottom))
+    max(
+      var(--space-margin-page),
+      env(safe-area-inset-left),
+      var(--nav-room, 0px)
+    );
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: none;
+  color: inherit;
+}
+
+/* Not a flex dialog on its own: that would show it closed. */
+.dialog[open] {
+  display: flex;
+}
+
+/* The page goes back; the waves can still be told. */
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--color-surface-base) 60%, transparent);
+}
+
+:root:has(.dialog[open]) {
+  overflow: hidden;
+}
+
+/* As dense as the bar: there is text behind. */
+.form {
+  --glass-tint-start: var(--nav-tint);
+  --glass-tint-middle: var(--nav-tint);
+  --glass-tint-end: var(--nav-tint);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--size-content-max);
+  /* At the bottom, near the thumb. Not align-items: a form taller than the screen could not scroll to its top. */
+  margin: auto auto 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .form {
+    animation: form-in var(--duration-base) var(--ease-standard);
+  }
+}
+
+@keyframes form-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+}
+
+@media (width >= 62.5em) {
+  .form {
+    margin-block: auto;
+  }
+}
+
+.title {
+  margin: 0;
+  font-family: var(--typography-sheet-title-family);
+  font-size: var(--typography-sheet-title-size);
+  font-weight: var(--typography-sheet-title-weight);
+  line-height: var(--typography-sheet-title-lh);
+  letter-spacing: var(--typography-sheet-title-tracking);
+  color: var(--color-text-primary);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack-sm);
+}
+
+.field label,
+.source,
+.note {
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--typography-caption-weight);
+  line-height: var(--typography-caption-lh);
+  color: var(--color-text-secondary);
+}
+
+.source,
+.note p {
+  margin: 0;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Side by side while both fit whole. */
+.moment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-stack-sm) var(--space-4);
+}
+
+.moment .field {
+  flex: 1 1 min(100%, 7rem);
+  min-inline-size: 0;
+}
+
+.moment .field:first-child {
+  flex: 1.3 1 min(100%, 9.5rem);
+}
+
+/* On a 375 px screen, every pixel counts for a whole date beside a whole hour. */
+.moment .input {
+  padding-inline: var(--space-3);
+}
+
+.moment .error {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+}
+
+.select {
+  position: relative;
+  display: grid;
+}
+
+.select svg {
+  position: absolute;
+  inset-block-start: calc(50% - var(--size-icon-sm) / 2);
+  inset-inline-end: var(--space-inline-md);
+  inline-size: var(--size-icon-sm);
+  block-size: var(--size-icon-sm);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.select .input {
+  padding-inline-end: calc(var(--size-icon-sm) + 2 * var(--space-inline-md));
+}
+
+/* The login's field (login.css). */
+.input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--size-control-lg);
+  margin: 0;
+  padding: 0 var(--space-inline-md);
+  border: var(--border-width-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--color-field);
+  color: var(--color-text-primary);
+  font-family: var(--typography-body-family);
+  /* 17 px: under 16 px, Safari on the iPhone zooms into the field. */
+  font-size: var(--typography-body-size);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: var(--typography-body-lh);
+  text-align: start;
+  text-overflow: ellipsis;
+}
+
+.input::-webkit-date-and-time-value {
+  text-align: start;
+}
+
+/* The hours are typed; its clock would only take their room. */
+.input[type="time"]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.input:focus-visible {
+  border-color: var(--color-border-focus);
+  outline-offset: 0;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-status-danger-text);
+}
+
+/* Solid: red text is not readable on the glass. */
+.error,
+.question {
+  margin: 0;
+  padding: var(--space-inset-row) var(--space-inline-md);
+  border-radius: var(--radius-sm);
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--typography-caption-weight);
+  line-height: var(--typography-caption-lh);
+}
+
+.error {
+  background: var(--color-status-danger-surface);
+  color: var(--color-status-danger-text);
+}
+
+.question {
+  padding: 0;
+  color: var(--color-text-primary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.actions > * {
+  flex: 1 1 auto;
+}
+
+/* The login's button. */
+.primary {
+  min-block-size: var(--size-control-lg);
+  padding-inline: var(--space-7);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-action-primary);
+  color: var(--color-text-on-action);
+  font-family: var(--typography-label-family);
+  font-size: var(--typography-label-size);
+  font-weight: var(--typography-label-weight);
+  line-height: var(--typography-label-lh);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-press) var(--ease-press);
+}
+
+@media (hover: hover) {
+  .primary:hover {
+    background: var(--color-action-primary-hover);
+  }
+}
+
+.primary:active {
+  background: var(--color-action-primary-pressed);
+  transform: scale(0.97);
+}
+
+/* "Guardando…": another press does nothing, so it gives no feedback. */
+.primary[aria-disabled="true"] {
+  background: var(--color-action-primary);
+  transform: none;
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary {
+    transition: none;
+  }
+
+  .primary:active {
+    transform: none;
+  }
+}

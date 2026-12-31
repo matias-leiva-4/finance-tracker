@@ -16,6 +16,13 @@ import { isSidebarCollapsed, setSidebarCollapsed } from "./sidebar";
 import { takeHandOver } from "./handOver";
 import { errorCardHtml, expensesSkeletonHtml, skeletonHtml } from "./skeleton";
 
+declare global {
+  interface Window {
+    /** "Agregar gasto" was pressed before React arrived. */
+    finanzasAdd?: boolean;
+  }
+}
+
 /** A slow phone network needs under 2 s. A script that still arrives after this takes the page over anyway. */
 const LIMIT_MS = 15_000;
 
@@ -44,6 +51,10 @@ function show(content: string) {
         () => {},
       );
     });
+  });
+  // The form is React's: it opens as soon as it can.
+  page.querySelector(".frame-nav-add")!.addEventListener("click", () => {
+    window.finanzasAdd = true;
   });
   draw();
 }

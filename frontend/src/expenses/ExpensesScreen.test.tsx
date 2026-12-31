@@ -41,7 +41,7 @@ const december = pageOf([
 describe("the list", () => {
   it("has the expenses by day, each day with its total", async () => {
     serveExpenses(() => december);
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
 
     await screen.findByText("Metro");
 
@@ -65,17 +65,23 @@ describe("the list", () => {
     ]);
   });
 
-  it("has nothing that looks like it can be pressed", async () => {
+  it("opens an expense when it is pressed", async () => {
     serveExpenses(() => december);
-    renderWithClient(<ExpensesScreen />);
-    await screen.findByText("Metro");
-    expect(screen.queryAllByRole("button")).toEqual([]);
-    expect(screen.queryAllByRole("link")).toEqual([]);
+    const onOpen = vi.fn();
+    renderWithClient(<ExpensesScreen onOpen={onOpen} />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^Metro/ }),
+    );
+
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith(
+      december.days[0].expenses[1],
+    );
   });
 
   it("shows a skeleton while it loads, and says so", async () => {
     serveExpenses(() => new Promise<never>(() => {}));
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
 
     expect(screen.getByRole("main")).toHaveAttribute("aria-busy", "true");
     expect(status()).toHaveTextContent("Cargando tus gastos…");
@@ -87,7 +93,7 @@ describe("the list", () => {
 
   it("loads with the picture of the first frame", () => {
     serveExpenses(() => new Promise<never>(() => {}));
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
 
     const main = screen.getByRole("main").cloneNode(true) as HTMLElement;
     main.querySelector('[role="status"]')!.remove();
@@ -103,14 +109,14 @@ describe("the list", () => {
 
   it("says when there are no expenses yet", async () => {
     serveExpenses(() => pageOf([]));
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
     expect(await screen.findByText("Aún no tienes gastos.")).toBeVisible();
     expect(screen.queryByRole("list")).toBeNull();
   });
 
   it("says when it cannot load, and loads with Reintentar", async () => {
     serveExpenses(() => 500);
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "No pudimos cargar tus gastos",
     );
@@ -129,7 +135,7 @@ describe("the older days", () => {
 
   it("load below with a button, which gives the focus to the first of them", async () => {
     const queries = serveExpenses(({ before }) => (before ? november : first));
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
     await screen.findByText("Metro");
     const button = older();
     button.focus();
@@ -153,7 +159,7 @@ describe("the older days", () => {
 
   it("that fail to load leave the others alone, and can be asked for again", async () => {
     serveExpenses(({ before }) => (before ? 500 : first));
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
     await screen.findByText("Metro");
 
     await userEvent.click(older());
@@ -178,7 +184,7 @@ describe("the search", () => {
 
   it("waits for a pause in the typing, and announces what it found", async () => {
     const queries = serveExpenses((q) => (q.search ? metro : december));
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
     await screen.findByText("Bencinera");
 
     await userEvent.type(search(), " metro ");
@@ -197,7 +203,7 @@ describe("the search", () => {
           })
         : december,
     );
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
     await screen.findByText("Bencinera");
 
     await userEvent.type(search(), "metro");
@@ -223,7 +229,7 @@ describe("the search", () => {
       }
       return q.search === "uno" ? uno : december;
     });
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
     await screen.findByText("Bencinera");
 
     await userEvent.type(search(), "metro");
@@ -242,7 +248,7 @@ describe("the search", () => {
 
   it("says when nothing matches, and clearing it brings everything back", async () => {
     serveExpenses((q) => (q.search ? pageOf([]) : december));
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
     await screen.findByText("Bencinera");
     expect(screen.queryByRole("button", { name: /Borrar/ })).toBeNull();
 
@@ -261,7 +267,7 @@ describe("the search", () => {
 
   it("keeps what was typed when it fails, and tries again", async () => {
     serveExpenses((q) => (q.search ? 500 : december));
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
     await screen.findByText("Bencinera");
     await userEvent.type(search(), "metro");
 
@@ -275,7 +281,7 @@ describe("the search", () => {
 
   it("does not load the page when Enter sends it", async () => {
     serveExpenses((q) => (q.search ? metro : december));
-    renderWithClient(<ExpensesScreen />);
+    renderWithClient(<ExpensesScreen onOpen={() => {}} />);
     await screen.findByText("Bencinera");
     const sent = vi.fn<(event: Event) => void>();
     window.addEventListener("submit", sent, { once: true });

@@ -13,6 +13,56 @@
   list-style: none;
 }
 
+/* The room between two rows belongs to them, so there is no gap where a press does nothing. */
+.row {
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The button is alone in its item: the last row is the last item's. */
+.item .row:last-child {
+  padding-block-end: var(--space-3);
+}
+
+.item:last-child .row:last-child {
+  padding-block-end: 0;
+}
+
+/* A field's own ground, which text can only gain on. */
+.row::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--space-1)) calc(-1 * var(--space-3)) var(--space-1);
+  border-radius: var(--radius-sm);
+}
+
+.item {
+  isolation: isolate;
+}
+
+.item:last-child .row::before {
+  inset-block-end: calc(-1 * var(--space-1));
+}
+
+.row:active::before {
+  background: var(--color-field);
+}
+
+@media (hover: hover) {
+  .row:hover::before {
+    background: var(--color-field);
+  }
+}
+
 /* No segment of a ring to match here: the border of the glass. */
 .badge {
   border: var(--glass-edge-width) solid var(--glass-edge-rest);
