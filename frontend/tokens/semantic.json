@@ -90,7 +90,7 @@
       "md": { "$value": "{space.5}" }
     },
     "margin": {
-      "page": { "$value": "clamp(1rem, 5.3vw, 1.5rem)", "$description": "20px on a 375-390pt iPhone" }
+      "page": { "$value": "min(5.3vw, 1.5rem)", "$description": "20px on a 375-390pt iPhone" }
     }
   },
   "radius": {

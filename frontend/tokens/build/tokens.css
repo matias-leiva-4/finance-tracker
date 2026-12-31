@@ -209,7 +209,7 @@
   --space-inline-sm: 8px;
   --space-inset-row: 12px;
   --space-inset-sheet: 20px;
-  --space-margin-page: clamp(1rem, 5.3vw, 1.5rem); /* 20px on a 375-390pt iPhone */
+  --space-margin-page: min(5.3vw, 1.5rem); /* 20px on a 375-390pt iPhone */
   --space-stack-lg: 32px;
   --space-stack-md: 16px;
   --space-stack-sm: 8px;

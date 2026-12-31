@@ -133,9 +133,10 @@
   color: var(--color-text-primary);
 }
 
+/* The amount moves to its own line when the name's longest word no longer fits beside it (large text). */
 .frame-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3) var(--space-inline-md);
   align-items: baseline;
   padding-block: var(--category-row-padding-y);
@@ -150,7 +151,7 @@
 }
 
 .frame-meter {
-  grid-column: 1 / -1;
+  flex: 0 0 100%;
   display: block;
   height: var(--category-row-meter-height);
   overflow: hidden;
@@ -220,6 +221,10 @@
 
 .frame-row:nth-of-type(2n + 1) .skeleton-name::before {
   inline-size: 6.5em;
+}
+
+.skeleton-amount {
+  margin-inline-start: auto;
 }
 
 .skeleton-amount::before {
