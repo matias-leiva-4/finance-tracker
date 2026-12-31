@@ -17,16 +17,21 @@ export function isDemoState(value: unknown): value is DemoState {
 
 const loadedMonth: DashboardSummary = {
   month_total: 325130,
+  expense_count: 23,
   category_totals: [
-    { category: "Supermercado", total: 182450 },
-    { category: "Transporte", total: 64300 },
-    { category: "Restaurantes", total: 41990 },
-    { category: null, total: 23500 },
-    { category: "Farmacia", total: 12890 },
+    { category: "Supermercado", icon: "cart", total: 182450 },
+    { category: "Transporte", icon: "bus", total: 64300 },
+    { category: "Restaurantes", icon: "utensils", total: 41990 },
+    { category: null, icon: "tag", total: 23500 },
+    { category: "Farmacia", icon: "pill", total: 12890 },
   ],
 };
 
-const emptyMonth: DashboardSummary = { month_total: 0, category_totals: [] };
+const emptyMonth: DashboardSummary = {
+  month_total: 0,
+  expense_count: 0,
+  category_totals: [],
+};
 
 function respond(state: DemoState): Promise<Response> {
   switch (state) {
