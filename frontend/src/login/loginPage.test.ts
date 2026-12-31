@@ -144,17 +144,94 @@ describe("the dashboard's skeleton behind the card", () => {
   });
 });
 
+let stopPage = () => {};
+afterEach(() => stopPage());
+
+/** Runs the page's own script. jsdom cannot navigate: it reports each attempt as an error instead. */
+async function startPage() {
+  const attempts = vi.fn<(error: Error) => void>();
+  jsdom.virtualConsole.on("jsdomError", attempts);
+  const added = vi.spyOn(window, "addEventListener");
+  vi.resetModules();
+  // @ts-expect-error -- plain JavaScript, see above.
+  await import("../../../expenses/static/expenses/login.js");
+  const listeners = added.mock.calls.slice();
+  added.mockRestore();
+  // The next test runs the script again; only that one may then answer the window's events.
+  stopPage = () => {
+    jsdom.virtualConsole.off("jsdomError", attempts);
+    for (const [type, listener] of listeners) {
+      window.removeEventListener(type, listener);
+    }
+  };
+  return attempts;
+}
+
+describe("the way out of the login page", () => {
+  const button = () => form().querySelector("button")!;
+  const skeleton = () => document.querySelector<HTMLElement>("[data-skeleton]");
+
+  /** Logs in, with Django answering that the next page is `path`. */
+  async function logIn(path: string) {
+    const landing = new Response("<p></p>");
+    Object.defineProperty(landing, "redirected", { value: true });
+    Object.defineProperty(landing, "url", {
+      value: window.location.origin + path,
+    });
+    // Django fills this in.
+    form().insertAdjacentHTML("beforeend", '<input name="username">');
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(landing));
+    button().click();
+    await vi.advanceTimersByTimeAsync(0);
+  }
+
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/accounts/login/");
+    mockMatchMedia(prefersReducedMotion);
+    // jsdom has no layout.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 375, 700),
+    );
+  });
+
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
+  it.each([
+    ["/", "visible"],
+    ["/admin/", "hidden"],
+  ])("to %s, the dashboard's skeleton is %s", async (path, visibility) => {
+    await startPage();
+
+    await logIn(path);
+
+    expect(skeleton()?.style.visibility).toBe(visibility);
+  });
+
+  it("brings the form back when the next page never comes", async () => {
+    const attempts = await startPage();
+    await logIn("/");
+    expect(attempts).toHaveBeenCalledTimes(1);
+    expect(form().style.visibility).toBe("hidden");
+
+    await vi.advanceTimersByTimeAsync(15_000);
+
+    expect(form().style.visibility).toBe("");
+    expect(skeleton()).toBeNull();
+    expect(button()).toHaveTextContent("Entrar");
+    expect($('[role="alert"]')).toHaveTextContent(
+      "No pudimos iniciar sesión. Intenta de nuevo.",
+    );
+  });
+});
+
 describe("the login page after the back button", () => {
   const show = (persisted: boolean) =>
     window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted }));
 
   it("restored as it was left, it hides the used card and loads a new form", async () => {
-    // jsdom cannot navigate: it reports each attempt as an error instead.
-    const attempts = vi.fn<(error: Error) => void>();
-    jsdom.virtualConsole.on("jsdomError", attempts);
-    vi.resetModules();
-    // @ts-expect-error -- plain JavaScript, see above.
-    await import("../../../expenses/static/expenses/login.js");
+    const attempts = await startPage();
     card().hidden = false;
 
     show(false);

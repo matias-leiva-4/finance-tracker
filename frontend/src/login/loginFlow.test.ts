@@ -4,6 +4,7 @@ import { enhanceLogin } from "../../../expenses/static/expenses/loginFlow.js";
 
 const UNEXPECTED = "No pudimos iniciar sesión. Intenta de nuevo.";
 const LOGIN_URL = `${window.location.origin}/accounts/login/`;
+const HOME = `${window.location.origin}/`;
 
 /** What Django renders inside the login page, reduced to what the script reads. */
 const loginPage = ({ alert = "", username = "", token = "token-1" } = {}) => `
@@ -37,8 +38,8 @@ const navigate = vi.fn<(url: string) => void>();
 const celebrate =
   vi.fn<(username: string, destination: string) => Promise<void>>();
 const prepare = vi.fn<(response: Response) => Promise<void>>();
-/** The browser's own form post, which jsdom does not have. */
-const nativeSubmit = vi.fn<() => void>();
+const restore = vi.fn<() => void>();
+const stop = vi.fn<() => void>();
 
 const form = () => document.querySelector("form")!;
 const button = () => form().querySelector("button")!;
@@ -61,11 +62,8 @@ beforeEach(() => {
   field("password").value = "secret-pass";
   vi.stubGlobal("fetch", fetchMock);
   celebrate.mockResolvedValue();
-  vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(
-    nativeSubmit,
-  );
   prepare.mockResolvedValue();
-  enhanceLogin(form(), { celebrate, navigate, prepare });
+  enhanceLogin(form(), { celebrate, navigate, prepare, restore, stop });
 });
 
 afterEach(() => {
@@ -76,7 +74,8 @@ afterEach(() => {
   navigate.mockReset();
   celebrate.mockReset();
   prepare.mockReset();
-  nativeSubmit.mockReset();
+  restore.mockReset();
+  stop.mockReset();
 });
 
 describe("login over fetch", () => {
@@ -229,10 +228,10 @@ describe("login over fetch", () => {
     ],
   ];
 
-  // The lost answer may have been a successful login, and a login replaces the CSRF token: a plain post with
-  // the page's old one would end on Django's 403 page.
+  // The lost answer may have been a successful login, and a login replaces the CSRF token: a post with the
+  // page's old one would be refused.
   it.each(failures)(
-    "after %s it says so, keeps the fields and lets the browser post the next try with a new token",
+    "after %s it says so, keeps the fields, and the next try logs in with a new token",
     async (_, fail) => {
       fail();
 
@@ -243,59 +242,149 @@ describe("login over fetch", () => {
       expect(button()).not.toHaveAttribute("aria-disabled");
       expect(field("password")).toHaveValue("secret-pass");
       expect(celebrate).not.toHaveBeenCalled();
-      expect(nativeSubmit).not.toHaveBeenCalled();
 
       fetchMock.mockReset();
-      fetchMock.mockResolvedValue(
-        answer({ body: loginPage({ token: "token-new" }) }),
-      );
+      fetchMock
+        .mockResolvedValueOnce(
+          answer({ body: loginPage({ token: "token-new" }) }),
+        )
+        .mockResolvedValueOnce(answer({ redirectedTo: HOME }));
       expect(submit()).toBe(false);
       expect(submit()).toBe(false);
 
-      await vi.waitFor(() => expect(nativeSubmit).toHaveBeenCalledTimes(1));
-      expect(field("csrfmiddlewaretoken")).toHaveValue("token-new");
-      expect(field("password")).toHaveValue("secret-pass");
-      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith(HOME));
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      // A page from the cache would bring the old token back.
+      expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: "no-store" });
       expect(fetchMock.mock.calls[0][1]?.method).toBeUndefined();
+      expect(sent(1).get("csrfmiddlewaretoken")).toBe("token-new");
+      expect(sent(1).get("password")).toBe("secret-pass");
+      // Nothing was leaving: the page may still be loading its own files.
+      expect(stop).not.toHaveBeenCalled();
     },
   );
 
-  it("never posts an old token: without a new one it says so and stays on the page", async () => {
-    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+  it.each([
+    [
+      "no connection",
+      () => fetchMock.mockRejectedValue(new TypeError("Failed to fetch")),
+    ],
+    [
+      "a page without a token",
+      () =>
+        fetchMock.mockImplementation(async () =>
+          answer({ body: "<p>hola</p>" }),
+        ),
+    ],
+  ])(
+    "never retries with the old token: with %s it says so",
+    async (_, arrange) => {
+      fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+      submit();
+      await vi.waitFor(() => expect(alertText()).toBe(UNEXPECTED));
 
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      expect(submit()).toBe(false);
-      await vi.waitFor(() =>
-        expect(button()).not.toHaveAttribute("aria-disabled"),
-      );
-      expect(fetchMock).toHaveBeenCalledTimes(attempt);
+      arrange();
+      for (let attempt = 2; attempt <= 4; attempt++) {
+        submit();
+        await vi.waitFor(() =>
+          expect(button()).not.toHaveAttribute("aria-disabled"),
+        );
+        expect(fetchMock).toHaveBeenCalledTimes(attempt);
+        expect(fetchMock.mock.lastCall?.[1]?.method).toBeUndefined();
+      }
+      expect(document.querySelectorAll('[role="alert"]')).toHaveLength(1);
+    },
+  );
+
+  describe("with a server that stops answering", () => {
+    const hang: typeof fetch = (_, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () =>
+          reject(new DOMException("Aborted", "AbortError")),
+        );
+      });
+
+    async function expectButtonBackAfter20s() {
+      await vi.advanceTimersByTimeAsync(19_900);
+      expect(button()).toHaveTextContent("Verificando…");
+      await vi.advanceTimersByTimeAsync(200);
       expect(alertText()).toBe(UNEXPECTED);
+      expect(button()).toHaveTextContent("Entrar");
+      expect(button()).not.toHaveAttribute("aria-disabled");
     }
-    expect(document.querySelectorAll('[role="alert"]')).toHaveLength(1);
-    expect(nativeSubmit).not.toHaveBeenCalled();
 
-    fetchMock.mockResolvedValue(
-      answer({ body: loginPage({ token: "token-new" }) }),
-    );
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    it("gives up on the first try", async () => {
+      fetchMock.mockImplementation(hang);
+
+      submit();
+
+      await expectButtonBackAfter20s();
+    });
+
+    it("gives up on a retry too, whether its token or its login never comes", async () => {
+      fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+      submit();
+      await vi.advanceTimersByTimeAsync(0);
+
+      fetchMock.mockImplementation(hang);
+      submit();
+      await expectButtonBackAfter20s();
+
+      fetchMock.mockResolvedValueOnce(
+        answer({ body: loginPage({ token: "token-new" }) }),
+      );
+      submit();
+      await expectButtonBackAfter20s();
+      expect(fetchMock.mock.lastCall?.[1]?.method).toBe("POST");
+    });
+  });
+});
+
+describe("when the move to the dashboard is lost", () => {
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    fetchMock.mockResolvedValueOnce(answer({ redirectedTo: HOME }));
     submit();
-    await vi.waitFor(() => expect(nativeSubmit).toHaveBeenCalledTimes(1));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(navigate).toHaveBeenCalledTimes(1);
   });
 
-  it("gives up on a server that never answers", async () => {
-    vi.useFakeTimers();
-    fetchMock.mockImplementation(
-      (_, init) =>
-        new Promise((_resolve, reject) => {
-          init?.signal?.addEventListener("abort", () =>
-            reject(new DOMException("Aborted", "AbortError")),
-          );
-        }),
-    );
+  it("leaves a slow load alone for 15 s, then brings the form back with the error", async () => {
+    await vi.advanceTimersByTimeAsync(14_900);
+    expect(restore).not.toHaveBeenCalled();
+    expect(button()).toHaveTextContent("Verificando…");
 
-    submit();
-    await vi.advanceTimersByTimeAsync(20_000);
+    await vi.advanceTimersByTimeAsync(200);
 
+    expect(restore).toHaveBeenCalledTimes(1);
     expect(alertText()).toBe(UNEXPECTED);
     expect(button()).toHaveTextContent("Entrar");
+    expect(button()).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("logs in with the next tap", async () => {
+    await vi.advanceTimersByTimeAsync(15_000);
+    // The first login replaced the token.
+    fetchMock
+      .mockResolvedValueOnce(
+        answer({ body: loginPage({ token: "token-new" }) }),
+      )
+      .mockResolvedValueOnce(answer({ redirectedTo: HOME }));
+
+    // Until then the load may still arrive. After it, WebKit would refuse the new requests.
+    expect(stop).not.toHaveBeenCalled();
+    submit();
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(stop.mock.invocationCallOrder[0]).toBeLessThan(
+      fetchMock.mock.invocationCallOrder[1],
+    );
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(navigate).toHaveBeenCalledTimes(2);
+    expect(sent(2).get("csrfmiddlewaretoken")).toBe("token-new");
   });
 });

@@ -2,5 +2,6 @@
 declare const jsdom: {
   virtualConsole: {
     on(event: "jsdomError", listener: (error: Error) => void): void;
+    off(event: "jsdomError", listener: (error: Error) => void): void;
   };
 };

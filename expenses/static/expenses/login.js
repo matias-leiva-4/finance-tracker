@@ -26,6 +26,8 @@ enhanceLogin(form, {
   celebrate: (username, url) => card.play(username, new URL(url).pathname === "/" ? skeleton : null),
   prepare: preloadAssets,
   navigate: (url) => window.location.assign(url),
+  restore: card.reset,
+  stop: () => window.stop(),
 });
 
 // The back button can bring this page back exactly as it was left: a finished card, a used CSRF token and

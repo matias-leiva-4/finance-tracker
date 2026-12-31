@@ -1,12 +1,14 @@
 /*
  * The login form over fetch, so the page can stay on screen after a successful login. Django still does all
- * the work: the same URL, form, CSRF check and session. When anything unexpected happens the browser posts
- * the next try itself, always with a new CSRF token.
+ * the work: the same URL, form, CSRF check and session. Every wait has a limit, and after it the form is back
+ * with an error, ready for another try.
  */
 
 const CHECKING = "Verificando…";
 const UNEXPECTED = "No pudimos iniciar sesión. Intenta de nuevo.";
 const TIMEOUT_MS = 20_000;
+/** A page still here this long after it was told to leave has lost its way out. */
+const LEAVING_MS = 15_000;
 
 const CSRF = '[name="csrfmiddlewaretoken"]';
 
@@ -65,10 +67,13 @@ function showRejection(form, answer) {
  *   after a login.
  * @param {(response: Response) => Promise<void>} page.prepare Gets ready for the page Django chose. Not waited for.
  * @param {(url: string) => void} page.navigate
+ * @param {() => void} page.restore Shows the form again as it was before the card.
+ * @param {() => void} page.stop Gives up a navigation that is still pending.
  */
-export function enhanceLogin(form, { celebrate, navigate, prepare }) {
+export function enhanceLogin(form, { celebrate, navigate, prepare, restore, stop }) {
   let busy = false;
-  let useBrowser = false;
+  let needsToken = false;
+  let isLeaving = false;
 
   function setBusy(value) {
     busy = value;
@@ -84,19 +89,27 @@ export function enhanceLogin(form, { celebrate, navigate, prepare }) {
     }
   }
 
+  function fail() {
+    showUnexpectedError(form);
+    setBusy(false);
+    // The login may have worked and only its answer got lost. Django has then replaced the CSRF token, so the
+    // next try gets a new one first.
+    needsToken = true;
+  }
+
   async function login() {
+    if (isLeaving) {
+      // WebKit refuses new requests while the page is on its way out.
+      stop();
+      isLeaving = false;
+    }
     const username = form.elements.namedItem("username").value.trim();
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
     let landing;
     try {
-      if (useBrowser) {
-        if (!(await renewToken(form, abort.signal))) {
-          throw new Error("The login page came without a CSRF token");
-        }
-        // Stays busy: a second post would carry the token this one is about to replace.
-        form.submit();
-        return;
+      if (needsToken && !(await renewToken(form, abort.signal))) {
+        throw new Error("The login page came without a CSRF token");
       }
       const response = await send(form, abort.signal);
       if (response.redirected) {
@@ -112,11 +125,7 @@ export function enhanceLogin(form, { celebrate, navigate, prepare }) {
         return;
       }
     } catch {
-      showUnexpectedError(form);
-      setBusy(false);
-      // The login may have worked and only its answer got lost. Django has then replaced the CSRF token, so
-      // the next try gets a new one first; that also keeps the page here while there is no connection.
-      useBrowser = true;
+      fail();
       return;
     } finally {
       clearTimeout(timer);
@@ -128,7 +137,13 @@ export function enhanceLogin(form, { celebrate, navigate, prepare }) {
       new Promise((resolve) => resolve(prepare(landing))).catch(() => {});
       await celebrate(username, destination).catch(() => {});
     }
+    isLeaving = true;
     navigate(destination);
+    // Nothing tells the page that its navigation failed. This does not stop one that is only slow.
+    setTimeout(() => {
+      restore();
+      fail();
+    }, LEAVING_MS);
   }
 
   form.addEventListener("submit", (event) => {
