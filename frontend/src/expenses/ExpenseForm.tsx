@@ -73,6 +73,10 @@ type ExpenseFormProps = {
   expense: Expense | null;
   onClose: () => void;
   onDelete: (expense: Expense) => void;
+  /** What must end before an expense that existed is sent. */
+  beforeSave: (id: number) => Promise<void>;
+  /** An expense that existed was saved, or may have been. */
+  onSaved: (id: number) => void;
   /** An expense that existed got another category. */
   onNewCategory: (expense: Expense, category: string) => void;
 };
@@ -82,6 +86,8 @@ export function ExpenseForm({
   expense,
   onClose,
   onDelete,
+  beforeSave,
+  onSaved,
   onNewCategory,
 }: ExpenseFormProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -106,17 +112,26 @@ export function ExpenseForm({
 
   const saving = useMutation({
     mutationFn: async (body: ExpenseBody) => {
+      if (expense) {
+        await beforeSave(expense.id);
+      }
       const saved = await save(expense, body);
       await refreshExpenses(queryClient);
       return saved;
     },
     onSuccess: (saved, body) => {
       onClose();
+      if (expense) {
+        onSaved(expense.id);
+      }
       if (expense && body.category_id && saved.category) {
         onNewCategory(saved, saved.category.name);
       }
     },
     onError: (error) => {
+      if (expense && !(error instanceof RefusedError)) {
+        onSaved(expense.id);
+      }
       setErrors(error instanceof RefusedError ? error.fields : {});
       if (error instanceof ApiError && error.status === 404) {
         void refreshExpenses(queryClient);

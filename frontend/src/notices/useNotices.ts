@@ -53,6 +53,8 @@ export function useNotices() {
   /** The ones the summary still counts. */
   const [counted, setCounted] = useState<Expense[]>([]);
   const lastKey = useRef(0);
+  /** The notice on the screen. */
+  const shown = useRef<Notice | null>(null);
   /** The deletion that can still be undone. */
   const waiting = useRef<Expense | null>(null);
   /** What came while a deletion was waiting: it must not take its "Deshacer" away. */
@@ -60,10 +62,13 @@ export function useNotices() {
   const sending = useRef(new Set<Promise<void>>());
   /** Another one for each session: an answer from the last says nothing in this. */
   const session = useRef({});
+  /** The questions already accepted, by expense, while the API has them. */
+  const accepting = useRef(new Map<number, Promise<void>>());
 
   const put = useCallback((next: NewNotice | undefined) => {
     lastKey.current += 1;
-    setNotice(next ? { ...next, key: lastKey.current } : null);
+    shown.current = next ? { ...next, key: lastKey.current } : null;
+    setNotice(shown.current);
   }, []);
 
   const show = useCallback(
@@ -184,7 +189,32 @@ export function useNotices() {
     [show],
   );
 
-  const accept = useCallback(
+  /**
+   * The expense is about to be saved again. A question that was already accepted is answered first: the API uses
+   * the merchant and the category that the expense has by then.
+   */
+  const beforeSave = useCallback(
+    async (id: number) => accepting.current.get(id),
+    [],
+  );
+
+  /** What the question says of the expense is no longer so. */
+  const withdraw = useCallback(
+    (id: number) => {
+      later.current = later.current.filter(
+        (notice) => notice.kind !== "question" || notice.expense.id !== id,
+      );
+      if (
+        shown.current?.kind === "question" &&
+        shown.current.expense.id === id
+      ) {
+        next();
+      }
+    },
+    [next],
+  );
+
+  const sendAnswer = useCallback(
     async (question: Notice & { kind: "question" }) => {
       const { expense, category, key } = question;
       const ours = session.current;
@@ -227,6 +257,17 @@ export function useNotices() {
     [client, show],
   );
 
+  const accept = useCallback(
+    (question: Notice & { kind: "question" }) => {
+      const { id } = question.expense;
+      const answer = sendAnswer(question).finally(() =>
+        accepting.current.delete(id),
+      );
+      accepting.current.set(id, answer);
+    },
+    [sendAnswer],
+  );
+
   /** Forgets everything, unsent: what was not sent did not happen. */
   const clear = useCallback(() => {
     session.current = {};
@@ -244,6 +285,8 @@ export function useNotices() {
     show,
     ask,
     accept,
+    beforeSave,
+    withdraw,
     remove,
     undo,
     end,

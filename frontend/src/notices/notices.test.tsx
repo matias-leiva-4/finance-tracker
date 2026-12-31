@@ -310,9 +310,16 @@ describe("the question about a merchant", () => {
     answer = () => HttpResponse.json({ categorized });
     server.use(
       http.patch(`${EXPENSES_URL}:id/`, async ({ request, params }) => {
-        const body = (await request.json()) as { category_id?: number | null };
+        log.push(`PATCH ${String(params.id)}`);
+        const body = (await request.json()) as {
+          merchant?: string;
+          category_id?: number | null;
+        };
         const before = saved.find(({ id }) => id === Number(params.id))!;
-        const after = { ...before };
+        const after = {
+          ...before,
+          merchant: body.merchant ?? before.merchant,
+        };
         if (body.category_id !== undefined) {
           after.category =
             Object.values(categories).find(
@@ -349,7 +356,7 @@ describe("the question about a merchant", () => {
     expect(row("Kiosko")).toHaveFocus();
     await wait(15_000);
     expect(always()).toBeNull();
-    expect(log).toEqual([]);
+    expect(log).toEqual(["PATCH 2"]);
   });
 
   it("does not come without a category, nor when it stayed the same", async () => {
@@ -378,7 +385,7 @@ describe("the question about a merchant", () => {
     await press("Usar siempre");
 
     expect(await screen.findByText(message)).toBeInTheDocument();
-    expect(log).toEqual(["REMEMBER 2"]);
+    expect(log).toEqual(["PATCH 2", "REMEMBER 2"]);
     expect(row("Supermercado Uno")).toHaveTextContent("Transporte");
     expect(screen.getByRole("main")).toHaveFocus();
     await wait(10_000);
@@ -398,6 +405,110 @@ describe("the question about a merchant", () => {
     expect(
       await screen.findByText("Listo. Usaremos Transporte para Kiosko."),
     ).toBeInTheDocument();
+  });
+
+  /** Saves the expense again, with another merchant. */
+  async function rename(from: string, to: string) {
+    await userEvent.click(row(from)!);
+    const merchant = screen.getByLabelText("Comercio");
+    await userEvent.clear(merchant);
+    await userEvent.type(merchant, to);
+    await press("Guardar");
+  }
+  const closed = () =>
+    waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+  describe("when the expense is saved again", () => {
+    it("goes away with another merchant", async () => {
+      await open();
+      await change("Kiosko", "Transporte");
+      await rename("Kiosko", "Almacén");
+      await closed();
+      expect(row("Almacén")).toBeInTheDocument();
+      expect(always()).toBeNull();
+    });
+
+    it("goes away without a category", async () => {
+      await open();
+      await change("Kiosko", "Transporte");
+      await change("Kiosko", "Sin categoría");
+      expect(always()).toBeNull();
+    });
+
+    it("gives way to the one about another category", async () => {
+      await open();
+      await change("Kiosko", "Transporte");
+      await change("Kiosko", "Supermercado");
+      expect(screen.getAllByText(/^¿Usar/)).toHaveLength(1);
+      expect(
+        screen.getByText("¿Usar Supermercado siempre para Kiosko?"),
+      ).toBeInTheDocument();
+    });
+
+    it("goes away also while it waits for its turn", async () => {
+      saved = [...saved, { ...uno, id: 3, merchant: "Cine" }];
+      await open();
+      await remove("Cine");
+      await change("Kiosko", "Transporte");
+      await rename("Kiosko", "Almacén");
+      await closed();
+      expect(undo()).toBeInTheDocument();
+      await wait(6_500);
+      expect(log).toContain("DELETE 3");
+      expect(always()).toBeNull();
+      expect(screen.queryByText(/^¿Usar/)).toBeNull();
+    });
+
+    it("goes away when nobody knows if it was saved", async () => {
+      await open();
+      await change("Kiosko", "Transporte");
+      server.use(http.patch(`${EXPENSES_URL}:id/`, () => HttpResponse.error()));
+      await rename("Kiosko", "Almacén");
+      await screen.findByText(/^No pudimos guardar el gasto/);
+      await press("Cancelar");
+      await press("Descartar");
+      expect(always()).toBeNull();
+    });
+
+    it("stays when the API refused what was typed", async () => {
+      await open();
+      await change("Kiosko", "Transporte");
+      server.use(
+        http.patch(`${EXPENSES_URL}:id/`, () =>
+          HttpResponse.json({ merchant: ["No."] }, { status: 400 }),
+        ),
+      );
+      await rename("Kiosko", "Almacén");
+      await screen.findByText("No.");
+      await press("Cancelar");
+      await press("Descartar");
+      expect(always()).toBeInTheDocument();
+    });
+
+    it("is answered first when it was already being sent", async () => {
+      let finish = () => {};
+      answer = async () => {
+        await new Promise<void>((resolve) => {
+          finish = resolve;
+        });
+        // What Django does: it uses the merchant the expense has now.
+        log.push(`RULE ${saved.find(({ id }) => id === 2)!.merchant}`);
+        return HttpResponse.json({ categorized: 0 });
+      };
+      await open();
+      await change("Kiosko", "Transporte");
+      await press("Usar siempre");
+      await rename("Kiosko", "Almacén");
+      await wait(1_000);
+      expect(log).toEqual(["PATCH 2", "REMEMBER 2"]);
+      finish();
+      await closed();
+      expect(log).toEqual(["PATCH 2", "REMEMBER 2", "RULE Kiosko", "PATCH 2"]);
+      expect(always()).toBeNull();
+      expect(
+        screen.getByText("Listo. Usaremos Transporte para Kiosko."),
+      ).toBeInTheDocument();
+    });
   });
 
   it("gives way to a deletion", async () => {

@@ -117,7 +117,7 @@ export default function App() {
           }
           notices.undo();
         }}
-        onAccept={(question) => void notices.accept(question)}
+        onAccept={notices.accept}
       />
       {state !== "open" ? (
         <LeavingScreen
@@ -143,6 +143,8 @@ export default function App() {
           {...form}
           onClose={() => setForm(undefined)}
           onDelete={notices.remove}
+          beforeSave={notices.beforeSave}
+          onSaved={notices.withdraw}
           onNewCategory={notices.ask}
         />
       )}
