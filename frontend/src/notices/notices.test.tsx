@@ -616,54 +616,126 @@ describe("the question about a merchant", () => {
     });
   });
 
-  it("does not leave a deleted expense in the category it no longer has", async () => {
-    // Both of the same merchant and without a category; the answer fills in the deleted one too.
-    const other = { ...kiosko, id: 3, merchant: "KIOSKO", amount: 1000 };
-    saved = [uno, kiosko, other];
+  describe("that fills in a deleted expense which waits", () => {
     const total = (category: string | null, amount: number) => ({
       category,
       icon: "tag" as const,
       total: amount,
     });
-    serveDashboard(200, {
+    const month = (category: string | null) => ({
       month_total: 14480,
       expense_count: 3,
-      category_totals: [total("Supermercado", 8990), total(null, 5490)],
+      category_totals: [total("Supermercado", 8990), total(category, 5490)],
     });
     let finish = () => {};
-    answer = async () => {
-      await new Promise<void>((resolve) => {
-        finish = resolve;
-      });
-      saved = saved.map((expense) => ({
-        ...expense,
-        category: expense.category ?? transporte,
-      }));
-      serveDashboard(200, {
-        month_total: 14480,
-        expense_count: 3,
-        category_totals: [
-          total("Supermercado", 8990),
-          total("Transporte", 5490),
-        ],
-      });
-      return HttpResponse.json({ categorized: 1 });
+    const resumen = async () => {
+      await userEvent.click(screen.getByRole("link", { name: "Resumen" }));
+      await screen.findByText("Supermercado");
+      await wait(100);
     };
-    await open();
-    await change("Kiosko", "Transporte");
-    await press("Usar siempre");
-    await remove("KIOSKO");
-    await userEvent.click(screen.getByRole("link", { name: "Resumen" }));
-    await screen.findByText("Supermercado");
-    await wait(100);
-    finish();
-    await wait(500);
-    const rows = Array.from(
-      document.querySelectorAll("main .frame-row"),
-      (line) => line.textContent,
-    );
-    expect(rows.join()).toContain("$4.490");
-    expect(rows.join()).not.toContain("$5.490");
+    const rows = () =>
+      Array.from(
+        document.querySelectorAll("main .frame-row"),
+        (line) => line.textContent,
+      ).join();
+    /** The next answer of the list waits for what this returns. */
+    const holdList = () => {
+      let release = () => {};
+      const held = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      server.use(
+        http.get(EXPENSES_URL, async () => {
+          const page = pageOf(saved);
+          await held;
+          return HttpResponse.json(page);
+        }),
+      );
+      return release;
+    };
+
+    beforeEach(async () => {
+      // Both of the same merchant and without a category; the answer fills in the deleted one too.
+      const other = { ...kiosko, id: 3, merchant: "KIOSKO", amount: 1000 };
+      saved = [uno, kiosko, other];
+      serveDashboard(200, month(null));
+      answer = async () => {
+        await new Promise<void>((resolve) => {
+          finish = resolve;
+        });
+        saved = saved.map((expense) => ({
+          ...expense,
+          category: expense.category ?? transporte,
+        }));
+        serveDashboard(200, month("Transporte"));
+        return HttpResponse.json({ categorized: 1 });
+      };
+      await open();
+      await change("Kiosko", "Transporte");
+      await press("Usar siempre");
+      await remove("KIOSKO");
+    });
+
+    it("does not leave it in the category it no longer has", async () => {
+      await resumen();
+      finish();
+      await wait(500);
+      expect(rows()).toContain("$4.490");
+      expect(rows()).not.toContain("$5.490");
+    });
+
+    it("nor when the list answers after the summary on screen", async () => {
+      await resumen();
+      const release = holdList();
+      finish();
+      await wait(500);
+      expect(rows()).toContain("Transporte");
+      release();
+      await wait(500);
+      expect(undo()).toBeInTheDocument();
+      expect(rows()).toContain("$4.490");
+      expect(rows()).not.toContain("$5.490");
+    });
+
+    it("nor when Resumen opens between the two answers", async () => {
+      const release = holdList();
+      finish();
+      await wait(500);
+      await resumen();
+      expect(rows()).toContain("Transporte");
+      release();
+      await wait(500);
+      expect(undo()).toBeInTheDocument();
+      expect(rows()).toContain("$4.490");
+      expect(rows()).not.toContain("$5.490");
+    });
+
+    it("nor once deleted, with the list still to answer", async () => {
+      await resumen();
+      const release = holdList();
+      finish();
+      await wait(500);
+      server.use(
+        http.delete(`${EXPENSES_URL}:id/`, () => {
+          serveDashboard(200, {
+            month_total: 13480,
+            expense_count: 2,
+            category_totals: [
+              total("Supermercado", 8990),
+              total("Transporte", 4490),
+            ],
+          });
+          return new HttpResponse(null, { status: 204 });
+        }),
+      );
+      await wait(7_000);
+      expect(undo()).toBeNull();
+      expect(rows()).toContain("$4.490");
+      expect(rows()).not.toContain("$5.490");
+      release();
+      await wait(500);
+      expect(rows()).toContain("$4.490");
+    });
   });
 
   it("gives way to a deletion", async () => {

@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { useDashboardSummary } from "../api/useDashboardSummary";
-import { latestOf, type Expense } from "../api/useExpenseList";
-import { useQueryClient } from "@tanstack/react-query";
+import { useLatest, type Expense } from "../api/useExpenseList";
 import { summaryWithout } from "../expenses/without";
 import { DashboardSkeleton } from "../frame/DashboardSkeleton";
 import { navigationIcons } from "../frame/navigationIcons";
@@ -32,14 +31,10 @@ export function DashboardScreen({
     refetch,
   } = useDashboardSummary();
   const viewRef = useRef<HTMLDivElement>(null);
-  const queryClient = useQueryClient();
+  const gone = useLatest(without);
   const data =
     loaded &&
-    summaryWithout(
-      loaded,
-      without.map((expense) => latestOf(queryClient, expense)),
-      chileDay(new Date(dataUpdatedAt)).slice(0, 7),
-    );
+    summaryWithout(loaded, gone, chileDay(new Date(dataUpdatedAt)).slice(0, 7));
   const hasData = data !== undefined;
   // The API does not say which month its total is for, so the label names the month the data was fetched in:
   // a December total stays "diciembre" after midnight on 1 January, even when the next refetch fails.
