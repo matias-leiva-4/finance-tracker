@@ -14,10 +14,9 @@ from django.utils import timezone
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
+from expenses.categorization import find_category
+from expenses.models import Category, CategoryRule, Expense
 from expenses.serializers import ShortcutExpenseSerializer
-
-from .categorization import find_category
-from .models import Category, CategoryRule, Expense
 
 
 class CategoryModelTests(TestCase):
