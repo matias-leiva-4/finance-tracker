@@ -555,6 +555,10 @@ The skeleton appears behind the leaving card, stays while the page changes, and 
 - **The pulse follows the clock**, so it carries on from one page to the next.
 - **Preload.** Once Django accepts the login, `preload.js` reads the page `fetch` already received and preloads its
   `/assets/` files during the card. The login never waits for it.
+- **No screen where only a reload helps** (T10). Every wait has a limit, and after it there is an error and a button:
+  a login try, 20 s; the month's data, 16 s for all its automatic retries together (20 s with the last pause); the move
+  from the login to the dashboard, or from an expired session to the login, 15 s. A move that is only slow still
+  arrives after its limit; the next tap gives it up. Chromium shows its own error page when a move fails.
 - **If the main script fails**, or has not run after 15 s, the first frame shows the error state itself, with
   "Reintentar" (it reloads the page).
 - **Rows with large text.** The amount moves to its own line when the name's longest word does not fit beside it. A
