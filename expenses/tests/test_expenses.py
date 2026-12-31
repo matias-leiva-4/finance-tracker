@@ -18,8 +18,10 @@ from expenses.categorization import find_category
 from expenses.models import Category, CategoryRule, Expense
 from expenses.serializers import ShortcutExpenseSerializer
 
+from .helpers import WithoutBaseSet
 
-class CategoryModelTests(TestCase):
+
+class CategoryModelTests(WithoutBaseSet, TestCase):
     def test_str_returns_name(self):
         category = Category.objects.create(name="Groceries")
 
@@ -84,7 +86,7 @@ class ExpenseModelTests(TestCase):
                 )
 
 
-class CategoryRuleModelTests(TestCase):
+class CategoryRuleModelTests(WithoutBaseSet, TestCase):
     def test_str_shows_pattern_and_category(self):
         category = Category.objects.create(name="Groceries")
         rule = CategoryRule.objects.create(pattern="jumbo", category=category)
@@ -118,7 +120,7 @@ class ShortcutExpenseSerializerTests(TestCase):
         self.assertIn("amount", serializer.errors)
 
 
-class ShortcutExpenseEndpointTests(APITestCase):
+class ShortcutExpenseEndpointTests(WithoutBaseSet, APITestCase):
     url = "/api/expenses/shortcut/"
 
     def setUp(self):
@@ -221,7 +223,7 @@ class ShortcutExpenseEndpointTests(APITestCase):
         self.assertEqual(Expense.objects.get().category, groceries)
 
 
-class CategoryMatchingTests(TestCase):
+class CategoryMatchingTests(WithoutBaseSet, TestCase):
     def setUp(self):
         self.groceries = Category.objects.create(name="Groceries")
         CategoryRule.objects.create(pattern="Jumbo", category=self.groceries)
@@ -242,7 +244,7 @@ class CategoryMatchingTests(TestCase):
         self.assertIsNone(find_category("LIDER"))
 
 
-class ExpenseAutoCategorizationTests(TestCase):
+class ExpenseAutoCategorizationTests(WithoutBaseSet, TestCase):
     def setUp(self):
         self.groceries = Category.objects.create(name="Groceries")
 
@@ -273,7 +275,7 @@ class ExpenseAutoCategorizationTests(TestCase):
         self.assertIsNone(expense.category)
 
 
-class CategorizeFromRulesActionTests(TestCase):
+class CategorizeFromRulesActionTests(WithoutBaseSet, TestCase):
     def setUp(self):
         admin_user = User.objects.create_superuser(username="admin", password="unused")
         self.client.force_login(admin_user)
@@ -410,7 +412,7 @@ class DashboardSummaryEndpointTests(APITestCase):
         )
 
 
-class DashboardSummaryMonthTests(APITestCase):
+class DashboardSummaryMonthTests(WithoutBaseSet, APITestCase):
     url = "/api/dashboard/"
 
     def setUp(self):
