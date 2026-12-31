@@ -79,6 +79,33 @@ describe("the one glass", () => {
     },
   );
 
+  describe("the light on its border", () => {
+    const light = rule(frame, "  .frame-glass::after");
+
+    it("is written once, and stands still", () => {
+      expect(everything.match(/conic-gradient\(/g)).toHaveLength(1);
+      expect(light).toContain("conic-gradient(");
+      expect(light).not.toMatch(/animation|transition/);
+    });
+
+    it("leaves a plain border where a browser cannot cut the light to one", () => {
+      expect(rule(frame, ".frame-glass")).toContain("var(--shadow-rim)");
+      const enhanced = frame.indexOf("@supports (mask-composite: exclude)");
+      expect(enhanced).toBeGreaterThan(0);
+      expect(frame.indexOf("conic-gradient(")).toBeGreaterThan(enhanced);
+    });
+
+    // A mask on the glass would become the root of its blur, which would then lose sight of the waves.
+    it("never puts a mask on the glass itself", () => {
+      const masked = [
+        ...everything.matchAll(/([^{}]+)\{[^{}]*\bmask\b[^{}]*:/g),
+      ];
+      expect(masked.map(([, selector]) => selector.trim())).toEqual([
+        ".frame-glass::after",
+      ]);
+    });
+  });
+
   it("takes every colour from the tokens", () => {
     const code = everything.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(code).not.toMatch(

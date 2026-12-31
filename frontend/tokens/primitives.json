@@ -105,7 +105,13 @@
       "track-light":        { "$value": "rgb(37 55 69 / 0.13)", "$description": "meter tracks, on the glass" },
       "track-dark":         { "$value": "rgb(255 255 255 / 0.08)" },
       "block-light":        { "$value": "rgb(37 55 69 / 0.13)", "$description": "skeleton blocks, on the glass" },
-      "block-dark":         { "$value": "rgb(255 255 255 / 0.15)" }
+      "block-dark":         { "$value": "rgb(255 255 255 / 0.15)" },
+      "edge-glow-light":    { "$value": "rgb(255 255 255 / 1)", "$description": "the light on the glass's border: beside its brightest point" },
+      "edge-glow-dark":     { "$value": "rgb(200 236 255 / 0.75)" },
+      "edge-rest-light":    { "$value": "rgb(95 182 226 / 0.38)", "$description": "the border away from the light" },
+      "edge-rest-dark":     { "$value": "rgb(255 255 255 / 0.13)" },
+      "edge-answer-light":  { "$value": "rgb(255 255 255 / 1)", "$description": "the light's answer on the opposite corner" },
+      "edge-answer-dark":   { "$value": "rgb(160 215 244 / 0.95)" }
     }
   },
   "space": {
@@ -153,7 +159,8 @@
   "border": {
     "width": {
       "$type": "dimension",
-      "hairline": { "$value": "1px" }
+      "hairline": { "$value": "1px" },
+      "edge": { "$value": "1.5px", "$description": "the lit border of the glass" }
     }
   },
   "font": {

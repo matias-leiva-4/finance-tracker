@@ -39,15 +39,17 @@
 }
 
 /*
- * The one glass: the month's card, the category sheet, the login form and the login card. Solid by default; the
- * blur is an enhancement. An element around it must never have an opacity, a filter or a mask of its own: the
- * blur would then see only that element, and not the waves.
+ * The one glass: the month's card, the category sheet, the navigation, the login form and the login card. Solid
+ * and with a plain border by default; the blur and the light on the border are enhancements. An element around it
+ * must never have an opacity, a filter or a mask of its own: the blur would then see only that element, and not
+ * the waves. For the same reason the light is cut to the border on `::after`, not on the glass.
  */
 .frame-glass {
+  position: relative;
   padding: var(--glass-padding);
   border-radius: var(--glass-radius);
   background: var(--glass-solid);
-  box-shadow: var(--shadow-glass);
+  box-shadow: var(--shadow-rim), var(--shadow-glass);
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
@@ -61,6 +63,35 @@
     -webkit-backdrop-filter: blur(var(--glass-blur))
       saturate(var(--glass-saturation));
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  }
+}
+
+/* A light on the top left corner, and its answer on the opposite one. It never moves. */
+@supports (mask-composite: exclude) {
+  .frame-glass {
+    box-shadow: var(--shadow-halo), var(--shadow-glass);
+  }
+
+  .frame-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: var(--glass-edge-width);
+    border-radius: inherit;
+    background: conic-gradient(
+      from 305deg,
+      var(--glass-edge-light),
+      var(--glass-edge-glow) 30deg,
+      var(--glass-edge-rest) 85deg 140deg,
+      var(--glass-edge-answer) 180deg,
+      var(--glass-edge-glow) 205deg,
+      var(--glass-edge-rest) 255deg 315deg,
+      var(--glass-edge-light)
+    );
+    mask:
+      linear-gradient(black 0 0) content-box exclude,
+      linear-gradient(black 0 0);
+    pointer-events: none;
   }
 }
 
@@ -211,6 +242,10 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
+}
+
+.skeleton[data-leaving] .frame-hero::after {
+  content: none;
 }
 
 .skeleton[data-leaving] :is(.frame-label, .frame-mark) {

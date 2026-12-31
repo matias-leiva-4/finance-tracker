@@ -42,7 +42,11 @@
     "glass": {
       "tint-start":  { "$value": "{color.alpha.frost-start-light}" },
       "tint-middle": { "$value": "{color.alpha.frost-middle-light}" },
-      "tint-end":    { "$value": "{color.alpha.frost-end-light}" }
+      "tint-end":    { "$value": "{color.alpha.frost-end-light}" },
+      "edge-light":  { "$value": "{color.white}" },
+      "edge-glow":   { "$value": "{color.alpha.edge-glow-light}" },
+      "edge-rest":   { "$value": "{color.alpha.edge-rest-light}" },
+      "edge-answer": { "$value": "{color.alpha.edge-answer-light}" }
     },
     "chart": {
       "$description": "Category meters, ranked: 1 = the biggest category (accent), then slate steps; 'none' = Sin categoría.",
@@ -97,12 +101,19 @@
   "shadow": {
     "$type": "shadow",
     "glass": {
-      "$description": "The rim, brighter along the top and the left, and the shadow under the glass.",
+      "$description": "The shadow under the glass.",
+      "$value": { "offsetX": "0px", "offsetY": "24px", "blur": "48px", "spread": "-24px", "color": "rgb(20 60 85 / 0.45)" }
+    },
+    "halo": {
+      "$description": "The light of the border, falling a little way into the glass.",
+      "$value": { "inset": true, "offsetX": "0px", "offsetY": "0px", "blur": "18px", "spread": "-4px", "color": "rgb(255 255 255 / 0.95)" }
+    },
+    "rim": {
+      "$description": "A plain border, brighter along the top and the left: what a browser that cannot light the border shows.",
       "$value": [
         { "inset": true, "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "1px", "color": "rgb(255 255 255 / 0.75)" },
         { "inset": true, "offsetX": "0px", "offsetY": "1.5px", "blur": "1px", "spread": "-0.5px", "color": "rgb(255 255 255 / 1)" },
-        { "inset": true, "offsetX": "1.5px", "offsetY": "0px", "blur": "1px", "spread": "-1px", "color": "rgb(255 255 255 / 1)" },
-        { "offsetX": "0px", "offsetY": "24px", "blur": "48px", "spread": "-24px", "color": "rgb(20 60 85 / 0.45)" }
+        { "inset": true, "offsetX": "1.5px", "offsetY": "0px", "blur": "1px", "spread": "-1px", "color": "rgb(255 255 255 / 1)" }
       ]
     }
   },

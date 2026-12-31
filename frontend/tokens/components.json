@@ -18,6 +18,11 @@
       "$type": "color",
       "$value": "{color.glass.tint-end}"
     },
+    "edge-light": { "$type": "color", "$value": "{color.glass.edge-light}" },
+    "edge-glow": { "$type": "color", "$value": "{color.glass.edge-glow}" },
+    "edge-rest": { "$type": "color", "$value": "{color.glass.edge-rest}" },
+    "edge-answer": { "$type": "color", "$value": "{color.glass.edge-answer}" },
+    "edge-width": { "$type": "dimension", "$value": "{border.width.edge}" },
     "blur": {
       "$type": "dimension",
       "$value": "{size.glass.blur}"

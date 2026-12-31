@@ -4,6 +4,11 @@
     "glass.tint-start": "rgb(255 255 255 / 0.72)",
     "glass.tint-middle": "rgb(255 255 255 / 0.42)",
     "glass.tint-end": "rgb(255 255 255 / 0.34)",
+    "glass.edge-light": "#ffffff",
+    "glass.edge-glow": "rgb(255 255 255 / 1)",
+    "glass.edge-rest": "rgb(95 182 226 / 0.38)",
+    "glass.edge-answer": "rgb(255 255 255 / 1)",
+    "glass.edge-width": "1.5px",
     "glass.blur": "38px",
     "glass.radius": "30px",
     "glass.padding": "20px",
@@ -93,6 +98,12 @@
     "color.alpha.track-dark": "rgb(255 255 255 / 0.08)",
     "color.alpha.block-light": "rgb(37 55 69 / 0.13)",
     "color.alpha.block-dark": "rgb(255 255 255 / 0.15)",
+    "color.alpha.edge-glow-light": "rgb(255 255 255 / 1)",
+    "color.alpha.edge-glow-dark": "rgb(200 236 255 / 0.75)",
+    "color.alpha.edge-rest-light": "rgb(95 182 226 / 0.38)",
+    "color.alpha.edge-rest-dark": "rgb(255 255 255 / 0.13)",
+    "color.alpha.edge-answer-light": "rgb(255 255 255 / 1)",
+    "color.alpha.edge-answer-dark": "rgb(160 215 244 / 0.95)",
     "color.surface.base": "#f4f7f9",
     "color.surface.sunken": "#ecf1f3",
     "color.surface.overlay": "#ffffff",
@@ -131,6 +142,10 @@
     "color.glass.tint-start": "rgb(255 255 255 / 0.72)",
     "color.glass.tint-middle": "rgb(255 255 255 / 0.42)",
     "color.glass.tint-end": "rgb(255 255 255 / 0.34)",
+    "color.glass.edge-light": "#ffffff",
+    "color.glass.edge-glow": "rgb(255 255 255 / 1)",
+    "color.glass.edge-rest": "rgb(95 182 226 / 0.38)",
+    "color.glass.edge-answer": "rgb(255 255 255 / 1)",
     "color.chart.1": "#00739f",
     "color.chart.2": "#253745",
     "color.chart.3": "#4A5C6A",
@@ -184,6 +199,7 @@
     "radius.meter": "9999px",
     "radius.skeleton": "10px",
     "border.width.hairline": "1px",
+    "border.width.edge": "1.5px",
     "font.family.display": [
       "Bebas Neue",
       "-apple-system",
@@ -229,7 +245,22 @@
       0.2,
       1
     ],
-    "shadow.glass": [
+    "shadow.glass": {
+      "offsetX": "0px",
+      "offsetY": "24px",
+      "blur": "48px",
+      "spread": "-24px",
+      "color": "rgb(20 60 85 / 0.45)"
+    },
+    "shadow.halo": {
+      "inset": true,
+      "offsetX": "0px",
+      "offsetY": "0px",
+      "blur": "18px",
+      "spread": "-4px",
+      "color": "rgb(255 255 255 / 0.95)"
+    },
+    "shadow.rim": [
       {
         "inset": true,
         "offsetX": "0px",
@@ -253,13 +284,6 @@
         "blur": "1px",
         "spread": "-1px",
         "color": "rgb(255 255 255 / 1)"
-      },
-      {
-        "offsetX": "0px",
-        "offsetY": "24px",
-        "blur": "48px",
-        "spread": "-24px",
-        "color": "rgb(20 60 85 / 0.45)"
       }
     ],
     "typography.numeral": {
@@ -397,6 +421,11 @@
     "glass.tint-start": "rgb(93 102 106 / 0.43)",
     "glass.tint-middle": "rgb(30 49 59 / 0.38)",
     "glass.tint-end": "rgb(7 20 27 / 0.41)",
+    "glass.edge-light": "#ffffff",
+    "glass.edge-glow": "rgb(200 236 255 / 0.75)",
+    "glass.edge-rest": "rgb(255 255 255 / 0.13)",
+    "glass.edge-answer": "rgb(160 215 244 / 0.95)",
+    "glass.edge-width": "1.5px",
     "glass.blur": "38px",
     "glass.radius": "30px",
     "glass.padding": "20px",
@@ -486,6 +515,12 @@
     "color.alpha.track-dark": "rgb(255 255 255 / 0.08)",
     "color.alpha.block-light": "rgb(37 55 69 / 0.13)",
     "color.alpha.block-dark": "rgb(255 255 255 / 0.15)",
+    "color.alpha.edge-glow-light": "rgb(255 255 255 / 1)",
+    "color.alpha.edge-glow-dark": "rgb(200 236 255 / 0.75)",
+    "color.alpha.edge-rest-light": "rgb(95 182 226 / 0.38)",
+    "color.alpha.edge-rest-dark": "rgb(255 255 255 / 0.13)",
+    "color.alpha.edge-answer-light": "rgb(255 255 255 / 1)",
+    "color.alpha.edge-answer-dark": "rgb(160 215 244 / 0.95)",
     "color.surface.base": "#06141B",
     "color.surface.sunken": "#11212D",
     "color.surface.overlay": "#1a2b38",
@@ -524,6 +559,10 @@
     "color.glass.tint-start": "rgb(93 102 106 / 0.43)",
     "color.glass.tint-middle": "rgb(30 49 59 / 0.38)",
     "color.glass.tint-end": "rgb(7 20 27 / 0.41)",
+    "color.glass.edge-light": "#ffffff",
+    "color.glass.edge-glow": "rgb(200 236 255 / 0.75)",
+    "color.glass.edge-rest": "rgb(255 255 255 / 0.13)",
+    "color.glass.edge-answer": "rgb(160 215 244 / 0.95)",
     "color.chart.1": "#80c8ee",
     "color.chart.2": "#CCD0CF",
     "color.chart.3": "#b4bcbe",
@@ -577,6 +616,7 @@
     "radius.meter": "9999px",
     "radius.skeleton": "10px",
     "border.width.hairline": "1px",
+    "border.width.edge": "1.5px",
     "font.family.display": [
       "Bebas Neue",
       "-apple-system",
@@ -622,7 +662,22 @@
       0.2,
       1
     ],
-    "shadow.glass": [
+    "shadow.glass": {
+      "offsetX": "0px",
+      "offsetY": "24px",
+      "blur": "48px",
+      "spread": "-20px",
+      "color": "rgb(0 0 0 / 0.65)"
+    },
+    "shadow.halo": {
+      "inset": true,
+      "offsetX": "0px",
+      "offsetY": "0px",
+      "blur": "18px",
+      "spread": "-6px",
+      "color": "rgb(160 215 244 / 0.45)"
+    },
+    "shadow.rim": [
       {
         "inset": true,
         "offsetX": "0px",
@@ -646,13 +701,6 @@
         "blur": "1px",
         "spread": "-1px",
         "color": "rgb(255 255 255 / 0.62)"
-      },
-      {
-        "offsetX": "0px",
-        "offsetY": "24px",
-        "blur": "48px",
-        "spread": "-20px",
-        "color": "rgb(0 0 0 / 0.65)"
       }
     ],
     "typography.numeral": {
