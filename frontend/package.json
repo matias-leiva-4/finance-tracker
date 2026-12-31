@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "tsc -b",
+    "sync:login": "node deploy/syncLoginAssets.ts",
     "gen:api": "openapi-typescript ../schema.yml -o src/api/schema.d.ts"
   },
   "dependencies": {

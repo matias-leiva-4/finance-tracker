@@ -1,0 +1,46 @@
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+
+// Django's login page cannot read frontend/node_modules or TypeScript, so expenses/static/expenses/ holds
+// copies of what it shares with the React app. This list is their only definition: `npm run sync:login`
+// writes them, and loginAssets.test.ts fails when a committed copy is out of date.
+
+const read = (path: string) =>
+  readFileSync(new URL(`../${path}`, import.meta.url));
+
+/** The wave geometry as a plain browser module: same code, types removed. */
+function inkWavesModule(): Buffer {
+  const { outputText } = ts.transpileModule(
+    read("src/glass/inkWaves.ts").toString("utf8"),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.ESNext,
+        target: ts.ScriptTarget.ES2022,
+      },
+    },
+  );
+  return Buffer.from(
+    "// Generated from frontend/src/glass/inkWaves.ts by `npm run sync:login`. Do not edit by hand.\n" +
+      outputText,
+  );
+}
+
+export type LoginAsset = { target: URL; content: () => Buffer };
+
+const asset = (name: string, content: () => Buffer): LoginAsset => ({
+  target: new URL(`../../expenses/static/expenses/${name}`, import.meta.url),
+  content,
+});
+
+export const loginAssets: LoginAsset[] = [
+  asset("inkWaves.js", inkWavesModule),
+  asset("vendor/gsap.min.js", () => read("node_modules/gsap/dist/gsap.min.js")),
+  asset("fonts/bebas-neue-latin-400-normal.woff2", () =>
+    read(
+      "node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2",
+    ),
+  ),
+  asset("fonts/OFL-BebasNeue.txt", () =>
+    read("node_modules/@fontsource/bebas-neue/LICENSE"),
+  ),
+];

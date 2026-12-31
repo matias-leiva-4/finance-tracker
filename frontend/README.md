@@ -4,17 +4,18 @@ React + TypeScript (strict) app built with Vite. It reads the Django API through
 
 ## Commands
 
-| Command             | What it does                                            |
-| ------------------- | ------------------------------------------------------- |
-| `npm install`       | Install dependencies                                    |
-| `npm run dev`       | Dev server on http://localhost:5173 (proxies to Django) |
-| `npm run build`     | Type-check and build to `dist/`                         |
-| `npm run preview`   | Serve the production build locally                      |
-| `npm test`          | Run the Vitest suite once                               |
-| `npm run lint`      | ESLint                                                  |
-| `npm run format`    | Prettier, writes changes                                |
-| `npm run typecheck` | `tsc -b` without building                               |
-| `npm run gen:api`   | Regenerate `src/api/schema.d.ts` from `../schema.yml`   |
+| Command              | What it does                                              |
+| -------------------- | --------------------------------------------------------- |
+| `npm install`        | Install dependencies                                      |
+| `npm run dev`        | Dev server on http://localhost:5173 (proxies to Django)   |
+| `npm run build`      | Type-check and build to `dist/`                           |
+| `npm run preview`    | Serve the production build locally                        |
+| `npm test`           | Run the Vitest suite once                                 |
+| `npm run lint`       | ESLint                                                    |
+| `npm run format`     | Prettier, writes changes                                  |
+| `npm run typecheck`  | `tsc -b` without building                                 |
+| `npm run gen:api`    | Regenerate `src/api/schema.d.ts` from `../schema.yml`     |
+| `npm run sync:login` | Copy the ink waves, GSAP and Bebas Neue to Django's login |
 
 Run `npm run gen:api` after the Django API schema changes, and commit the generated file.
 
