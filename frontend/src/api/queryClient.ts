@@ -1,11 +1,14 @@
 import { QueryClient, type QueryClientConfig } from "@tanstack/react-query";
-import { ApiError } from "./client";
+import { ApiError, TimeLimitError } from "./client";
 
 const MAX_RETRIES = 3;
 
-/** Retries transient failures, but never a 403: the session is gone. */
+/** Retries transient failures, but never a 403 (the session is gone) nor a load that ran out of time. */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   if (error instanceof ApiError && error.status === 403) {
+    return false;
+  }
+  if (error instanceof TimeLimitError) {
     return false;
   }
   return failureCount < MAX_RETRIES;

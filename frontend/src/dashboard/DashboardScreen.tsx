@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "../api/client";
+import { stopNavigation } from "../api/navigation";
 import { useDashboardSummary } from "../api/useDashboardSummary";
 import { DashboardSkeleton } from "../frame/DashboardSkeleton";
 import { InkBackdrop } from "../glass/InkBackdrop";
@@ -9,6 +10,25 @@ import { LoadError } from "./LoadError";
 import { MonthHero } from "./MonthHero";
 import { monthName } from "./monthName";
 import { useEntrance } from "./useEntrance";
+
+/** A page still here this long after it was sent to the login has lost its way out. */
+const LEAVING_MS = 15_000;
+
+/** True once the browser has not left for `LEAVING_MS`: nothing tells a page that its navigation failed. */
+function useStillHere(isLeaving: boolean): boolean {
+  const [isStillHere, setStillHere] = useState(false);
+  useEffect(() => {
+    if (!isLeaving) {
+      return;
+    }
+    const timer = setTimeout(() => setStillHere(true), LEAVING_MS);
+    return () => {
+      clearTimeout(timer);
+      setStillHere(false);
+    };
+  }, [isLeaving]);
+  return isLeaving && isStillHere;
+}
 
 /** "Cuánto gasté este mes": the month total as the hero, the breakdown on one clear sheet over waves of ink. */
 export function DashboardScreen() {
@@ -28,7 +48,8 @@ export function DashboardScreen() {
   const month = monthName(hasData ? new Date(dataUpdatedAt) : new Date());
 
   // A 403 has already sent the browser to the login page: stay in the loading state until it leaves.
-  const isLeavingForLogin = error instanceof ApiError && error.status === 403;
+  const isSentToLogin = error instanceof ApiError && error.status === 403;
+  const isLeavingForLogin = !useStillHere(isSentToLogin) && isSentToLogin;
   // A retry puts a query with no data back to "pending", and offline it is "paused". Once a load has failed,
   // or while it waits for the network, keep the error and its button on screen instead of a bare skeleton.
   const showError =
@@ -47,6 +68,13 @@ export function DashboardScreen() {
   }
   const removeSkeleton = useCallback(() => setSkeletonLeaving(false), []);
 
+  function retry() {
+    if (isSentToLogin) {
+      stopNavigation();
+    }
+    void refetch();
+  }
+
   const scene = useInkScene(pageRef, view);
   useEntrance(pageRef, hasData, removeSkeleton);
 
@@ -60,10 +88,7 @@ export function DashboardScreen() {
         {view === "error" && (
           <>
             <MonthHero month={month} total={null} />
-            <LoadError
-              onRetry={() => void refetch()}
-              retrying={fetchStatus === "fetching"}
-            />
+            <LoadError onRetry={retry} retrying={fetchStatus === "fetching"} />
           </>
         )}
         {data && (

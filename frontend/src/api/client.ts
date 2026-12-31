@@ -9,6 +9,14 @@ export const apiClient = createClient<paths>({
   fetch: (request) => globalThis.fetch(request),
 });
 
+/** The server did not answer in time. */
+export class TimeLimitError extends Error {
+  constructor() {
+    super("The API did not answer in time");
+    this.name = "TimeLimitError";
+  }
+}
+
 /** A non-2xx API response. */
 export class ApiError extends Error {
   readonly status: number;

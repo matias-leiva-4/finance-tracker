@@ -8,7 +8,7 @@ import userEvent from "@testing-library/user-event";
 import { delay } from "msw";
 import { http, HttpResponse } from "msw/http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { navigateTo } from "../api/navigation";
+import { navigateTo, stopNavigation } from "../api/navigation";
 import { createQueryClient } from "../api/queryClient";
 import { dashboardSummaryKey } from "../api/useDashboardSummary";
 import { mockMatchMedia, prefersReducedMotion } from "../test/matchMedia";
@@ -21,7 +21,10 @@ import {
 } from "../test/server";
 import { DashboardScreen } from "./DashboardScreen";
 
-vi.mock("../api/navigation", () => ({ navigateTo: vi.fn() }));
+vi.mock("../api/navigation", () => ({
+  navigateTo: vi.fn(),
+  stopNavigation: vi.fn(),
+}));
 
 const anyAmount = /\$\s?\d/;
 const skeleton = () => document.querySelector("[data-skeleton]");
@@ -30,6 +33,7 @@ const skeleton = () => document.querySelector("[data-skeleton]");
 // screen before cleanup unmounts it, and that request would land in the next test.
 beforeEach(() => {
   vi.mocked(navigateTo).mockClear();
+  vi.mocked(stopNavigation).mockClear();
   onlineManager.setOnline(true);
   focusManager.setFocused(undefined);
 });
@@ -114,6 +118,7 @@ describe("DashboardScreen", () => {
 
     expect(await screen.findByText("$13.480")).toBeInTheDocument();
     expect(calls.count).toBe(1);
+    expect(stopNavigation).not.toHaveBeenCalled();
   });
 
   it("shows the skeleton while loading, and says so once to a screen reader", () => {
@@ -350,6 +355,98 @@ describe("DashboardScreen", () => {
     expect(navigateTo).toHaveBeenCalledWith("/accounts/login/?next=/");
     expect(navigateTo).toHaveBeenCalledTimes(1);
     expect(calls.count).toBe(1);
+  });
+
+  it("offers a way out when the browser never leaves for the login page", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    serveDashboard(403, { detail: "Forbidden" });
+    renderWithClient(<DashboardScreen />);
+    await waitFor(() => expect(navigateTo).toHaveBeenCalledTimes(1));
+
+    await act(() => vi.advanceTimersByTimeAsync(14_000));
+    expect(skeleton()).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(1_100));
+
+    expect(skeleton()).not.toBeInTheDocument();
+    // Until then the login page may still arrive. After it, WebKit would refuse the new request.
+    expect(stopNavigation).not.toHaveBeenCalled();
+    act(() => screen.getByRole("button", { name: "Reintentar" }).click());
+    expect(stopNavigation).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(navigateTo).toHaveBeenCalledTimes(2));
+  });
+
+  describe("when the server stops answering", () => {
+    /** Accepts the request and never answers it. */
+    const never = () => new Promise<never>(() => {});
+    const errorTitle = () => screen.queryByText("No pudimos cargar tus gastos");
+    const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+    /** With the app's real retries and their waits. */
+    function renderApp() {
+      render(
+        <QueryClientProvider client={createQueryClient()}>
+          <DashboardScreen />
+        </QueryClientProvider>,
+      );
+    }
+
+    beforeEach(() => {
+      mockMatchMedia(prefersReducedMotion);
+      vi.useFakeTimers({
+        toFake: ["setTimeout", "clearTimeout", "performance"],
+      });
+    });
+
+    it("shows the error within 20 s, and Reintentar loads the data", async () => {
+      server.use(http.get(DASHBOARD_URL, never));
+      renderApp();
+
+      await advance(15_000);
+      expect(skeleton()).toBeInTheDocument();
+      await advance(5_000);
+      expect(errorTitle()).toBeInTheDocument();
+      expect(skeleton()).not.toBeInTheDocument();
+
+      serveDashboard(200, dashboardSummaryFixture);
+      vi.useRealTimers();
+      await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+      expect(await screen.findByText("$13.480")).toBeInTheDocument();
+    });
+
+    it("counts the automatic retries in the same 20 s", async () => {
+      let calls = 0;
+      server.use(
+        http.get(DASHBOARD_URL, async () => {
+          calls += 1;
+          await new Promise((resolve) => setTimeout(resolve, 5_000));
+          return HttpResponse.json({}, { status: 500 });
+        }),
+      );
+      renderApp();
+
+      for (let second = 0; second < 20; second++) {
+        await advance(1_000);
+      }
+
+      expect(calls).toBeGreaterThan(1);
+      expect(errorTitle()).toBeInTheDocument();
+    });
+
+    it("waits for an answer that takes 8 s", async () => {
+      server.use(
+        http.get(DASHBOARD_URL, async () => {
+          await new Promise((resolve) => setTimeout(resolve, 8_000));
+          return HttpResponse.json(dashboardSummaryFixture);
+        }),
+      );
+      renderApp();
+
+      await advance(7_900);
+      expect(skeleton()).toBeInTheDocument();
+      await advance(200);
+      vi.useRealTimers();
+      expect(await screen.findByText("$13.480")).toBeInTheDocument();
+    });
   });
 
   it("renders a real category named Sin categoría beside the uncategorized row without a key clash", async () => {
