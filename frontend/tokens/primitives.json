@@ -113,7 +113,7 @@
       "bar-light":          { "$value": "rgb(255 255 255 / 0.55)", "$description": "the navigation's glass: anything may scroll under it" },
       "bar-dark":           { "$value": "rgb(10 28 38 / 0.6)" },
       "current-light":      { "$value": "rgb(255 255 255 / 0.8)", "$description": "the current page, on the navigation" },
-      "current-dark":       { "$value": "rgb(255 255 255 / 0.16)" },
+      "current-dark":       { "$value": "rgb(255 255 255 / 0.12)" },
       "hover-light":        { "$value": "rgb(255 255 255 / 0.45)" },
       "hover-dark":         { "$value": "rgb(255 255 255 / 0.08)" },
       "edge-glow-light":    { "$value": "rgb(255 255 255 / 1)", "$description": "the light on the glass's border: beside its brightest point" },
