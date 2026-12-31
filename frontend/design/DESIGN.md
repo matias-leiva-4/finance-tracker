@@ -309,14 +309,15 @@ Amounts: always `Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP"
 - Fonts are self-hosted, never from a font CDN. React: `@fontsource/bebas-neue/latin-400.css`, and one `@font-face`
   in `src/styles/global.css` for Montserrat's variable Latin file (the package's own CSS would ship every subset).
   Django's login page cannot read `node_modules`, so `expenses/static/expenses/fonts/` holds the same Montserrat
-  file and its `OFL.txt`, loaded from `login.css` with `font-display: swap`. The login page uses no Bebas Neue.
+  file and its `OFL.txt`, loaded from `login.css` with `font-display: swap`. Bebas Neue is there too, for one word on
+  the card after a login (§15), and is downloaded only when the form is sent.
 
 ## 10. Never list
 
 - No count-up animation of the total.
 - No red/green money colours; no badges, streaks or progress-to-budget rings.
 - No chart or donut next to the number; no card per category.
-- No glass on the number; no blur; no animated waves; no second glass surface.
+- No glass on the number; no blur; no animated waves; no second glass surface (the login sheet and its card are solid).
 - No gradient text, no glow blobs, no imported blue/indigo/violet (`ui-ux-pro-max` suggested `#1E40AF` + a green CTA: rejected, off the owner's palette).
 - No Inter, no Caveat/Quicksand (also suggested by `ui-ux-pro-max`: wrong voice for money).
 
@@ -345,6 +346,7 @@ behind the glass at real data before trusting the effect. Open items: owner appr
 |---|---|---|
 | 0.1.0 | 2026-12-30 | initial direction and tokens (T1) |
 | 0.2.0 | 2026-12-30 | clear glass over ink waves replaces the frosted glass and the category bands (T8, §14) |
+| 0.3.0 | 2026-12-30 | ink waves behind the login, and the contactless card after a successful login (T7, §15) |
 
 ## 13. Review of record — the dashboard screen (T4, phase 7)
 
@@ -492,3 +494,46 @@ Scored by the agent that built it, without an outside view.
 
 **Not verified:** a real iPhone (Safari, memory, toolbar movement); `prefers-reduced-transparency` in WebKit (checked in
 Chromium only); the largest text sizes.
+
+## 15. The login: ink waves and the contactless card (T7, 2026-12-30)
+
+**Owner's decision.** "megustaria que el iniciar sesion tenga una animacion al oprimir entrar [...] y pasara a la
+siguiente pagina para eso usa gsap"; after five prototypes: "dale, vamos con la tarjeta sin contacto".
+
+**What it says.** Paying by phone is how the expenses get here, so entering looks like one payment: the sheet becomes
+a card, its waves light up one by one, a check appears, and the card leaves upwards.
+
+| Time | What moves |
+|---|---|
+| 0.00 | the form's content and the heading fade |
+| 0.08–0.38 | the sheet closes to the card's height (`scaleY`) while the card fades in over it |
+| 0.40–0.72 | the three waves light up, 90 ms apart |
+| 0.46 | the card tilts back 14° |
+| 0.70–1.04 | the check grows, then its tick is drawn |
+| 1.12–1.56 | the card leaves upwards, and the browser goes to the dashboard, which plays its own entrance (§5) |
+
+**Rules**
+- Only after a login, never for a wrong password. Leaving is capped at 1.6 s after the server's answer, even if the
+  animation stalls. `prefers-reduced-motion`, or no GSAP: straight to the dashboard.
+- Django decides the destination. The page follows Django's redirect and never reads its own `next`.
+- The card is the same dark object in both modes (`data-theme="dark"` on the element). It names no bank or card
+  network, and it is `aria-hidden`: it repeats what the page already said.
+- Its proportions are fixed, so its contents scale with it (`cqi`) and stop growing with the text size. A long
+  username ends in an ellipsis before the check.
+- The login sheet stays **solid**. "Finanzas" (`text.tertiary`) and the heading stand above the waves' crests.
+- **One source for the waves:** `frontend/src/glass/inkWaves.ts`. `npm run sync:login` writes Django's copy, and GSAP's
+  and Bebas Neue's; `frontend/deploy/loginAssets.test.ts` fails when a copy is out of date. The waterline comes from
+  the same type and spacing tokens as the hero. If the hero's **structure** changes, change it in `login.css` and
+  `firstInk.ts` too: no committed test covers that.
+- **The first frame already has the waves.** `src/glass/firstInk.ts` is bundled into a small inline script in the
+  built `index.html`; React replaces its drawing. A future Content-Security-Policy must allow it (hash).
+
+**Copy added:** `Verificando…` while the server answers; `No pudimos iniciar sesión. Intenta de nuevo.` when the
+request itself fails (not for wrong credentials, which keep Django's message).
+
+**Measured** (Chromium and WebKit): the waves are identical on both pages at 320, 375, 812 and 1440 px wide; worst text
+contrast 5.31:1 (the button, light), 5.94:1 on the card; frames without waves between the pages, 31 of 32 logins before
+`firstInk.ts` and 0 of 32 after.
+
+**Not verified:** a real iPhone (password saving, the keyboard closing under the card, back gesture), a screen reader,
+and the largest text sizes.
