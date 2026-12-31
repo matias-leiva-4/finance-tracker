@@ -30,7 +30,7 @@ function useStillHere(isLeaving: boolean): boolean {
   return isLeaving && isStillHere;
 }
 
-/** "Cuánto gasté este mes": the month total as the hero, the breakdown on one clear sheet over waves of ink. */
+/** "Cuánto gasté este mes": the month total on a glass card, the breakdown on a sheet of the same glass. */
 export function DashboardScreen() {
   const {
     data,
@@ -96,7 +96,6 @@ export function DashboardScreen() {
             <MonthHero month={month} total={data.month_total} />
             <CategorySheet
               month={month}
-              scene={scene}
               monthTotal={data.month_total}
               categoryTotals={data.category_totals}
             />
@@ -104,11 +103,7 @@ export function DashboardScreen() {
         )}
       </main>
       {(view === "loading" || isSkeletonLeaving) && (
-        <DashboardSkeleton
-          month={month}
-          scene={scene}
-          leaving={isSkeletonLeaving}
-        />
+        <DashboardSkeleton month={month} />
       )}
     </div>
   );

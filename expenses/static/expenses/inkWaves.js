@@ -11,8 +11,17 @@ const WAVES = [
 const SET_DEPTH = 860;
 /** Points are this far apart; each pair is joined by a cubic with the exact slope at both ends. */
 const STEP = 24;
-/** The waves run past both sides of the page, because the sheet's rim shows what lies a little outside it. */
+/** The waves run past both sides of the page, so none of them ends in sight. */
 const OVERSCAN = 72;
+/** The waves start behind the month's card, this share of its width below its top: about a third down. */
+const CARD_WATERLINE = 0.19;
+/**
+ * Every page has the card, or the column it will take, in the same place, so the waves stay still from one to
+ * the next. The card's height is not used: large text makes it grow.
+ */
+export function waterlineBehind(cardTop, cardWidth) {
+    return Math.round(cardTop + cardWidth * CARD_WATERLINE);
+}
 const round = (value) => Math.round(value * 100) / 100;
 /**
  * The backdrop's geometry, back to front. Each wave is painted from its crest line to the bottom of the

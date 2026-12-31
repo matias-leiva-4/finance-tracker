@@ -8,9 +8,10 @@ gsap.registerPlugin(useGSAP);
 /**
  * The one orchestrated entrance (DESIGN.md §5): the number lands, then the rows and their meters.
  * It plays once, the first time data arrives, and only when the user allows motion. When there is a skeleton
- * it fades over the data: the label is the same text in the same place, so it changes hands at once, and the
- * two sheets cross-fade because they may differ in height. `onSkeletonGone` then removes it.
+ * it gives way at the same time: the card and its label are the same in the same place, so they change hands at
+ * once; the two sheets cross-fade because they may differ in height. `onSkeletonGone` then removes it.
  * Only transform and opacity, from gsap.from(): if GSAP never runs, the content is simply there.
+ * Never the opacity of an element around the glass: its blur would lose sight of the waves.
  */
 export function useEntrance(
   scope: RefObject<HTMLElement | null>,
@@ -37,25 +38,17 @@ export function useEntrance(
         });
         if (skeleton) {
           skeleton.dataset.leaving = "";
+          const swap = { duration: entrance.swap.duration, ease: "none" };
           timeline
             .to(
-              skeleton,
-              {
-                autoAlpha: 0,
-                duration: entrance.skeleton.duration,
-                ease: "none",
-                onComplete: onSkeletonGone,
-              },
-              entrance.skeleton.at,
+              skeleton.querySelectorAll("[data-frame]"),
+              { autoAlpha: 0, ...swap, onComplete: onSkeletonGone },
+              entrance.swap.at,
             )
             .from(
               root.querySelector('[data-enter="sheet"]'),
-              {
-                autoAlpha: 0,
-                duration: entrance.sheet.duration,
-                ease: "none",
-              },
-              entrance.sheet.at,
+              { autoAlpha: 0, ...swap },
+              entrance.swap.at,
             );
         }
         const numeral = root.querySelector('[data-enter="numeral"]');

@@ -76,6 +76,28 @@ describe("DashboardScreen", () => {
     ).toBeCloseTo(66.69, 1);
   });
 
+  it.each([
+    ["loaded", 200, dashboardSummaryFixture, "$13.480"],
+    ["empty", 200, { month_total: 0, category_totals: [] }, "$0"],
+    ["error", 500, {}, "—"],
+  ])(
+    "puts the label and the total in one glass card when %s, with a mark nobody hears",
+    async (_state, status, body, total) => {
+      mockMatchMedia(prefersReducedMotion);
+      serveDashboard(status, body);
+
+      renderWithClient(<DashboardScreen />);
+
+      const card = (await screen.findByText(total)).closest(".frame-hero")!;
+      expect(card).toHaveClass("frame-glass");
+      expect(card).toHaveTextContent(/^Gastado en/);
+      const marks = card.querySelectorAll("svg");
+      expect(marks).toHaveLength(1);
+      expect(marks[0]).toHaveAttribute("aria-hidden", "true");
+      expect(marks[0].querySelectorAll("path")).toHaveLength(3);
+    },
+  );
+
   it("shows $0 and the empty copy for a month without expenses, with no list", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 11, 30, 12));
@@ -147,6 +169,29 @@ describe("DashboardScreen", () => {
       timeout: 2000,
     });
     expect(screen.getByText("$13.480")).toBeInTheDocument();
+  });
+
+  it("never dims an element around the glass, which would stop its blur", async () => {
+    serveDashboard(200, dashboardSummaryFixture);
+
+    renderWithClient(<DashboardScreen />);
+    await screen.findByText("$13.480");
+
+    const shape = skeleton()!;
+    await waitFor(() =>
+      expect(
+        shape.querySelector<HTMLElement>(".frame-sheet")!.style.opacity,
+      ).not.toBe(""),
+    );
+    for (const glass of Array.from(document.querySelectorAll(".frame-glass"))) {
+      for (let e = glass.parentElement; e; e = e.parentElement) {
+        expect(e.style.opacity).toBe("");
+      }
+    }
+    // The real card is the same as the skeleton's, so it is there at once.
+    expect(
+      document.querySelector<HTMLElement>("main .frame-hero")!.style.opacity,
+    ).toBe("");
   });
 
   it("swaps the skeleton for the data at once under reduced motion", async () => {

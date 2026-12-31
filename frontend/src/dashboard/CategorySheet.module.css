@@ -67,7 +67,6 @@
 
 .empty {
   margin: 0;
-  padding-block: var(--category-row-padding-y);
   font-family: var(--typography-body-family);
   font-size: var(--typography-body-size);
   line-height: var(--typography-body-lh);

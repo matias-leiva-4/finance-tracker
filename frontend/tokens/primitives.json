@@ -94,19 +94,18 @@
     },
     "alpha": {
       "$description": "Translucent primitives for the glass material. Contrast is proven on worst-case composites in design/contrast-pairs.txt, never on these values alone.",
-      "rim-light":       { "$value": "oklch(1 0 0 / 0.75)" },
-      "rim-dark":        { "$value": "oklch(0.95 0.006 220 / 0.14)" },
-      "sheen-light":     { "$value": "oklch(1 0 0 / 0.9)" },
-      "sheen-dark":      { "$value": "oklch(0.95 0.006 220 / 0.22)" },
-      "clear-tint-light":     { "$value": "rgb(255 255 255 / 0.28)", "$description": "the clear sheet's tint, light mode" },
-      "clear-tint-dark":      { "$value": "rgb(6 20 27 / 0.18)", "$description": "the clear sheet's tint, dark mode: the owner's ink" },
-      "clear-rim-light":      { "$value": "rgb(255 255 255 / 0.8)" },
-      "clear-rim-dark":       { "$value": "rgb(234 239 241 / 0.28)" },
-      "clear-specular-light": { "$value": "rgb(255 255 255 / 1)" },
-      "clear-specular-dark":  { "$value": "rgb(255 255 255 / 0.5)" },
-      "clear-line-light":     { "$value": "rgb(74 92 106 / 0.24)", "$description": "dividers and meter outlines on the clear sheet" },
-      "clear-line-dark":      { "$value": "rgb(155 168 171 / 0.4)" },
-      "scrim":           { "$value": "oklch(0.18 0.025 231 / 0.5)" }
+      "frost-start-light":  { "$value": "rgb(255 255 255 / 0.72)", "$description": "the frosted glass's tint, from its top left corner" },
+      "frost-middle-light": { "$value": "rgb(255 255 255 / 0.42)" },
+      "frost-end-light":    { "$value": "rgb(255 255 255 / 0.34)" },
+      "frost-start-dark":   { "$value": "rgb(93 102 106 / 0.43)" },
+      "frost-middle-dark":  { "$value": "rgb(30 49 59 / 0.38)" },
+      "frost-end-dark":     { "$value": "rgb(7 20 27 / 0.41)" },
+      "field-light":        { "$value": "rgb(255 255 255 / 0.75)", "$description": "the login's fields, on the glass" },
+      "field-dark":         { "$value": "rgb(6 20 27 / 0.55)" },
+      "track-light":        { "$value": "rgb(37 55 69 / 0.13)", "$description": "meter tracks, on the glass" },
+      "track-dark":         { "$value": "rgb(255 255 255 / 0.08)" },
+      "block-light":        { "$value": "rgb(37 55 69 / 0.13)", "$description": "skeleton blocks, on the glass" },
+      "block-dark":         { "$value": "rgb(255 255 255 / 0.15)" }
     }
   },
   "space": {
@@ -132,12 +131,17 @@
       "lg": { "$value": "50px", "$description": "iOS large button height" }
     },
     "target": { "min": { "$value": "44px" } },
-    "meter": { "$value": "6px" },
-    "glass": {
-      "bezel":      { "$value": "36px", "$description": "how far the bend reaches in from the sheet's edge" },
-      "refraction": { "$value": "40px", "$description": "how far outside the sheet the outermost pixel looks; at most the waves' overscan" }
-    },
+    "meter": { "$value": "4px" },
+    "glass": { "blur": { "$value": "38px", "$description": "owner: 'subele un poco mas el difuminado'" } },
     "content": { "max": { "$value": "34rem", "$description": "the dashboard is one column on the Mac too" } }
+  },
+  "glass": {
+    "$type": "number",
+    "saturation": { "$value": 1.5 }
+  },
+  "ratio": {
+    "$type": "number",
+    "card": { "$value": 1.586, "$description": "a bank card's, width to height" }
   },
   "radius": {
     "$type": "dimension",
@@ -157,7 +161,7 @@
       "$type": "fontFamily",
       "display": {
         "$value": ["Bebas Neue", "-apple-system", "system-ui", "sans-serif"],
-        "$description": "The month total, the error dash and the sheet title 'Por categoría' only. Bebas Neue: one weight (400), capitals only. Self-hosted (OFL-1.1). Owner, 2026-12-30: 'dale, usemos Bebas Neue + Montserrat'."
+        "$description": "The month total and the error dash, and 'Finanzas' on the login card. Bebas Neue: one weight (400), capitals only. Self-hosted (OFL-1.1). Owner, 2026-12-30: 'dale, usemos Bebas Neue + Montserrat'."
       },
       "text": {
         "$value": ["Montserrat Variable", "Montserrat", "-apple-system", "BlinkMacSystemFont", "system-ui", "Segoe UI", "sans-serif"],

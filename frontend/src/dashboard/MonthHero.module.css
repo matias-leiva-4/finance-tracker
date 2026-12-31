@@ -1,34 +1,10 @@
-/* The line box clips the number while it rises into place. */
-.line {
-  display: block;
-  overflow: clip;
-}
-
-.numeral,
-.numeralLong {
-  /* Bebas Neue has one weight: never let the browser fake a bold. */
-  font-synthesis: none;
-}
-
+/* The total's type is on its line (.frame-total), so a long one sits on the same baseline and takes the same room. */
 .numeral,
 .numeralLong {
   display: inline-block;
   white-space: nowrap;
-  color: var(--color-text-primary);
-}
-
-.numeral {
-  font-family: var(--typography-numeral-family);
-  font-size: var(--typography-numeral-size);
-  font-weight: var(--typography-numeral-weight);
-  line-height: var(--typography-numeral-lh);
-  letter-spacing: var(--typography-numeral-tracking);
 }
 
 .numeralLong {
-  font-family: var(--typography-numeral-long-family);
   font-size: var(--typography-numeral-long-size);
-  font-weight: var(--typography-numeral-long-weight);
-  line-height: var(--typography-numeral-long-lh);
-  letter-spacing: var(--typography-numeral-long-tracking);
 }

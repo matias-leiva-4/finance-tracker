@@ -1,8 +1,6 @@
-import { useId, useRef } from "react";
+import { useId } from "react";
 import type { components } from "../api/schema";
 import { formatCLP } from "../format/formatCLP";
-import { useClearGlass } from "../glass/useClearGlass";
-import type { InkScene } from "../glass/measureScene";
 import styles from "./CategorySheet.module.css";
 import {
   formatShare,
@@ -19,8 +17,6 @@ const LAST_RANK = 4;
 
 type CategorySheetProps = {
   month: string;
-  /** The backdrop as measured, for the glass; null until then. */
-  scene: InkScene | null;
   monthTotal: number;
   categoryTotals: readonly CategoryTotal[];
 };
@@ -35,26 +31,21 @@ function rankOf(category: string | null, index: number): string {
   return category === null ? "none" : String(Math.min(index + 1, LAST_RANK));
 }
 
-/** The one glass sheet: the month's breakdown on clear glass, with the ink waves bent along its edges. */
+/** The month's breakdown, on the same frosted glass as the card. */
 export function CategorySheet({
   month,
-  scene,
   monthTotal,
   categoryTotals,
 }: CategorySheetProps) {
   const titleId = useId();
-  const sheetRef = useRef<HTMLElement>(null);
-  useClearGlass(sheetRef, scene);
 
   return (
     <section
-      ref={sheetRef}
-      className="frame-sheet"
+      className="frame-sheet frame-glass"
       data-frame="sheet"
       data-enter="sheet"
       aria-labelledby={titleId}
     >
-      <canvas className="frame-lens" data-frame="lens" aria-hidden="true" />
       <h2 id={titleId} className="frame-title">
         Por categoría
       </h2>

@@ -1,17 +1,26 @@
 {
   "$description": "Component tokens for the dashboard. Alias semantics only.",
-  "glass-sheet": {
-    "bg-fallback": {
+  "glass": {
+    "$description": "The one material: month card, category sheet, login form and login card.",
+    "solid": {
       "$type": "color",
       "$value": "{color.surface.glass}"
     },
-    "rim": {
+    "tint-start": {
       "$type": "color",
-      "$value": "{color.glass.rim}"
+      "$value": "{color.glass.tint-start}"
     },
-    "sheen": {
+    "tint-middle": {
       "$type": "color",
-      "$value": "{color.glass.sheen}"
+      "$value": "{color.glass.tint-middle}"
+    },
+    "tint-end": {
+      "$type": "color",
+      "$value": "{color.glass.tint-end}"
+    },
+    "blur": {
+      "$type": "dimension",
+      "$value": "{size.glass.blur}"
     },
     "radius": {
       "$type": "dimension",
@@ -20,41 +29,9 @@
     "padding": {
       "$type": "dimension",
       "$value": "{space.inset.sheet}"
-    },
-    "clear-tint": {
-      "$type": "color",
-      "$value": "{color.glass.clear-tint}"
-    },
-    "clear-rim": {
-      "$type": "color",
-      "$value": "{color.glass.clear-rim}"
-    },
-    "clear-specular": {
-      "$type": "color",
-      "$value": "{color.glass.clear-specular}"
-    },
-    "clear-line": {
-      "$type": "color",
-      "$value": "{color.glass.clear-line}"
-    },
-    "bezel": {
-      "$type": "dimension",
-      "$value": "{size.glass.bezel}"
-    },
-    "refraction": {
-      "$type": "dimension",
-      "$value": "{size.glass.refraction}"
     }
   },
   "category-row": {
-    "divider": {
-      "$type": "color",
-      "$value": "{color.border.subtle}"
-    },
-    "padding-y": {
-      "$type": "dimension",
-      "$value": "{space.inset.row}"
-    },
     "meter-height": {
       "$type": "dimension",
       "$value": "{size.meter}"
@@ -62,10 +39,6 @@
     "meter-track": {
       "$type": "color",
       "$value": "{color.chart.track}"
-    },
-    "meter-track-clear": {
-      "$type": "color",
-      "$value": "{color.chart.track-clear}"
     }
   },
   "button": {

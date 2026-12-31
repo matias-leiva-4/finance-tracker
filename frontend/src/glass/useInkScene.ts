@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { framePart, measureScene, type InkScene } from "./measureScene";
+import type { SceneSize } from "./inkWaves";
+import { framePart, measureScene } from "./measureScene";
 
 /**
  * The page as measureScene() sees it. Null until the page has a size. Measured before the first paint and in
@@ -12,10 +13,10 @@ import { framePart, measureScene, type InkScene } from "./measureScene";
 export function useInkScene(
   pageRef: RefObject<HTMLElement | null>,
   view: string,
-): InkScene | null {
+): SceneSize | null {
   const [measured, setMeasured] = useState<{
     view: string;
-    scene: InkScene | null;
+    scene: SceneSize | null;
   } | null>(null);
 
   useLayoutEffect(() => {
@@ -23,7 +24,7 @@ export function useInkScene(
     if (!page) {
       return;
     }
-    let last: InkScene | null = null;
+    let last: SceneSize | null = null;
     const update = () => {
       last = measureScene(page);
       setMeasured({ view, scene: last });
@@ -35,14 +36,10 @@ export function useInkScene(
         flushSync(update);
       }
     });
-    for (const element of [
-      page,
-      framePart(page, "hero"),
-      framePart(page, "sheet"),
-    ]) {
-      if (element) {
-        observer.observe(element);
-      }
+    observer.observe(page);
+    const card = framePart(page, "hero");
+    if (card) {
+      observer.observe(card);
     }
     return () => observer.disconnect();
   }, [pageRef, view]);

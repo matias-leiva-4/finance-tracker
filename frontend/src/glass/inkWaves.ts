@@ -6,7 +6,7 @@ export type Wave = { tone: WaveTone; path: string };
 export type SceneSize = {
   width: number;
   height: number;
-  /** Where the hero ends: the waves start here, so the number stands on clear ink. */
+  /** Where the waves start, from waterlineBehind(). */
   waterline: number;
 };
 
@@ -24,8 +24,19 @@ const SET_DEPTH = 860;
 /** Points are this far apart; each pair is joined by a cubic with the exact slope at both ends. */
 const STEP = 24;
 
-/** The waves run past both sides of the page, because the sheet's rim shows what lies a little outside it. */
+/** The waves run past both sides of the page, so none of them ends in sight. */
 const OVERSCAN = 72;
+
+/** The waves start behind the month's card, this share of its width below its top: about a third down. */
+const CARD_WATERLINE = 0.19;
+
+/**
+ * Every page has the card, or the column it will take, in the same place, so the waves stay still from one to
+ * the next. The card's height is not used: large text makes it grow.
+ */
+export function waterlineBehind(cardTop: number, cardWidth: number): number {
+  return Math.round(cardTop + cardWidth * CARD_WATERLINE);
+}
 
 const round = (value: number) => Math.round(value * 100) / 100;
 

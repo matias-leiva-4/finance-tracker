@@ -1,7 +1,7 @@
 /*
  * Django's login page in the "Tinta y vidrio" direction (frontend/design/DESIGN.md).
  * Every value comes from tokens.css, which is linked before this file.
- * It mirrors the dashboard: a small label over the heading, flush left, then the sheet below it.
+ * It mirrors the dashboard: a small label over the heading, flush left, then the form on the same glass.
  * The page uses Montserrat, self-hosted (owner, 2026-12-30: "lo haria mas pequeño usaria Montserrat").
  * Bebas Neue appears once, on the card after a login, and is only downloaded when the form is sent.
  */
@@ -95,17 +95,8 @@ p {
   padding-inline: max(var(--space-margin-page), env(safe-area-inset-left)) max(var(--space-margin-page), env(safe-area-inset-right));
 }
 
-/* As tall as the dashboard's hero (frame.css). The waves start at its bottom, at the same height on both pages. */
-.login-waterline {
-  position: absolute;
-  inset-block-start: 0;
-  block-size: var(--hero-height);
-  visibility: hidden;
-}
-
 /* Head: the small "Finanzas" label over the heading, flush left like the dashboard hero */
 .login-head {
-  position: relative;
   container-type: inline-size;
   display: flex;
   flex-direction: column;
@@ -137,24 +128,16 @@ p {
   margin-block-start: var(--space-8);
 }
 
-/*
- * The dashboard's sheet, in its solid material: the same fill, rim and sheen the dashboard shows under
- * prefers-reduced-transparency. The ink waves run behind it, and it stays solid so that every label, field
- * and message keeps its contrast (DESIGN.md §15).
- */
+/* The form, on the dashboard's glass (.frame-glass). */
 .login-sheet {
   display: flex;
   flex-direction: column;
   gap: var(--space-stack-md);
-  padding: var(--glass-sheet-padding);
-  border: var(--border-width-hairline) solid var(--glass-sheet-rim);
-  border-radius: var(--glass-sheet-radius);
-  background: var(--glass-sheet-bg-fallback);
-  box-shadow: inset 0 var(--border-width-hairline) 0 var(--glass-sheet-sheen), var(--shadow-glass);
 }
 
-/* Django's own messages, near the fields they are about */
-.login-alert {
+/* Django's own messages, near the fields they are about. Solid: red text on the glass would fall under 4.5:1. */
+.login-alert,
+.login-field-error {
   display: flex;
   flex-direction: column;
   gap: var(--space-stack-xs);
@@ -188,7 +171,7 @@ p {
   padding-inline: var(--space-inline-md);
   border: var(--border-width-hairline) solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-base);
+  background: var(--color-field);
   color: var(--color-text-primary);
   /* 17 px: at 16 px or more, iOS Safari does not zoom into the field */
   font-size: var(--typography-body-size);
@@ -202,21 +185,14 @@ p {
 }
 
 .login-field input[aria-invalid="true"] {
-  border-color: var(--color-status-danger-fill);
+  border-color: var(--color-status-danger-text);
 }
 
-/* Keep autofilled fields on the page's own colours */
+/* Autofilled fields: solid, because the browser paints its own colour under this shadow */
 .login-field input:-webkit-autofill {
   -webkit-box-shadow: inset 0 0 0 var(--size-control-lg) var(--color-surface-base);
   -webkit-text-fill-color: var(--color-text-primary);
   caret-color: var(--color-text-primary);
-}
-
-.login-field-error {
-  color: var(--color-status-danger-text);
-  font-size: var(--typography-caption-size);
-  font-weight: var(--typography-caption-weight);
-  line-height: var(--typography-caption-lh);
 }
 
 /* The one action */
@@ -258,29 +234,20 @@ p {
 }
 
 /*
- * The contactless card (loginCard.js). An object, not a surface: it is the same dark card in both modes, so
- * the element carries data-theme="dark" and these tokens resolve to their dark values. Its shape is fixed, so
- * its contents stop growing at a share of its width (cqi): a narrow phone or a large text size cannot break it.
+ * The contactless card (loginCard.js). It is the dashboard's month card (.frame-hero, with its mark), lying where the
+ * form was; after the check it goes to its place and the month's content comes in. What only the login shows is
+ * placed on top, and stops growing at a share of the card's width (cqi), so large text cannot break it.
  */
 .login-card {
   position: absolute;
   inset-block-start: 0;
-  inset-inline: 0;
-  container-type: inline-size;
-  aspect-ratio: 1.586; /* a real card's */
-  overflow: hidden;
-  border-radius: var(--space-6);
-  background: linear-gradient(
-    135deg,
-    var(--color-backdrop-wave-3),
-    var(--color-backdrop-wave-2) 45%,
-    var(--color-surface-raised)
-  );
-  box-shadow:
-    inset 0 0 0 var(--border-width-hairline) var(--color-glass-clear-rim),
-    0 var(--space-7) var(--space-10) calc(-1 * var(--space-6)) var(--color-scrim);
-  color: var(--color-text-primary);
+  /* Not inset-inline: Safari would then not stretch a box with a proportion. */
+  inline-size: 100%;
+  /* The same text rendering as the next page. */
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
   will-change: transform;
+  --login-card-check: min(3.25rem, 17.6cqi);
 }
 
 .login-card[hidden] {
@@ -289,32 +256,21 @@ p {
 
 .login-card-name {
   position: absolute;
-  inset-block-start: var(--space-6);
-  inset-inline-start: var(--space-7);
+  inset-block-start: var(--glass-padding);
+  inset-inline-start: var(--glass-padding);
   font-family: var(--font-family-display);
-  font-size: min(2.75rem, 13cqi);
+  font-size: min(2.75rem, 15cqi);
   line-height: 1;
   font-synthesis: none;
 }
 
-.login-card-waves,
 .login-card-check {
   position: absolute;
-  inset-inline-end: var(--space-6);
+  inset-block-end: var(--glass-padding);
+  inset-inline-end: var(--glass-padding);
+  inline-size: var(--login-card-check);
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.login-card-waves {
-  inset-block-start: var(--space-6);
-  inline-size: min(2.75rem, 13cqi);
-  stroke: currentcolor;
-  stroke-width: 3.5;
-}
-
-.login-card-check {
-  inset-block-end: var(--space-6);
-  inline-size: min(3.25rem, 15.5cqi);
 }
 
 .login-card-check circle {
@@ -330,8 +286,8 @@ p {
 /* Ends before the check, so a long username is cut with an ellipsis instead of running under it */
 .login-card-owner {
   position: absolute;
-  inset-block-end: var(--space-6);
-  inset-inline: var(--space-7) calc(min(3.25rem, 15.5cqi) + var(--space-6) + var(--space-4));
+  inset-block-end: var(--glass-padding);
+  inset-inline: var(--glass-padding) calc(var(--glass-padding) + var(--login-card-check) + var(--space-4));
 }
 
 .login-card-date,
@@ -343,14 +299,14 @@ p {
 }
 
 .login-card-date {
-  font-size: min(var(--typography-caption-size), 4.5cqi);
+  font-size: min(var(--typography-caption-size), 5.1cqi);
   font-weight: var(--typography-caption-weight);
   line-height: var(--typography-caption-lh);
   color: var(--color-text-secondary);
 }
 
 .login-card-user {
-  font-size: min(var(--typography-label-size), 5.1cqi);
+  font-size: min(var(--typography-label-size), 5.8cqi);
   font-weight: var(--typography-label-weight);
 }
 

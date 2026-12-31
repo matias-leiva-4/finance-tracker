@@ -1,18 +1,19 @@
 /*
- * The dashboard's ink waves behind the login page. inkWaves.js holds the shapes and is generated from the
- * React app's own file. The ruler in login.html is as tall as the dashboard's hero, so both pages get the
- * same waterline and the waves do not move when one page gives way to the other.
+ * The dashboard's ink waves behind the login page. inkWaves.js holds the shapes and is generated from the React
+ * app's own file. The heading's column is where the dashboard's card will be, so both pages get the same waterline
+ * and the waves do not move when one page gives way to the other.
  */
-import { inkWaves } from "./inkWaves.js";
+import { inkWaves, waterlineBehind } from "./inkWaves.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const backdrop = document.querySelector("[data-login-backdrop]");
-const ruler = document.querySelector("[data-login-waterline]");
+const column = document.querySelector("[data-login-head]");
 let drawn = "";
 
 function draw() {
   const page = document.body.getBoundingClientRect();
-  const waterline = Math.round(ruler.getBoundingClientRect().bottom - page.top);
+  // offsetTop, because the heading moves a little when the card comes in.
+  const waterline = waterlineBehind(column.offsetTop, column.getBoundingClientRect().width);
   const scene = { width: page.width, height: page.height, waterline };
   const key = JSON.stringify(scene);
   if (key === drawn) {

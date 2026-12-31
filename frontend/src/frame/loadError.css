@@ -4,6 +4,8 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-7);
+  /* On the card's own text edge. */
+  padding: var(--space-6) var(--glass-padding);
 }
 
 .load-error-message {
@@ -67,17 +69,9 @@
   cursor: progress;
 }
 
-/* The decorative dash where the total goes: the hero's scale, a quieter ink. */
+/* The decorative dash where the total goes (.frame-total), in a quieter ink. */
 .load-error-dash {
-  display: block;
-  font-family: var(--typography-numeral-family);
-  font-size: var(--typography-numeral-size);
-  font-weight: var(--typography-numeral-weight);
-  line-height: var(--typography-numeral-lh);
-  letter-spacing: var(--typography-numeral-tracking);
-  /* Bebas Neue has one weight: never let the browser fake a bold. */
-  font-synthesis: none;
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
 }
 
 @media (prefers-reduced-motion: reduce) {

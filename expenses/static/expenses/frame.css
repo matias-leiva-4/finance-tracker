@@ -4,19 +4,11 @@
  * Plain class names, because three of them are not React. `npm run sync:login` copies this file for Django.
  */
 :root {
-  /* Sizes in cqi: they only mean something inside the hero's own container. */
-  --hero-gap: var(--space-3);
-  --hero-numeral-height: calc(
-    var(--typography-numeral-size) * var(--typography-numeral-lh)
-  );
-  /* The month label, the gap, and the total on one line. The ink waves start where it ends. */
-  --hero-height: calc(
-    var(--typography-caption-size) * var(--typography-caption-lh) +
-      var(--hero-gap) + var(--hero-numeral-height)
-  );
+  /* Sizes in cqi: they only mean something inside the card. */
+  --card-mark: min(2.75rem, 15cqi);
 }
 
-/* The backdrop fills this box and scrolls with it, so the sheet and the waves never move apart. */
+/* The backdrop fills this box and scrolls with it, so the glass and the waves never move apart. */
 .frame-page {
   position: relative;
   isolation: isolate;
@@ -27,7 +19,7 @@
 .frame-screen {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-4);
   box-sizing: content-box;
   max-width: var(--size-content-max);
   margin-inline: auto;
@@ -46,108 +38,130 @@
   pointer-events: none;
 }
 
+/*
+ * The one glass: the month's card, the category sheet, the login form and the login card. Solid by default; the
+ * blur is an enhancement. An element around it must never have an opacity, a filter or a mask of its own: the
+ * blur would then see only that element, and not the waves.
+ */
+.frame-glass {
+  padding: var(--glass-padding);
+  border-radius: var(--glass-radius);
+  background: var(--glass-solid);
+  box-shadow: var(--shadow-glass);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .frame-glass {
+    background: linear-gradient(
+      135deg,
+      var(--glass-tint-start),
+      var(--glass-tint-middle) 45%,
+      var(--glass-tint-end)
+    );
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturation));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .frame-glass {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The month's card, in the proportion of the login card that settles into it. With large text it grows instead of
+   cutting its content. */
 .frame-hero {
+  position: relative;
   container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: var(--ratio-card);
+  color: var(--color-text-primary);
+}
+
+/* The contactless mark, in the card's top right corner. */
+.frame-mark {
+  position: absolute;
+  inset-block-start: var(--glass-padding);
+  inset-inline-end: var(--glass-padding);
+  inline-size: var(--card-mark);
+  block-size: var(--card-mark);
+  stroke: currentcolor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
 }
 
 .frame-heading {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--hero-gap);
-  /* A long total is smaller, but it takes the same room: the sheet and the waves stay where they are. */
-  min-height: var(--hero-height);
+  justify-content: space-between;
+  gap: var(--space-4);
   margin: 0;
   font-weight: inherit;
 }
 
 .frame-label {
+  display: flow-root;
   font-family: var(--typography-caption-family);
   font-size: var(--typography-caption-size);
   font-weight: var(--typography-caption-weight);
   line-height: var(--typography-caption-lh);
   letter-spacing: var(--typography-caption-tracking);
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
 }
 
-/* Solid by default: the clear glass is an enhancement. The sheet ends right after its last row, on the phone as
-   on the Mac (owner, 2026-12-30). */
-.frame-sheet {
-  position: relative;
-  isolation: isolate;
-  padding: var(--glass-sheet-padding);
-  border: var(--border-width-hairline) solid var(--glass-sheet-rim);
-  border-radius: var(--glass-sheet-radius);
-  background: var(--glass-sheet-bg-fallback);
-  box-shadow:
-    inset 0 var(--border-width-hairline) 0 var(--glass-sheet-sheen),
-    var(--shadow-glass);
-}
-
-/* The bent edges. Its middle is transparent: the page's own waves show through there, sharp and in place. */
-.frame-lens {
-  position: absolute;
-  inset: calc(-1 * var(--border-width-hairline));
-  z-index: -2;
-  display: none;
-  width: calc(100% + 2 * var(--border-width-hairline));
-  height: calc(100% + 2 * var(--border-width-hairline));
-  border-radius: var(--glass-sheet-radius);
-  pointer-events: none;
-}
-
-/* Set by useClearGlass once the lens is drawn. */
-.frame-sheet[data-glass="clear"] {
-  border-color: transparent;
-  background: none;
-  box-shadow: var(--shadow-glass);
-}
-
-.frame-sheet[data-glass="clear"] .frame-lens {
-  display: block;
-}
-
-/* The tint and the light rim, over the bent edges and under the text. */
-.frame-sheet[data-glass="clear"]::before {
+/* Room for the mark: a long label goes around it. */
+.frame-label::before {
   content: "";
-  position: absolute;
-  inset: calc(-1 * var(--border-width-hairline));
-  z-index: -1;
-  border-radius: var(--glass-sheet-radius);
-  background: var(--glass-sheet-clear-tint);
-  box-shadow:
-    inset 0 0 0 var(--border-width-hairline) var(--glass-sheet-clear-rim),
-    inset 0 var(--border-width-hairline) var(--border-width-hairline)
-      var(--glass-sheet-clear-specular);
-  pointer-events: none;
+  float: inline-end;
+  inline-size: var(--card-mark);
+  block-size: var(--card-mark);
+  margin-inline-start: var(--space-4);
 }
 
-.frame-title {
-  margin: 0 0 var(--space-3);
-  font-family: var(--typography-sheet-title-family);
-  font-size: var(--typography-sheet-title-size);
-  font-weight: var(--typography-sheet-title-weight);
-  line-height: var(--typography-sheet-title-lh);
-  letter-spacing: var(--typography-sheet-title-tracking);
+/* The total's line, the same for a short total, a long one, the error's dash and the skeleton. It clips the number
+   while it rises into place. The margin takes back the empty part of the line under the figures. */
+.frame-total {
+  display: flow-root;
+  overflow: clip;
+  margin-block-end: calc(-1 * var(--space-3));
+  font-family: var(--typography-numeral-family);
+  font-size: var(--typography-numeral-size);
+  font-weight: var(--typography-numeral-weight);
+  line-height: var(--typography-numeral-lh);
+  letter-spacing: var(--typography-numeral-tracking);
   /* Bebas Neue has one weight: never let the browser fake a bold. */
   font-synthesis: none;
   color: var(--color-text-primary);
 }
 
-/* The amount moves to its own line when the name's longest word no longer fits beside it (large text). */
+.frame-title {
+  margin: 0 0 var(--space-4);
+  font-family: var(--typography-sheet-title-family);
+  font-size: var(--typography-sheet-title-size);
+  font-weight: var(--typography-sheet-title-weight);
+  line-height: var(--typography-sheet-title-lh);
+  letter-spacing: var(--typography-sheet-title-tracking);
+  color: var(--color-text-primary);
+}
+
+/* No lines between rows: a name is closer to its own meter than to the next row. The amount moves to its own line
+   when the name's longest word no longer fits beside it (large text). */
 .frame-row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3) var(--space-inline-md);
   align-items: baseline;
-  padding-block: var(--category-row-padding-y);
+  padding-block: var(--space-3) var(--space-4);
 }
 
-.frame-row + .frame-row {
-  border-top: var(--border-width-hairline) solid var(--category-row-divider);
-}
-
-.frame-sheet[data-glass="clear"] .frame-row {
-  border-color: var(--glass-sheet-clear-line);
+.frame-row:last-child {
+  padding-block-end: var(--space-1);
 }
 
 .frame-meter {
@@ -157,11 +171,6 @@
   overflow: hidden;
   border-radius: var(--radius-meter);
   background: var(--category-row-meter-track);
-}
-
-.frame-sheet[data-glass="clear"] .frame-meter {
-  outline: var(--border-width-hairline) solid var(--glass-sheet-clear-line);
-  background: var(--category-row-meter-track-clear);
 }
 
 /*
@@ -183,8 +192,28 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* The real label is already there: two copies of the same letters would look bolder. */
-.skeleton[data-leaving] .frame-label {
+/*
+ * The data is in. The real card is the same as this one, so it takes over at once, and all that is left here is
+ * the block of the total, on top of it. The old sheet stays under the new one. Not one layer any more, so that
+ * the two can be apart.
+ */
+.skeleton[data-leaving] {
+  z-index: auto;
+}
+
+.skeleton[data-leaving] .frame-sheet {
+  position: relative;
+  z-index: -1;
+}
+
+.skeleton[data-leaving] .frame-hero {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.skeleton[data-leaving] :is(.frame-label, .frame-mark) {
   visibility: hidden;
 }
 
@@ -196,9 +225,11 @@
   background: var(--skeleton-bg);
 }
 
+/* Where the figures will stand: Bebas Neue's are 0.7em tall, and this is where its baseline falls in the line. */
 .skeleton-total {
   inline-size: 60%;
-  block-size: var(--hero-numeral-height);
+  block-size: 0.7em;
+  margin-block: 0.06em 0.16em;
 }
 
 /* As tall as the real row's line of text, with the block in its middle. */
@@ -206,6 +237,7 @@
 .skeleton-amount {
   display: flex;
   align-items: center;
+  max-inline-size: 100%;
   block-size: calc(var(--typography-body-size) * var(--typography-body-lh));
 }
 

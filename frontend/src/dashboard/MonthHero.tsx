@@ -1,4 +1,5 @@
 import { formatCLP } from "../format/formatCLP";
+import { contactlessWaves } from "../frame/contactless";
 import styles from "./MonthHero.module.css";
 
 /** Nine characters and up ("$1.250.000") take the smaller numeral so the number never wraps. */
@@ -10,42 +11,49 @@ type MonthHeroProps = {
   total: number | null;
 };
 
-/** The memorable thing: the month label and the month total at poster scale, in one heading. */
+/** The memorable thing: the month label and the month total at poster scale, on a glass card. */
 export function MonthHero({ month, total }: MonthHeroProps) {
   const label = <span className="frame-label">Gastado en {month}</span>;
+  const formatted = total === null ? null : formatCLP(total);
 
-  if (total === null) {
-    // The error keeps the hero's shape without inventing a number. The message (LoadError) is the heading.
-    return (
-      <div className="frame-hero" data-frame="hero">
+  return (
+    <div className="frame-hero frame-glass" data-frame="hero">
+      <svg
+        className="frame-mark"
+        viewBox="0 0 44 44"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {contactlessWaves.map((wave) => (
+          <path key={wave} d={wave} />
+        ))}
+      </svg>
+      {formatted === null ? (
+        // The error keeps the card's shape without inventing a number. The message (LoadError) is the heading.
         <div className="frame-heading">
           {label}
-          <span className="load-error-dash" aria-hidden="true">
+          <span className="frame-total load-error-dash" aria-hidden="true">
             —
           </span>
         </div>
-      </div>
-    );
-  }
-
-  const formatted = formatCLP(total);
-  return (
-    <div className="frame-hero" data-frame="hero">
-      <h1 className="frame-heading">
-        {label}
-        <span className={styles.line}>
-          <span
-            className={
-              formatted.length >= LONG_NUMERAL_LENGTH
-                ? styles.numeralLong
-                : styles.numeral
-            }
-            data-enter="numeral"
-          >
-            {formatted}
+      ) : (
+        <h1 className="frame-heading">
+          {label}
+          <span className="frame-total">
+            <span
+              className={
+                formatted.length >= LONG_NUMERAL_LENGTH
+                  ? styles.numeralLong
+                  : styles.numeral
+              }
+              data-enter="numeral"
+            >
+              {formatted}
+            </span>
           </span>
-        </span>
-      </h1>
+        </h1>
+      )}
     </div>
   );
 }

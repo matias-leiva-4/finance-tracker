@@ -7,11 +7,8 @@
   --button-hairline-fg: #005e83;
   --button-hairline-height: 50px;
   --button-hairline-radius: 9999px;
-  --category-row-divider: #d9dfe2;
-  --category-row-meter-height: 6px;
-  --category-row-meter-track: #d9dfe2;
-  --category-row-meter-track-clear: #ffffff;
-  --category-row-padding-y: 12px;
+  --category-row-meter-height: 4px;
+  --category-row-meter-track: rgb(37 55 69 / 0.13);
   --color-action-destructive: #c13c3b;
   --color-action-destructive-hover: #972527;
   --color-action-primary: #00739f;
@@ -20,27 +17,25 @@
   --color-action-secondary: #e3e9eb;
   --color-action-secondary-hover: #d9dfe2;
   --color-action-secondary-pressed: #CCD0CF;
-  --color-alpha-clear-line-dark: rgb(155 168 171 / 0.4);
-  --color-alpha-clear-line-light: rgb(74 92 106 / 0.24); /* dividers and meter outlines on the clear sheet */
-  --color-alpha-clear-rim-dark: rgb(234 239 241 / 0.28);
-  --color-alpha-clear-rim-light: rgb(255 255 255 / 0.8);
-  --color-alpha-clear-specular-dark: rgb(255 255 255 / 0.5);
-  --color-alpha-clear-specular-light: rgb(255 255 255 / 1);
-  --color-alpha-clear-tint-dark: rgb(6 20 27 / 0.18); /* the clear sheet's tint, dark mode: the owner's ink */
-  --color-alpha-clear-tint-light: rgb(255 255 255 / 0.28); /* the clear sheet's tint, light mode */
-  --color-alpha-rim-dark: oklch(0.95 0.006 220 / 0.14);
-  --color-alpha-rim-light: oklch(1 0 0 / 0.75);
-  --color-alpha-scrim: oklch(0.18 0.025 231 / 0.5);
-  --color-alpha-sheen-dark: oklch(0.95 0.006 220 / 0.22);
-  --color-alpha-sheen-light: oklch(1 0 0 / 0.9);
+  --color-alpha-block-dark: rgb(255 255 255 / 0.15);
+  --color-alpha-block-light: rgb(37 55 69 / 0.13); /* skeleton blocks, on the glass */
+  --color-alpha-field-dark: rgb(6 20 27 / 0.55);
+  --color-alpha-field-light: rgb(255 255 255 / 0.75); /* the login's fields, on the glass */
+  --color-alpha-frost-end-dark: rgb(7 20 27 / 0.41);
+  --color-alpha-frost-end-light: rgb(255 255 255 / 0.34);
+  --color-alpha-frost-middle-dark: rgb(30 49 59 / 0.38);
+  --color-alpha-frost-middle-light: rgb(255 255 255 / 0.42);
+  --color-alpha-frost-start-dark: rgb(93 102 106 / 0.43);
+  --color-alpha-frost-start-light: rgb(255 255 255 / 0.72); /* the frosted glass's tint, from its top left corner */
+  --color-alpha-track-dark: rgb(255 255 255 / 0.08);
+  --color-alpha-track-light: rgb(37 55 69 / 0.13); /* meter tracks, on the glass */
   --color-backdrop-wave-1: #dbe8ef;
   --color-backdrop-wave-2: #b9dbeb;
   --color-backdrop-wave-3: #9fcfe6;
   --color-backdrop-wave-4: #ccd9e0;
   --color-backdrop-wave-5: #e8eff3;
   --color-border-focus: #00739f;
-  --color-border-strong: #7a8992;
-  --color-border-subtle: #d9dfe2; /* row dividers */
+  --color-border-strong: #60717e; /* the login's fields: 3:1 on the glass */
   --color-brand-1: #f2fafe;
   --color-brand-10: #00739f; /* light-mode action and top category */
   --color-brand-11: #005e83;
@@ -54,25 +49,22 @@
   --color-brand-8: #379ecc;
   --color-brand-9: #0085b5;
   --color-chart-1: #00739f;
-  --color-chart-2: #4A5C6A;
-  --color-chart-3: #60717e;
-  --color-chart-4: #7a8992;
-  --color-chart-none: #9BA8AB;
-  --color-chart-track: #d9dfe2;
-  --color-chart-track-clear: #ffffff; /* the track on the clear sheet, with a clear-line outline */
+  --color-chart-2: #253745;
+  --color-chart-3: #4A5C6A;
+  --color-chart-4: #60717e;
+  --color-chart-none: #60717e;
+  --color-chart-track: rgb(37 55 69 / 0.13);
   --color-danger-dark-11: #fb9890;
   --color-danger-dark-3: #421c19;
   --color-danger-dark-9: #e0605a;
   --color-danger-11: #972527;
   --color-danger-3: #ffe4e1;
   --color-danger-9: #c13c3b;
+  --color-field: rgb(255 255 255 / 0.75);
   --color-focus: #00739f;
-  --color-glass-clear-line: rgb(74 92 106 / 0.24);
-  --color-glass-clear-rim: rgb(255 255 255 / 0.8);
-  --color-glass-clear-specular: rgb(255 255 255 / 1);
-  --color-glass-clear-tint: rgb(255 255 255 / 0.28);
-  --color-glass-rim: oklch(1 0 0 / 0.75); /* 1px edge */
-  --color-glass-sheen: oklch(1 0 0 / 0.9); /* inset top highlight, the specular edge */
+  --color-glass-tint-end: rgb(255 255 255 / 0.34);
+  --color-glass-tint-middle: rgb(255 255 255 / 0.42);
+  --color-glass-tint-start: rgb(255 255 255 / 0.72);
   --color-neutral-dark-1: #06141B; /* owner; page background */
   --color-neutral-dark-10: #b4bcbe; /* oklch(0.79 0.010 210) */
   --color-neutral-dark-11: #CCD0CF; /* owner; secondary text */
@@ -97,9 +89,8 @@
   --color-neutral-7: #9BA8AB; /* owner */
   --color-neutral-8: #7a8992; /* oklch(0.62 0.022 235) */
   --color-neutral-9: #60717e; /* oklch(0.54 0.028 240) */
-  --color-scrim: oklch(0.18 0.025 231 / 0.5);
   --color-selection: #d2edfc;
-  --color-skeleton: #e3e9eb;
+  --color-skeleton: rgb(37 55 69 / 0.13);
   --color-status-danger-fill: #c13c3b;
   --color-status-danger-surface: #ffe4e1;
   --color-status-danger-text: #972527;
@@ -118,10 +109,9 @@
   --color-success-3: #ddf3e4;
   --color-success-9: #2f8a55;
   --color-surface-base: #f4f7f9; /* page background */
-  --color-surface-glass: #ecf1f3; /* SOLID fallback of the glass sheet: prefers-reduced-transparency, no canvas, or a failed drawing. Never translucent. Also the login sheet. */
+  --color-surface-glass: #ecf1f3; /* SOLID fallback of the glass: no backdrop-filter, or prefers-reduced-transparency. Never translucent. */
   --color-surface-inverse: #06141B;
   --color-surface-overlay: #ffffff;
-  --color-surface-raised: #ffffff; /* solid panels */
   --color-surface-sunken: #ecf1f3; /* skeleton wells */
   --color-text-disabled: #7a8992;
   --color-text-link: #005e83;
@@ -130,7 +120,7 @@
   --color-text-on-inverse: #f4f7f9;
   --color-text-primary: #06141B; /* the hero number, row names */
   --color-text-secondary: #253745; /* row amounts, body */
-  --color-text-tertiary: #4A5C6A; /* month label, captions; >= 4.5:1 on every surface; never on the waves or the clear sheet */
+  --color-text-tertiary: #4A5C6A; /* month label, captions; >= 4.5:1 on every surface; never on the waves or the glass */
   --color-warning-dark-11: #f2c46b;
   --color-warning-dark-3: #3a2a0c;
   --color-warning-11: #774b00;
@@ -157,24 +147,21 @@
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1); /* GSAP equivalent: expo.out */
   --ease-press: cubic-bezier(0.3, 0, 0.2, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --font-family-display: "Bebas Neue", -apple-system, system-ui, sans-serif; /* The month total, the error dash and the sheet title 'Por categoría' only. Bebas Neue: one weight (400), capitals only. Self-hosted (OFL-1.1). Owner, 2026-12-30: 'dale, usemos Bebas Neue + Montserrat'. */
+  --font-family-display: "Bebas Neue", -apple-system, system-ui, sans-serif; /* The month total and the error dash, and 'Finanzas' on the login card. Bebas Neue: one weight (400), capitals only. Self-hosted (OFL-1.1). Owner, 2026-12-30: 'dale, usemos Bebas Neue + Montserrat'. */
   --font-family-text: "Montserrat Variable", Montserrat, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; /* Everything else, on the dashboard and on the Django login page. Self-hosted variable Latin subset (OFL-1.1). */
   --font-weight-bold: 700;
   --font-weight-heavy: 800;
   --font-weight-medium: 500;
   --font-weight-regular: 400;
   --font-weight-semibold: 600;
-  --glass-sheet-bezel: 36px;
-  --glass-sheet-bg-fallback: #ecf1f3;
-  --glass-sheet-clear-line: rgb(74 92 106 / 0.24);
-  --glass-sheet-clear-rim: rgb(255 255 255 / 0.8);
-  --glass-sheet-clear-specular: rgb(255 255 255 / 1);
-  --glass-sheet-clear-tint: rgb(255 255 255 / 0.28);
-  --glass-sheet-padding: 20px;
-  --glass-sheet-radius: 30px;
-  --glass-sheet-refraction: 40px;
-  --glass-sheet-rim: oklch(1 0 0 / 0.75);
-  --glass-sheet-sheen: oklch(1 0 0 / 0.9);
+  --glass-blur: 38px;
+  --glass-padding: 20px;
+  --glass-radius: 30px;
+  --glass-saturation: 1.5;
+  --glass-solid: #ecf1f3;
+  --glass-tint-end: rgb(255 255 255 / 0.34);
+  --glass-tint-middle: rgb(255 255 255 / 0.42);
+  --glass-tint-start: rgb(255 255 255 / 0.72);
   --radius-0: 0px;
   --radius-control: 9999px; /* capsule buttons, as iOS 26 */
   --radius-full: 9999px;
@@ -183,15 +170,15 @@
   --radius-skeleton: 10px;
   --radius-sm: 10px;
   --radius-xl: 30px; /* concentric with the iPhone screen corner */
-  --shadow-glass: 0px 1px 2px 0px oklch(0.3 0.03 240 / 0.06), 0px 12px 32px -8px oklch(0.3 0.03 240 / 0.16);
+  --ratio-card: 1.586; /* a bank card's, width to height */
+  --shadow-glass: inset 0px 0px 0px 1px rgb(255 255 255 / 0.75), inset 0px 1.5px 1px -0.5px rgb(255 255 255 / 1), inset 1.5px 0px 1px -1px rgb(255 255 255 / 1), 0px 24px 48px -24px rgb(20 60 85 / 0.45); /* The rim, brighter along the top and the left, and the shadow under the glass. */
   --size-content-max: 34rem; /* the dashboard is one column on the Mac too */
   --size-control-lg: 50px; /* iOS large button height */
   --size-control-md: 44px;
-  --size-glass-bezel: 36px; /* how far the bend reaches in from the sheet's edge */
-  --size-glass-refraction: 40px; /* how far outside the sheet the outermost pixel looks; at most the waves' overscan */
-  --size-meter: 6px;
+  --size-glass-blur: 38px; /* owner: 'subele un poco mas el difuminado' */
+  --size-meter: 4px;
   --size-target-min: 44px;
-  --skeleton-bg: #e3e9eb;
+  --skeleton-bg: rgb(37 55 69 / 0.13);
   --skeleton-radius: 10px;
   --space-0: 0px;
   --space-1: 2px;
@@ -241,20 +228,20 @@
   --typography-label-lh: 1.2;
   --typography-label-tracking: 0;
   --typography-numeral-family: "Bebas Neue", -apple-system, system-ui, sans-serif;
-  --typography-numeral-size: clamp(2.5rem, 30cqi, 10.25rem);
+  --typography-numeral-size: min(30cqi, 10.25rem);
   --typography-numeral-weight: 400;
   --typography-numeral-lh: 0.92;
   --typography-numeral-tracking: 0;
   --typography-numeral-long-family: "Bebas Neue", -apple-system, system-ui, sans-serif;
-  --typography-numeral-long-size: clamp(2rem, 24cqi, 8.25rem);
+  --typography-numeral-long-size: min(24cqi, 8.25rem);
   --typography-numeral-long-weight: 400;
   --typography-numeral-long-lh: 0.92;
   --typography-numeral-long-tracking: 0;
-  --typography-sheet-title-family: "Bebas Neue", -apple-system, system-ui, sans-serif;
-  --typography-sheet-title-size: 1.625rem;
-  --typography-sheet-title-weight: 400;
-  --typography-sheet-title-lh: 1;
-  --typography-sheet-title-tracking: 0.02em;
+  --typography-sheet-title-family: "Montserrat Variable", Montserrat, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --typography-sheet-title-size: 1.0625rem;
+  --typography-sheet-title-weight: 600;
+  --typography-sheet-title-lh: 1.3;
+  --typography-sheet-title-tracking: 0;
   --typography-title-family: "Montserrat Variable", Montserrat, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
   --typography-title-size: 1.25rem;
   --typography-title-weight: 700;
@@ -266,9 +253,7 @@
   --button-hairline-bg-pressed: #324553;
   --button-hairline-border: #80c8ee;
   --button-hairline-fg: #80c8ee;
-  --category-row-divider: #253745;
-  --category-row-meter-track: #253745;
-  --category-row-meter-track-clear: #06141B;
+  --category-row-meter-track: rgb(255 255 255 / 0.08);
   --color-action-destructive: #e0605a;
   --color-action-destructive-hover: #fb9890;
   --color-action-primary: #80c8ee;
@@ -283,24 +268,20 @@
   --color-backdrop-wave-4: #16303f;
   --color-backdrop-wave-5: #0b1d27;
   --color-border-focus: #80c8ee;
-  --color-border-strong: #637480;
-  --color-border-subtle: #253745; /* row dividers */
+  --color-border-strong: #b4bcbe; /* the login's fields: 3:1 on the glass */
   --color-chart-1: #80c8ee;
-  --color-chart-2: #b4bcbe;
-  --color-chart-3: #7c8c94;
-  --color-chart-4: #637480;
-  --color-chart-none: #4A5C6A;
-  --color-chart-track: #253745;
-  --color-chart-track-clear: #06141B; /* the track on the clear sheet, with a clear-line outline */
+  --color-chart-2: #CCD0CF;
+  --color-chart-3: #b4bcbe;
+  --color-chart-4: #9BA8AB;
+  --color-chart-none: #9BA8AB;
+  --color-chart-track: rgb(255 255 255 / 0.08);
+  --color-field: rgb(6 20 27 / 0.55);
   --color-focus: #80c8ee;
-  --color-glass-clear-line: rgb(155 168 171 / 0.4);
-  --color-glass-clear-rim: rgb(234 239 241 / 0.28);
-  --color-glass-clear-specular: rgb(255 255 255 / 0.5);
-  --color-glass-clear-tint: rgb(6 20 27 / 0.18);
-  --color-glass-rim: oklch(0.95 0.006 220 / 0.14); /* 1px edge */
-  --color-glass-sheen: oklch(0.95 0.006 220 / 0.22); /* inset top highlight, the specular edge */
+  --color-glass-tint-end: rgb(7 20 27 / 0.41);
+  --color-glass-tint-middle: rgb(30 49 59 / 0.38);
+  --color-glass-tint-start: rgb(93 102 106 / 0.43);
   --color-selection: #324553;
-  --color-skeleton: #1a2b38;
+  --color-skeleton: rgb(255 255 255 / 0.15);
   --color-status-danger-fill: #e0605a;
   --color-status-danger-surface: #421c19;
   --color-status-danger-text: #fb9890;
@@ -315,7 +296,6 @@
   --color-surface-glass: #11212D; /* SOLID fallback of the glass sheet */
   --color-surface-inverse: #eaeff1;
   --color-surface-overlay: #1a2b38;
-  --color-surface-raised: #11212D; /* solid panels */
   --color-surface-sunken: #11212D; /* skeleton wells */
   --color-text-disabled: #637480;
   --color-text-link: #80c8ee;
@@ -324,16 +304,13 @@
   --color-text-on-inverse: #06141B;
   --color-text-primary: #eaeff1; /* the hero number, row names */
   --color-text-secondary: #CCD0CF; /* row amounts, body */
-  --color-text-tertiary: #9BA8AB; /* month label, captions; >= 4.5:1 on every surface; never on the waves or the clear sheet */
-  --glass-sheet-bg-fallback: #11212D;
-  --glass-sheet-clear-line: rgb(155 168 171 / 0.4);
-  --glass-sheet-clear-rim: rgb(234 239 241 / 0.28);
-  --glass-sheet-clear-specular: rgb(255 255 255 / 0.5);
-  --glass-sheet-clear-tint: rgb(6 20 27 / 0.18);
-  --glass-sheet-rim: oklch(0.95 0.006 220 / 0.14);
-  --glass-sheet-sheen: oklch(0.95 0.006 220 / 0.22);
-  --shadow-glass: 0px 0px 0px 0px oklch(0 0 0 / 0); /* dark mode separates the sheet by its rim and sheen, not by shadow */
-  --skeleton-bg: #1a2b38;
+  --color-text-tertiary: #9BA8AB; /* month label, captions; >= 4.5:1 on every surface; never on the waves or the glass */
+  --glass-solid: #11212D;
+  --glass-tint-end: rgb(7 20 27 / 0.41);
+  --glass-tint-middle: rgb(30 49 59 / 0.38);
+  --glass-tint-start: rgb(93 102 106 / 0.43);
+  --shadow-glass: inset 0px 0px 0px 1px rgb(255 255 255 / 0.2), inset 0px 1.5px 1px -0.5px rgb(255 255 255 / 0.62), inset 1.5px 0px 1px -1px rgb(255 255 255 / 0.62), 0px 24px 48px -20px rgb(0 0 0 / 0.65); /* The rim, brighter along the top and the left, and the shadow under the glass. */
+  --skeleton-bg: rgb(255 255 255 / 0.15);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -341,9 +318,7 @@
     --button-hairline-bg-pressed: #324553;
     --button-hairline-border: #80c8ee;
     --button-hairline-fg: #80c8ee;
-    --category-row-divider: #253745;
-    --category-row-meter-track: #253745;
-    --category-row-meter-track-clear: #06141B;
+    --category-row-meter-track: rgb(255 255 255 / 0.08);
     --color-action-destructive: #e0605a;
     --color-action-destructive-hover: #fb9890;
     --color-action-primary: #80c8ee;
@@ -358,24 +333,20 @@
     --color-backdrop-wave-4: #16303f;
     --color-backdrop-wave-5: #0b1d27;
     --color-border-focus: #80c8ee;
-    --color-border-strong: #637480;
-    --color-border-subtle: #253745; /* row dividers */
+    --color-border-strong: #b4bcbe; /* the login's fields: 3:1 on the glass */
     --color-chart-1: #80c8ee;
-    --color-chart-2: #b4bcbe;
-    --color-chart-3: #7c8c94;
-    --color-chart-4: #637480;
-    --color-chart-none: #4A5C6A;
-    --color-chart-track: #253745;
-    --color-chart-track-clear: #06141B; /* the track on the clear sheet, with a clear-line outline */
+    --color-chart-2: #CCD0CF;
+    --color-chart-3: #b4bcbe;
+    --color-chart-4: #9BA8AB;
+    --color-chart-none: #9BA8AB;
+    --color-chart-track: rgb(255 255 255 / 0.08);
+    --color-field: rgb(6 20 27 / 0.55);
     --color-focus: #80c8ee;
-    --color-glass-clear-line: rgb(155 168 171 / 0.4);
-    --color-glass-clear-rim: rgb(234 239 241 / 0.28);
-    --color-glass-clear-specular: rgb(255 255 255 / 0.5);
-    --color-glass-clear-tint: rgb(6 20 27 / 0.18);
-    --color-glass-rim: oklch(0.95 0.006 220 / 0.14); /* 1px edge */
-    --color-glass-sheen: oklch(0.95 0.006 220 / 0.22); /* inset top highlight, the specular edge */
+    --color-glass-tint-end: rgb(7 20 27 / 0.41);
+    --color-glass-tint-middle: rgb(30 49 59 / 0.38);
+    --color-glass-tint-start: rgb(93 102 106 / 0.43);
     --color-selection: #324553;
-    --color-skeleton: #1a2b38;
+    --color-skeleton: rgb(255 255 255 / 0.15);
     --color-status-danger-fill: #e0605a;
     --color-status-danger-surface: #421c19;
     --color-status-danger-text: #fb9890;
@@ -390,7 +361,6 @@
     --color-surface-glass: #11212D; /* SOLID fallback of the glass sheet */
     --color-surface-inverse: #eaeff1;
     --color-surface-overlay: #1a2b38;
-    --color-surface-raised: #11212D; /* solid panels */
     --color-surface-sunken: #11212D; /* skeleton wells */
     --color-text-disabled: #637480;
     --color-text-link: #80c8ee;
@@ -399,15 +369,12 @@
     --color-text-on-inverse: #06141B;
     --color-text-primary: #eaeff1; /* the hero number, row names */
     --color-text-secondary: #CCD0CF; /* row amounts, body */
-    --color-text-tertiary: #9BA8AB; /* month label, captions; >= 4.5:1 on every surface; never on the waves or the clear sheet */
-    --glass-sheet-bg-fallback: #11212D;
-    --glass-sheet-clear-line: rgb(155 168 171 / 0.4);
-    --glass-sheet-clear-rim: rgb(234 239 241 / 0.28);
-    --glass-sheet-clear-specular: rgb(255 255 255 / 0.5);
-    --glass-sheet-clear-tint: rgb(6 20 27 / 0.18);
-    --glass-sheet-rim: oklch(0.95 0.006 220 / 0.14);
-    --glass-sheet-sheen: oklch(0.95 0.006 220 / 0.22);
-    --shadow-glass: 0px 0px 0px 0px oklch(0 0 0 / 0); /* dark mode separates the sheet by its rim and sheen, not by shadow */
-    --skeleton-bg: #1a2b38;
+    --color-text-tertiary: #9BA8AB; /* month label, captions; >= 4.5:1 on every surface; never on the waves or the glass */
+    --glass-solid: #11212D;
+    --glass-tint-end: rgb(7 20 27 / 0.41);
+    --glass-tint-middle: rgb(30 49 59 / 0.38);
+    --glass-tint-start: rgb(93 102 106 / 0.43);
+    --shadow-glass: inset 0px 0px 0px 1px rgb(255 255 255 / 0.2), inset 0px 1.5px 1px -0.5px rgb(255 255 255 / 0.62), inset 1.5px 0px 1px -1px rgb(255 255 255 / 0.62), 0px 24px 48px -20px rgb(0 0 0 / 0.65); /* The rim, brighter along the top and the left, and the shadow under the glass. */
+    --skeleton-bg: rgb(255 255 255 / 0.15);
   }
 }

@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
-import { installNoCanvas, installResizeObserver } from "./layout";
+import { installResizeObserver } from "./layout";
 import { allowsMotion, mockMatchMedia } from "./matchMedia";
 import { server } from "./server";
 
@@ -20,12 +20,10 @@ beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 // Default to a browser that allows motion; tests override it per case.
 mockMatchMedia(allowsMotion);
 installResizeObserver();
-installNoCanvas();
 afterEach(() => {
   cleanup();
   mockMatchMedia(allowsMotion);
   installResizeObserver();
-  installNoCanvas();
   server.resetHandlers();
 });
 afterAll(() => server.close());

@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // @ts-expect-error -- Django serves this file as it is: plain JavaScript, without type declarations.
 import { createCard } from "../../../expenses/static/expenses/loginCard.js";
+import { addSkeleton } from "../frame/loginSkeleton";
 import {
   allowsMotion,
   mockMatchMedia,
@@ -97,40 +98,121 @@ describe("the contactless card", () => {
   });
 });
 
-describe("the dashboard's skeleton behind the card", () => {
-  const skeleton = () => {
-    const element = document.createElement("div");
-    element.style.visibility = "hidden";
-    document.body.append(element);
-    return element;
-  };
+describe("the card after the check", () => {
+  /** The login card lies 93 px lower than the month's card will. */
+  const LOGIN_CARD_TOP = 149;
+  const MONTH_CARD_TOP = 56;
 
-  it("is there before the card has left", () => {
-    // Drives GSAP's clock by hand.
-    vi.spyOn(gsap.ticker, "add").mockImplementation((callback) => callback);
-    gsap.ticker.sleep();
-    const shape = skeleton();
-
-    void newCard().play("owner", shape);
-    const timeline = gsap.globalTimeline
-      .getChildren(false, false, true)
-      .at(-1)!;
-    timeline.time(0.5);
-    expect(shape.style.visibility).toBe("hidden");
-
-    timeline.time(1.3);
-    expect(shape.style.opacity).toBe("1");
-    expect(shape.style.visibility).toBe("inherit");
-    // The card has only started to leave.
-    expect(card().style.opacity).toBe("1");
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element) {
+        const top = this.closest("[data-skeleton]")
+          ? MONTH_CARD_TOP
+          : LOGIN_CARD_TOP;
+        return new DOMRect(20, top, 335, 211);
+      },
+    );
   });
 
+  /** Plays the card with GSAP's clock driven by hand. */
+  function playByHand(shape: HTMLElement | null) {
+    vi.spyOn(gsap.ticker, "add").mockImplementation((callback) => callback);
+    gsap.ticker.sleep();
+    const { play, reset } = newCard();
+    void play("owner", shape);
+    const timeline = gsap.globalTimeline
+      .getChildren(false, false, true)
+      .at(-1)! as gsap.core.Timeline;
+    return { timeline, reset };
+  }
+
+  const y = (element: Element) => Number(gsap.getProperty(element, "y"));
+  const opacity = (selector: string) =>
+    Number(gsap.getProperty($(selector), "opacity"));
+
+  it("shows nothing of the dashboard before the check is drawn", () => {
+    const shape = addSkeleton(document.body);
+    const { timeline } = playByHand(shape);
+
+    timeline.time(0.01);
+    // It starts where the form is.
+    expect(parseFloat(card().style.top) + y(card())).toBe(0);
+    timeline.time(1.04);
+
+    expect(opacity("[data-skeleton] .frame-sheet")).toBe(0);
+    expect(opacity("[data-login-card] .frame-heading")).toBe(0);
+    expect(opacity("[data-login-card-check]")).toBe(1);
+    expect(opacity(".login-card-owner")).toBe(1);
+  });
+
+  it("settles as the month's card, with the rest of the skeleton under it", () => {
+    const shape = addSkeleton(document.body);
+    const { timeline, reset } = playByHand(shape);
+
+    timeline.progress(1);
+
+    // Exactly where the next page draws it, flat and at its own size. By layout: a transform with a fraction of a
+    // pixel would blur its text and make it jump when the page changes.
+    expect(card().style.top).toBe(`${MONTH_CARD_TOP - LOGIN_CARD_TOP}px`);
+    expect(y(card())).toBe(0);
+    expect(card().style.transform).toBe("");
+    expect(gsap.getProperty(card(), "rotationX")).toBe(0);
+    expect(gsap.getProperty(card(), "scale")).toBe(1);
+    expect(opacity("[data-login-card]")).toBe(1);
+    // The skeleton's own content, and none of the login's.
+    const month = card().querySelector<HTMLElement>(".frame-heading")!;
+    expect(month.outerHTML.replace(/ style="[^"]*"/, "")).toBe(
+      shape.querySelector(".frame-heading")!.outerHTML,
+    );
+    expect(opacity("[data-login-card] .frame-heading")).toBe(1);
+    for (const gone of [
+      ".login-card-name",
+      ".login-card-owner",
+      "[data-login-card-check]",
+    ]) {
+      expect(opacity(gone)).toBe(0);
+    }
+    expect(opacity("[data-login-card-waves]")).toBe(1);
+    // One card, not two: the skeleton's own stays hidden.
+    expect(shape.style.visibility).toBe("visible");
+    // The sheet lies over the card's shadow, as in the dashboard.
+    expect(shape.style.zIndex).toBe("1");
+    expect($("[data-skeleton] .frame-hero").style.visibility).toBe("hidden");
+    expect(opacity("[data-skeleton] .frame-sheet")).toBe(1);
+
+    reset();
+    expect(card().querySelector(".frame-heading")).toBeNull();
+    expect(shape.isConnected).toBe(false);
+    expect(card().style.top).toBe("");
+    expect($(".login-card-name").style.visibility).toBe("");
+  });
+
+  it("leaves upwards when the login leads somewhere else", () => {
+    const { timeline } = playByHand(null);
+
+    timeline.progress(1);
+
+    expect(y(card())).toBeLessThan(-(LOGIN_CARD_TOP + 211));
+    expect(card().querySelector(".frame-heading")).toBeNull();
+  });
+
+  it("is in its place when time runs out, even if the animation stalled", async () => {
+    playByHand(addSkeleton(document.body));
+
+    await vi.advanceTimersByTimeAsync(1610);
+
+    expect(y(card())).toBe(0);
+    expect(opacity("[data-login-card] .frame-heading")).toBe(1);
+  });
+});
+
+describe("the dashboard's skeleton without the card", () => {
   it.each([
     ["reduced motion", () => mockMatchMedia(prefersReducedMotion)],
     ["no GSAP", () => vi.stubGlobal("gsap", undefined)],
   ])("takes the form's place at once with %s", async (_, arrange) => {
     arrange();
-    const shape = skeleton();
+    const shape = addSkeleton(document.body);
     const { play, reset } = newCard();
 
     await play("owner", shape);

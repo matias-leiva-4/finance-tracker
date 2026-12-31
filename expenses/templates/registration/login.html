@@ -18,13 +18,12 @@
     <svg class="frame-backdrop" data-login-backdrop style="position: absolute" aria-hidden="true" focusable="false"></svg>
     <main class="login">
         <header class="login-head" data-login-head>
-            <span class="login-waterline" data-login-waterline></span>
             <p class="login-product">Finanzas</p>
             <h1 class="login-title">Iniciar sesión</h1>
         </header>
 
         <div class="login-stage">
-            <form class="login-sheet" data-login-form method="post" action="{% url 'login' %}">
+            <form class="login-sheet frame-glass" data-login-form method="post" action="{% url 'login' %}">
                 {% csrf_token %}
                 {% if form.non_field_errors %}
                 <div class="login-alert" role="alert">
@@ -48,15 +47,16 @@
                 <button class="login-submit" type="submit">Entrar</button>
             </form>
 
-            {# The contactless card, shown only after a login. The script fills in the date and the username. #}
-            <div class="login-card" data-login-card data-theme="dark" aria-hidden="true" hidden>
-                <p class="login-card-name">Finanzas</p>
-                <svg class="login-card-waves" viewBox="0 0 44 44" fill="none">
+            {# The contactless card, shown only after a login. The script fills in the date and the username, and #}
+            {# turns it into the dashboard's month card. #}
+            <div class="login-card frame-hero frame-glass" data-login-card aria-hidden="true" hidden>
+                <svg class="frame-mark" data-login-card-waves viewBox="0 0 44 44" fill="none">
                     <path data-login-card-wave d="M12 15a14 14 0 0 1 0 14"/>
                     <path data-login-card-wave d="M20 10a23 23 0 0 1 0 24"/>
                     <path data-login-card-wave d="M28 5a33 33 0 0 1 0 34"/>
                 </svg>
-                <p class="login-card-owner">
+                <p class="login-card-name" data-login-card-text>Finanzas</p>
+                <p class="login-card-owner" data-login-card-text>
                     <span class="login-card-date" data-login-card-date></span>
                     <span class="login-card-user" data-login-card-user></span>
                 </p>

@@ -52,6 +52,8 @@ describe("the skeleton", () => {
     expect(shape).toHaveAttribute("aria-hidden", "true");
     expect(shape.querySelectorAll(".frame-row")).toHaveLength(3);
     expect(shape.textContent).toBe("Gastado en diciembrePor categoría");
+    expect(shape.querySelectorAll(".frame-glass")).toHaveLength(2);
+    expect(shape.querySelectorAll(".frame-hero .frame-mark")).toHaveLength(1);
   });
 });
 
@@ -59,7 +61,9 @@ describe("the first frame, before React", () => {
   it("shows the skeleton of the current month over the waves, with nothing for a screen reader", async () => {
     await showFirstFrame();
 
-    expect(skeleton()?.outerHTML).toBe(skeletonHtml("diciembre"));
+    const expected = document.createElement("div");
+    expected.innerHTML = skeletonHtml("diciembre");
+    expect(skeleton()?.outerHTML).toBe(expected.innerHTML);
     expect(root().querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     expect(alertText()).toBeUndefined();
   });
@@ -70,6 +74,9 @@ describe("the first frame, before React", () => {
     failMainScript();
 
     expect(skeleton()).toBeNull();
+    const card = root().querySelector(".frame-hero.frame-glass")!;
+    expect(card).toHaveTextContent("Gastado en diciembre—");
+    expect(card.querySelectorAll(".frame-mark path")).toHaveLength(3);
     expect(alertText()).toBe(
       "No pudimos cargar tus gastosRevisa tu conexión e intenta de nuevo.",
     );

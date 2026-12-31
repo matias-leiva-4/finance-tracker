@@ -4,7 +4,6 @@
     "$type": "color",
     "surface": {
       "base":    { "$value": "{color.neutral-dark.1}" },
-      "raised":  { "$value": "{color.neutral-dark.2}" },
       "sunken":  { "$value": "{color.neutral-dark.2}" },
       "overlay": { "$value": "{color.neutral-dark.3}" },
       "glass":   { "$value": "{color.neutral-dark.2}", "$description": "SOLID fallback of the glass sheet" },
@@ -21,8 +20,7 @@
       "link":           { "$value": "{color.brand.6}" }
     },
     "border": {
-      "subtle": { "$value": "{color.neutral-dark.4}" },
-      "strong": { "$value": "{color.neutral-dark.7}" },
+      "strong": { "$value": "{color.neutral-dark.10}", "$description": "the login's fields: 3:1 on the glass" },
       "focus":  { "$value": "{color.brand.6}" }
     },
     "action": {
@@ -42,21 +40,17 @@
       "info":    { "fill": { "$value": "{color.brand.6}" }, "surface": { "$value": "{color.neutral-dark.3}" }, "text": { "$value": "{color.brand.5}" } }
     },
     "glass": {
-      "rim":   { "$value": "{color.alpha.rim-dark}" },
-      "sheen": { "$value": "{color.alpha.sheen-dark}" },
-      "clear-tint":     { "$value": "{color.alpha.clear-tint-dark}" },
-      "clear-rim":      { "$value": "{color.alpha.clear-rim-dark}" },
-      "clear-specular": { "$value": "{color.alpha.clear-specular-dark}" },
-      "clear-line":     { "$value": "{color.alpha.clear-line-dark}" }
+      "tint-start":  { "$value": "{color.alpha.frost-start-dark}" },
+      "tint-middle": { "$value": "{color.alpha.frost-middle-dark}" },
+      "tint-end":    { "$value": "{color.alpha.frost-end-dark}" }
     },
     "chart": {
       "1":     { "$value": "{color.brand.6}" },
-      "2":     { "$value": "{color.neutral-dark.10}" },
-      "3":     { "$value": "{color.neutral-dark.8}" },
-      "4":     { "$value": "{color.neutral-dark.7}" },
-      "none":  { "$value": "{color.neutral-dark.6}" },
-      "track": { "$value": "{color.neutral-dark.4}" },
-      "track-clear": { "$value": "{color.neutral-dark.1}", "$description": "the track on the clear sheet, with a clear-line outline" }
+      "2":     { "$value": "{color.neutral-dark.11}" },
+      "3":     { "$value": "{color.neutral-dark.10}" },
+      "4":     { "$value": "{color.neutral-dark.9}" },
+      "none":  { "$value": "{color.neutral-dark.9}" },
+      "track": { "$value": "{color.alpha.track-dark}" }
     },
     "backdrop": {
       "wave-1": { "$value": "{color.wave-dark.1}" },
@@ -65,17 +59,21 @@
       "wave-4": { "$value": "{color.wave-dark.4}" },
       "wave-5": { "$value": "{color.wave-dark.5}" }
     },
+    "field":     { "$value": "{color.alpha.field-dark}" },
     "focus":     { "$value": "{color.brand.6}" },
     "selection": { "$value": "{color.neutral-dark.5}" },
-    "skeleton":  { "$value": "{color.neutral-dark.3}" }
+    "skeleton":  { "$value": "{color.alpha.block-dark}" }
   },
   "shadow": {
     "$type": "shadow",
     "glass": {
+      "$description": "The rim, brighter along the top and the left, and the shadow under the glass.",
       "$value": [
-        { "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px", "color": "oklch(0 0 0 / 0)" }
-      ],
-      "$description": "dark mode separates the sheet by its rim and sheen, not by shadow"
+        { "inset": true, "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "1px", "color": "rgb(255 255 255 / 0.2)" },
+        { "inset": true, "offsetX": "0px", "offsetY": "1.5px", "blur": "1px", "spread": "-0.5px", "color": "rgb(255 255 255 / 0.62)" },
+        { "inset": true, "offsetX": "1.5px", "offsetY": "0px", "blur": "1px", "spread": "-1px", "color": "rgb(255 255 255 / 0.62)" },
+        { "offsetX": "0px", "offsetY": "24px", "blur": "48px", "spread": "-20px", "color": "rgb(0 0 0 / 0.65)" }
+      ]
     }
   }
 }
