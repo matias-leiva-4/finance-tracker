@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List the categories by name. */
+        get: operations["categories_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboard/": {
         parameters: {
             query?: never;
@@ -11,9 +28,63 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Summarize the current month. */
         get: operations["dashboard_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/expenses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List the expenses by day, 14 days with expenses per page. */
+        get: operations["expenses_list"];
+        put?: never;
+        /** @description Add an expense by hand. Without a category the rules apply. */
+        post: operations["expenses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/expenses/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Delete the expense for good. */
+        delete: operations["expenses_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Change any of the fields. A null category_id clears the category. */
+        patch: operations["expenses_partial_update"];
+        trace?: never;
+    };
+    "/api/expenses/{id}/remember-category/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Use the expense's category for its merchant from now on. */
+        post: operations["expenses_remember_category_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -40,13 +111,89 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Category: {
+            readonly id: number;
+            readonly name: string;
+            readonly icon: components["schemas"]["IconEnum"];
+        };
         CategoryTotal: {
             category: string | null;
+            icon: components["schemas"]["IconEnum"];
             total: number;
         };
         DashboardSummary: {
             month_total: number;
+            expense_count: number;
             category_totals: components["schemas"]["CategoryTotal"][];
+        };
+        Expense: {
+            readonly id: number;
+            amount: number;
+            merchant: string;
+            /** Format: date-time */
+            occurred_at: string;
+            readonly source: components["schemas"]["SourceEnum"];
+            readonly category: components["schemas"]["Category"] | null;
+            category_id?: number | null;
+        };
+        ExpenseDay: {
+            /** Format: date */
+            date: string;
+            total: number;
+            expenses: components["schemas"]["Expense"][];
+        };
+        ExpensePage: {
+            days: components["schemas"]["ExpenseDay"][];
+            /** Format: date */
+            next_before: string | null;
+        };
+        /**
+         * @description * `cart` - Carrito de compras
+         *     * `basket` - Canasto
+         *     * `utensils` - Cubiertos
+         *     * `bus` - Bus
+         *     * `fuel` - Bencina
+         *     * `pill` - Remedio
+         *     * `house` - Casa
+         *     * `bolt` - Rayo
+         *     * `repeat` - Repetición
+         *     * `bag` - Bolsa
+         *     * `ticket` - Entrada
+         *     * `dumbbell` - Pesa
+         *     * `book` - Libro
+         *     * `plane` - Avión
+         *     * `scissors` - Tijeras
+         *     * `tag` - Etiqueta
+         *     * `gift` - Regalo
+         *     * `heart` - Corazón
+         *     * `paw` - Huella
+         *     * `baby` - Bebé
+         *     * `phone` - Teléfono
+         *     * `wifi` - Wifi
+         *     * `laptop` - Computador
+         *     * `music` - Música
+         *     * `gamepad` - Videojuegos
+         *     * `coffee` - Café
+         *     * `shirt` - Polera
+         *     * `car` - Auto
+         *     * `coins` - Monedas
+         *     * `wrench` - Herramienta
+         * @enum {string}
+         */
+        IconEnum: "cart" | "basket" | "utensils" | "bus" | "fuel" | "pill" | "house" | "bolt" | "repeat" | "bag" | "ticket" | "dumbbell" | "book" | "plane" | "scissors" | "tag" | "gift" | "heart" | "paw" | "baby" | "phone" | "wifi" | "laptop" | "music" | "gamepad" | "coffee" | "shirt" | "car" | "coins" | "wrench";
+        PatchedExpense: {
+            readonly id?: number;
+            amount?: number;
+            merchant?: string;
+            /** Format: date-time */
+            occurred_at?: string;
+            readonly source?: components["schemas"]["SourceEnum"];
+            readonly category?: components["schemas"]["Category"] | null;
+            category_id?: number | null;
+        };
+        RememberedCategory: {
+            /** @description How many uncategorized expenses of the merchant were filled in. */
+            categorized: number;
         };
         ShortcutExpense: {
             readonly id: number;
@@ -72,6 +219,25 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    categories_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"][];
+                };
+            };
+        };
+    };
     dashboard_retrieve: {
         parameters: {
             query?: never;
@@ -87,6 +253,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardSummary"];
+                };
+            };
+        };
+    };
+    expenses_list: {
+        parameters: {
+            query?: {
+                /** @description Only days earlier than this one: the next_before of the last page. */
+                before?: string;
+                /** @description Part of the merchant, ignoring case and accents. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpensePage"];
+                };
+            };
+        };
+    };
+    expenses_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Expense"];
+                "application/x-www-form-urlencoded": components["schemas"]["Expense"];
+                "multipart/form-data": components["schemas"]["Expense"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    expenses_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    expenses_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedExpense"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedExpense"];
+                "multipart/form-data": components["schemas"]["PatchedExpense"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+        };
+    };
+    expenses_remember_category_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RememberedCategory"];
                 };
             };
         };

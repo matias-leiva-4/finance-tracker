@@ -4,7 +4,49 @@ from django.db.models.functions import Lower
 
 
 class Category(models.Model):
+    class Icon(models.TextChoices):
+        """The keys the React app draws. Adding one needs its drawing there too."""
+
+        CART = "cart", "Carrito de compras"
+        BASKET = "basket", "Canasto"
+        UTENSILS = "utensils", "Cubiertos"
+        BUS = "bus", "Bus"
+        FUEL = "fuel", "Bencina"
+        PILL = "pill", "Remedio"
+        HOUSE = "house", "Casa"
+        BOLT = "bolt", "Rayo"
+        REPEAT = "repeat", "Repetición"
+        BAG = "bag", "Bolsa"
+        TICKET = "ticket", "Entrada"
+        DUMBBELL = "dumbbell", "Pesa"
+        BOOK = "book", "Libro"
+        PLANE = "plane", "Avión"
+        SCISSORS = "scissors", "Tijeras"
+        TAG = "tag", "Etiqueta"
+        GIFT = "gift", "Regalo"
+        HEART = "heart", "Corazón"
+        PAW = "paw", "Huella"
+        BABY = "baby", "Bebé"
+        PHONE = "phone", "Teléfono"
+        WIFI = "wifi", "Wifi"
+        LAPTOP = "laptop", "Computador"
+        MUSIC = "music", "Música"
+        GAMEPAD = "gamepad", "Videojuegos"
+        COFFEE = "coffee", "Café"
+        SHIRT = "shirt", "Polera"
+        CAR = "car", "Auto"
+        COINS = "coins", "Monedas"
+        WRENCH = "wrench", "Herramienta"
+
     name = models.CharField(max_length=50)
+    icon = models.CharField(
+        max_length=20,
+        choices=Icon.choices,
+        default=Icon.TAG,
+        # The migration runs while the previous code, which never sends an
+        # icon, is still creating categories.
+        db_default=Icon.TAG,
+    )
 
     class Meta:
         ordering = ["name"]
@@ -69,7 +111,8 @@ class Expense(models.Model):
 
 
 class CategoryRule(models.Model):
-    pattern = models.CharField(max_length=100)
+    # As long as Expense.merchant: remembering a merchant stores its full name.
+    pattern = models.CharField(max_length=250)
 
     category = models.ForeignKey(
         Category,

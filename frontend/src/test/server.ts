@@ -8,9 +8,10 @@ export const DASHBOARD_URL = "/api/dashboard/";
 
 export const dashboardSummaryFixture: DashboardSummary = {
   month_total: 13480,
+  expense_count: 3,
   category_totals: [
-    { category: "Supermercado", total: 8990 },
-    { category: null, total: 4490 },
+    { category: "Supermercado", icon: "cart", total: 8990 },
+    { category: null, icon: "tag", total: 4490 },
   ],
 };
 

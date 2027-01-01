@@ -25,8 +25,9 @@ Vercel Services is in **Beta**. Treat the first preview deploy as the real test 
 2. Give the **Preview** environment its own variables ([Preview environment variables](#2-preview-environment-variables)).
 3. Push the branch and open its preview URL. Vercel builds previews for branches other than `main`.
 4. Work through the [preview checks](#3-check-a-preview-deployment).
-5. Merge to `main`. Production auto-deploys from `main`.
-6. Run the [production checks](#4-after-production-deploys). If anything breaks, [roll back](#5-roll-back).
+5. If the branch adds migrations, run them on production **before** merging ([category migrations](#run-the-category-migrations)).
+6. Merge to `main`. Production auto-deploys from `main`.
+7. Run the [production checks](#4-after-production-deploys). If anything breaks, [roll back](#5-roll-back).
 
 ## 1. Dashboard settings
 
@@ -52,12 +53,76 @@ All services share the project's environment variables. Today the variables may 
 | `DATABASE_URL` | a **Neon branch** of the production database (pooled URL) | A preview that writes to production would mix test data into your real expenses. A Neon branch starts as a copy and is safe to throw away. |
 | `DJANGO_DEBUG` | unset | Same as production. Previews then run the production security settings: HTTPS redirect, secure cookies, HSTS. |
 
-Vercel doesn't run migrations. If the preview database is new, or the branch adds migrations, run them from your machine against that database before you test:
+Vercel doesn't run migrations. If the preview database is new, or the branch adds migrations, run them from your machine against that database before you test. For the category migrations, follow [their own steps](#run-the-category-migrations):
 
 ```sh
 DATABASE_URL='<preview pooled url>' python manage.py migrate
 DATABASE_URL='<preview pooled url>' python manage.py createsuperuser   # only if the branch has no user yet
 ```
+
+## Run the category migrations
+
+Migrations `0004_category_icon`, `0005_base_categories` and `0006_longer_rule_pattern` add an icon to each category, add a base set of 15 categories with 152 words, and let a rule hold 250 characters. They run on a database in use:
+
+- they only add rows, and fill in the icon of categories that have none;
+- they reuse a category with the same name, ignoring case and accents, and skip a word that already has a rule;
+- they never change an existing name, rule or expense.
+
+**Migrate before the merge.** The code in production keeps working on the migrated database: PostgreSQL fills in the icon for it. The new code does not work on the old database.
+
+Do every step on Preview first, then on production. Use the **direct** connection string from Neon (the host without `-pooler`), and check the host each time.
+
+1. **Back up.** Create a Neon branch of the database, or save a copy to a private folder outside the repository. `pg_dump` must be at least as new as the server.
+
+   ```sh
+   pg_dump '<direct url>' --format=custom --file="$HOME/finance-$(date +%Y%m%d-%H%M).dump"
+   ```
+
+2. **List the current categories and rules.**
+
+   ```sh
+   psql '<direct url>' -c 'SELECT id, name FROM expenses_category ORDER BY name' \
+                       -c 'SELECT pattern, category_id FROM expenses_categoryrule ORDER BY pattern'
+   ```
+
+   A name that is close to one of the set but not the same becomes a second category: "Restaurant" stays next to the new "Restaurantes", and "Gym" next to "Deporte". To avoid it, rename yours in `/admin/` **before** migrating, for example "Restaurant" to "Restaurantes". The migration then reuses it, with its expenses.
+
+3. **Compare your rules with the base words.** The longest pattern wins, so a base word that is longer than your rule takes over for new expenses. With a rule "uber" of yours, "Uber Eats" would go to "Restaurantes", because "uber eats" is a base word. This lists, for each of your rules, the base words that contain it, with their category. It works before migrating, and PostgreSQL refuses any write from it:
+
+   ```sh
+   PGOPTIONS='-c default_transaction_read_only=on' DATABASE_URL='<direct url>' python manage.py shell -c '
+   from importlib import import_module
+   from expenses.models import CategoryRule
+
+   base = import_module("expenses.migrations.0005_base_categories")
+   rules = list(CategoryRule.objects.values_list("pattern", "category__name"))
+   taken = {base.normalize(pattern) for pattern, _ in rules}
+   for pattern, category in rules:
+       for base_category, _, words in base.BASE_SET:
+           for word in words:
+               if base.normalize(pattern) in base.normalize(word) and base.normalize(word) not in taken:
+                   print(f"{pattern} -> {category} | {word} -> {base_category}")
+   '
+   ```
+
+   Each line is one of your rules, then the base word that would win over it. Where you want to keep your category, add that base word in `/admin/` as a rule of your own **before** migrating: the migration skips a word that already has a rule.
+
+   The list cannot show every case. A longer base word also wins when the merchant contains both in different places: with a rule "sur" of yours, "Farmacia Sur" goes to "Salud", because of "farmacia". Any rule can be changed in `/admin/` later, and no existing expense changes.
+
+4. **Read the plan, then migrate.**
+
+   ```sh
+   DATABASE_URL='<direct url>' python manage.py migrate --plan
+   DATABASE_URL='<direct url>' python manage.py migrate
+   ```
+
+   If it fails, PostgreSQL undoes the migration that failed. Fix the cause and run it again.
+
+5. **Check** in `/admin/` that your categories and rules are still there, and run the Shortcut once. Then merge.
+
+New expenses use the new words from this moment. Older expenses without a category change only when you run "Categorizar según reglas" in `/admin/`.
+
+**Rolling back.** Roll back the code only, and leave the database migrated: the earlier code works on it. Reversing `0005` deletes nothing, because expenses may already use the new categories. Reversing `0004` drops the column, so every icon chosen by hand is lost, and the new code stops working. Reversing `0006` fails while a rule is longer than 100 characters. Restoring the backup loses every expense recorded after it.
 
 ## 3. Check a preview deployment
 
