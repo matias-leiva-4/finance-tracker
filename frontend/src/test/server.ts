@@ -9,6 +9,7 @@ export type ExpensePage = Schemas["ExpensePage"];
 
 export const DASHBOARD_URL = "/api/dashboard/";
 export const EXPENSES_URL = "/api/expenses/";
+export const CATEGORIES_URL = "/api/categories/";
 export const LOGOUT_URL = "/accounts/logout/";
 
 export const dashboardSummaryFixture: DashboardSummary = {
@@ -109,4 +110,15 @@ export function serveExpenses(
     }),
   );
   return queries;
+}
+
+/** Serves the categories, or the status of an error. */
+export function serveCategories(answer: Schemas["Category"][] | number) {
+  server.use(
+    http.get(CATEGORIES_URL, () =>
+      typeof answer === "number"
+        ? HttpResponse.json({}, { status: answer })
+        : HttpResponse.json(answer),
+    ),
+  );
 }

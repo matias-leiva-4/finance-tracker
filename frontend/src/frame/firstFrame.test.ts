@@ -77,6 +77,13 @@ describe("the first frame, before React", () => {
     expect(document.documentElement.dataset.sidebar).toBeUndefined();
   });
 
+  it("remembers that the form was asked for, until React can open it", async () => {
+    await showFirstFrame();
+    root().querySelector<HTMLElement>(".frame-nav-add")!.click();
+    expect(window.finanzasAdd).toBe(true);
+    delete window.finanzasAdd;
+  });
+
   it("is the Gastos page at its address, with that page's error", async () => {
     window.history.replaceState(null, "", "/gastos");
     await showFirstFrame();

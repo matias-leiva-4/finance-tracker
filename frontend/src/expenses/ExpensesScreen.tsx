@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useExpenseList } from "../api/useExpenseList";
+import { useExpenseList, type Expense } from "../api/useExpenseList";
 import { LoadError } from "../dashboard/LoadError";
 import { chileDay } from "../format/chileTime";
 import { formatCount } from "../format/formatCount";
@@ -8,13 +8,21 @@ import { expenseRowsSkeletonHtml } from "../frame/skeleton";
 import { routes } from "../navigation/routes";
 import { ExpenseDays, focusDay } from "./ExpenseDays";
 import styles from "./ExpensesScreen.module.css";
+import { daysWithout } from "./without";
 import { SearchField } from "./SearchField";
 import { useSettled } from "./useSettled";
 
 const { name } = routes.expenses;
 
 /** Every expense, by day, and the search. */
-export function ExpensesScreen() {
+export function ExpensesScreen({
+  without = [],
+  onOpen,
+}: {
+  /** Expenses the person has deleted. */
+  without?: readonly Expense[];
+  onOpen: (expense: Expense) => void;
+}) {
   const [typed, setTyped] = useState("");
   const search = useSettled(typed.trim());
   const list = useExpenseList(search);
@@ -27,7 +35,19 @@ export function ExpensesScreen() {
     list.isLoadingError ||
     (isWaiting && (list.errorUpdatedAt > 0 || list.fetchStatus === "paused"));
 
-  const days = list.data?.pages.flatMap((page) => page.days) ?? [];
+  const days = daysWithout(
+    list.data?.pages.flatMap((page) => page.days) ?? [],
+    without,
+  );
+  // All that was loaded has been deleted, and there is more: nothing to say until it is here.
+  const isEmptied = !isWaiting && days.length === 0 && list.hasNextPage;
+  const { fetchNextPage, isFetching, isFetchNextPageError } = list;
+  useEffect(() => {
+    if (isEmptied && !isFetching && !isFetchNextPageError) {
+      void fetchNextPage();
+    }
+  }, [isEmptied, isFetching, isFetchNextPageError, fetchNextPage]);
+
   // The first of the older days, once they are on the screen.
   const [firstOlder, setFirstOlder] = useState<string>();
   useEffect(() => {
@@ -65,7 +85,9 @@ export function ExpensesScreen() {
       className="frame-screen"
       tabIndex={-1}
       aria-label={name}
-      aria-busy={isWaiting && !showError}
+      aria-busy={
+        (isWaiting && !showError) || (isEmptied && !list.isFetchNextPageError)
+      }
     >
       <h1 className="frame-page-title" data-frame="hero">
         {name}
@@ -80,12 +102,16 @@ export function ExpensesScreen() {
           onRetry={() => void list.refetch()}
           retrying={list.fetchStatus === "fetching"}
         />
-      ) : (
+      ) : isEmptied && list.isFetchNextPageError ? null : (
         <div className="frame-sheet frame-glass" data-frame="sheet">
-          {list.isPending ? (
+          {list.isPending || isEmptied ? (
             <div dangerouslySetInnerHTML={skeleton} />
           ) : days.length > 0 ? (
-            <ExpenseDays days={days} today={chileDay(new Date())} />
+            <ExpenseDays
+              days={days}
+              today={chileDay(new Date())}
+              onOpen={onOpen}
+            />
           ) : (
             <p className={styles.empty} role={search ? "status" : undefined}>
               {search
@@ -95,32 +121,34 @@ export function ExpensesScreen() {
           )}
         </div>
       )}
-      {!showError && list.hasNextPage && (
-        <div className={styles.older}>
-          {list.isFetchNextPageError && (
-            <p role="alert" className="load-error-body">
-              No pudimos cargar los días anteriores.
-            </p>
-          )}
-          {/* One button for every state, so it keeps the focus. */}
-          <button
-            type="button"
-            className="frame-button"
-            aria-disabled={list.isFetchingNextPage}
-            onClick={() => {
-              if (!list.isFetchingNextPage) {
-                void loadOlder();
-              }
-            }}
-          >
-            {list.isFetchingNextPage
-              ? "Cargando…"
-              : list.isFetchNextPageError
-                ? loadErrorText.retry
-                : "Ver días anteriores"}
-          </button>
-        </div>
-      )}
+      {!showError &&
+        list.hasNextPage &&
+        (!isEmptied || list.isFetchNextPageError) && (
+          <div className={styles.older}>
+            {list.isFetchNextPageError && (
+              <p role="alert" className="load-error-body">
+                No pudimos cargar los días anteriores.
+              </p>
+            )}
+            {/* One button for every state, so it keeps the focus. */}
+            <button
+              type="button"
+              className="frame-button"
+              aria-disabled={list.isFetchingNextPage}
+              onClick={() => {
+                if (!list.isFetchingNextPage) {
+                  void loadOlder();
+                }
+              }}
+            >
+              {list.isFetchingNextPage
+                ? "Cargando…"
+                : list.isFetchNextPageError
+                  ? loadErrorText.retry
+                  : "Ver días anteriores"}
+            </button>
+          </div>
+        )}
     </main>
   );
 }

@@ -9,6 +9,10 @@ new Intl.DateTimeFormat("en-US", {
 	month: "2-digit",
 	day: "2-digit",
 	timeZone: e
+}), new Intl.DateTimeFormat("en-GB", {
+	hour: "2-digit",
+	minute: "2-digit",
+	timeZone: e
 }), new Intl.DateTimeFormat("es-CL", {
 	weekday: "long",
 	timeZone: "UTC"
@@ -88,10 +92,11 @@ g = {
 	collapse: "m14 6-6 6 6 6",
 	signOut: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
 	search: "M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0M20 20l-4-4",
+	choose: "m7 10 5 5 5-5",
 	clear: "m7 7 10 10M17 7 7 17"
 }, 
 // src/frame/navigation.ts
-_ = (e) => `<svg class="frame-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${e}"></path></svg>`, v = (e) => `<span class="frame-nav-label">${e}</span>`, y = (e, t) => `<li><a href="${h[e].path}" class="frame-nav-item"${e === t ? " aria-current=\"page\"" : ""}>${_(g[e])}${v(h[e].name)}</a></li>`, b = (e, t) => `<nav class="frame-nav" aria-label="Principal"><span class="frame-nav-plate frame-glass" data-frame="nav"></span><div class="frame-nav-head" data-frame="nav"><span class="frame-nav-brand">Finanzas</span><button type="button" class="frame-nav-toggle" aria-expanded="${!t}">${_(g.collapse)}${v("Barra lateral")}</button></div><ul class="frame-nav-pages frame-glass" data-frame="nav">${y("summary", e)}${y("expenses", e)}</ul><button type="button" class="frame-nav-item frame-nav-out" data-frame="nav">${_(g.signOut)}${v("Cerrar sesión")}</button></nav>`, 
+_ = (e) => `<svg class="frame-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${e}"></path></svg>`, v = (e) => `<span class="frame-nav-label">${e}</span>`, y = (e, t) => `<li><a href="${h[e].path}" class="frame-nav-item"${e === t ? " aria-current=\"page\"" : ""}>${_(g[e])}${v(h[e].name)}</a></li>`, b = (e, t) => `<nav class="frame-nav" aria-label="Principal"><span class="frame-nav-plate frame-glass" data-frame="nav"></span><div class="frame-nav-head" data-frame="nav"><span class="frame-nav-brand">Finanzas</span><button type="button" class="frame-nav-toggle" aria-expanded="${!t}">${_(g.collapse)}${v("Barra lateral")}</button></div><ul class="frame-nav-pages frame-glass" data-frame="nav">${y("summary", e)}${y("expenses", e)}</ul><button type="button" class="frame-nav-item frame-nav-add frame-glass" data-frame="nav">${_(g.add)}${v("Agregar gasto")}</button><button type="button" class="frame-nav-item frame-nav-out" data-frame="nav">${_(g.signOut)}${v("Cerrar sesión")}</button></nav>`, 
 // src/frame/numeralClass.ts
 x = 9, S = (e) => e.length >= x ? "frame-numeral frame-numeral-long" : "frame-numeral", 
 // src/frame/month.ts

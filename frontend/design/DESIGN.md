@@ -8,7 +8,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.6.0. Direction approved 2026-12-30; **the month as a ring of its categories, a navigation and lit borders** since the owner's decision of 2026-12-31 (§18) |
+| Version | 0.7.0. Direction approved 2026-12-30; **the month as a ring of its categories, a navigation and lit borders** since the owner's decision of 2026-12-31 (§18) |
 | Owner | Owner of the repository (directs); agents write (S7) |
 | Last reviewed | 2026-12-31 |
 | Applies to | web app (`frontend/`), later the Django login template (T6) |
@@ -266,7 +266,8 @@ Total ≈ 1.2 s, and nothing blocks input while it runs. No count-up of the numb
 of a second and read as a slot machine.
 
 **Press feedback:** CSS only — `:active { transform: scale(0.97) }` over `duration.press` / `ease.press` on the
-retry button; `background: button.hairline.bg-pressed`. Rows are not interactive in v1, so they get no press state.
+retry button; `background: button.hairline.bg-pressed`. A row of the list gets the ground of a field
+under it, which its text can only gain contrast on; the rows of Resumen are not pressable and have no press state.
 
 ## 6. The frosted glass and the ink waves (rules)
 
@@ -310,6 +311,14 @@ Tone: direct, calm, "tú". Sentence case. Verb-first buttons.
 | Search | `Buscar comercio`, `Borrar búsqueda`; heard: `{n} gastos de «{texto}».` and `Hay más en días anteriores.` |
 | Older days | `Ver días anteriores`, `Cargando…`; `No pudimos cargar los días anteriores.` |
 | Empty list / no match | `Aún no tienes gastos.` / `No encontramos gastos de «{texto}».` |
+| Form titles / fields | `Agregar gasto`, `Editar gasto` / `Monto`, `Comercio`, `Fecha`, `Hora`, `Categoría` (`Automática` when new) |
+| Form buttons | `Guardar`, `Guardando…`, `Reintentar`, `Cancelar`, `Borrar gasto` |
+| Source | `Registrado con el atajo del iPhone`, `Registrado desde un correo`, `Agregado a mano` |
+| Closing with changes | `¿Descartar lo que escribiste?` · `Descartar` / `Seguir editando` |
+| Save failed / expense gone | `No pudimos guardar el gasto. Revisa tu conexión e intenta de nuevo.` / `Este gasto ya no existe. Se borró en otro lugar.` · `Volver a la lista` |
+| Categories failed | `No pudimos cargar las categorías.` · `Cargar categorías` |
+| Deleted | `Gasto borrado` · `Deshacer`; refused: `No pudimos borrar el gasto de {comercio}. Sigue en tu lista.`; no answer: `No supimos si se borró el gasto de {comercio}. Revisa si sigue en tu lista.` |
+| Rule for a merchant | `¿Usar {categoría} siempre para {comercio}?` · `Usar siempre`; then `Listo. Usaremos {categoría} para {comercio}.` or `Listo. También quedaron en {categoría} {n} gastos que no tenían categoría.`; failed: `No pudimos guardarlo. Intenta de nuevo.` |
 | Sign out failed | `No pudimos cerrar tu sesión. Intenta de nuevo.` |
 | Share (visible) | `{n} %`, or `<1 %` for a share that rounds to 0 |
 | Share (heard) | `{n} % del mes`, or `menos de 1 % del mes` |
@@ -369,6 +378,7 @@ behind the glass at real data before trusting the effect. Open items: owner appr
 | 0.4.0 | 2026-12-31 | the total on a glass card; one frosted glass for everything; the login card stays and becomes the month's card (T11, §17) |
 | 0.5.0 | 2026-12-31 | the total inside a ring of the categories, icons, light on the glass's borders, the navigation and the page Gastos (§18) |
 | 0.6.0 | 2026-12-31 | the list of expenses with its search, signing out, and the login card that grows into the month (T5 and T8, §19) |
+| 0.7.0 | 2026-12-31 | the form to add and edit an expense, and the notices to undo a deletion and to keep a category for a merchant (T6 and T7, §20) |
 
 ## 13. Review of record — the dashboard screen (T4, phase 7)
 
@@ -736,3 +746,50 @@ says that it could not. Card and month card grow by `scale` only; the text appea
 | Sign out (phone) | 11.16 | 8.63 |
 
 The category's caption is the secondary text with 15 % of the primary: alone it fell to 4.49 on the lightest wave.
+
+## 20. The form and the notices (T6 and T7 of expenses-ui, 2026-12-31)
+
+**The form** (`ExpenseForm.tsx`) is a native modal `<dialog>` with one sheet of the glass, as dense as the bar because
+there is text behind. The page goes back under `surface.base` at 60 %. On the phone it stands at the bottom, near the
+thumb, inside the part of the screen that the keyboard leaves free; on the Mac, in the middle. The form scrolls, the
+page does not. Its fields and its button are the login's. Date and hour are two fields, side by side while both fit
+whole. The amount gets its separators while it is typed. It is
+in whole pesos: a comma, or a dot typed at the end, stays with up to two digits and is dropped when the field is left;
+with three, it was separating the thousands. Typed and pasted give the same. An error is red text on its solid ground, under its field.
+
+- The question about unsaved changes takes the place of the buttons. It is not another window.
+- "Borrar gasto" is a hairline button beside the source. It is not red: it can be undone.
+- After saving, the form stays until the page has the new values, 4 s at most.
+
+**The notice** (`NoticeBar.tsx`): one at a time, above the bar, announced without taking the focus. In the order of the
+keyboard it is just before the page, so from the start of the page it is one step back. What has the focus is scrolled
+clear of it. Its time (6 s for a deletion, 8 s for the rest) stops while it has the focus or a moving pointer, or
+while the form covers it, and starts again with each Tab.
+
+- **A deletion** is sent when its notice ends; until then the list and the month are drawn without the expense. A
+  second deletion or signing out sends the first. Closing the page forgets it, and the expense stays.
+- While a deletion is on its way, the month is not asked for: nobody could tell if the answer still counts the expense.
+  Without an answer, the list is asked again and the notice only says what is known.
+- When everything on the list has been deleted and there are older days, they load by themselves.
+- **A question about a merchant** goes away when its expense is saved again, on the screen or in its turn. If it was
+  already accepted, the save waits for its answer: the API uses the merchant that the expense has at that moment.
+- Whatever else has something to say waits for a deletion: its "Deshacer" is not taken away.
+
+**Motion:** both come up 12 px while they appear, `duration.base`. Nothing plays when they leave, nor under reduced
+motion.
+
+**Contrast, worst rendered pixel** (five sizes, both modes, over the length of the list; Chromium, because Playwright's
+WebKit does not paint the blur):
+
+| What | Dark | Light |
+|---|---|---|
+| Form: title | 14.41 | 17.85 |
+| Form: label, source | 10.72 | 11.73 |
+| Form: field's text | 15.32 | 18.50 |
+| Form: field's border / glass | 8.64 | 4.83 |
+| Form: error | 7.08 | 6.68 |
+| Form: main button | 10.16 | 5.31 |
+| Hairline button: text | 7.89 | 5.85 |
+| Hairline button: border / glass | 8.18 | 5.13 |
+| Notice: text | 12.95 | 18.05 |
+| Row under the pointer: amount | 10.49 | 12.04 |

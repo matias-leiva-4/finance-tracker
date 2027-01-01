@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chileDay, dayName, monthName } from "./chileTime";
+import { chileClock, chileDay, dayName, monthName } from "./chileTime";
 
 describe("the day in Chile", () => {
   // On these dates Chile is 3 hours behind UTC in summer and 4 in winter, whatever the device says.
@@ -10,6 +10,15 @@ describe("the day in Chile", () => {
     ["2026-07-15T04:00:00Z", "2026-07-15"],
   ])("at %s is %s", (moment, day) => {
     expect(chileDay(new Date(moment))).toBe(day);
+  });
+
+  it("is written for a date and time field, midnight included", () => {
+    expect(chileClock(new Date("2026-12-31T18:05:30Z"))).toBe(
+      "2026-12-31T15:05",
+    );
+    expect(chileClock(new Date("2026-07-15T04:00:00Z"))).toBe(
+      "2026-07-15T00:00",
+    );
   });
 
   it("names the month Chile is in", () => {

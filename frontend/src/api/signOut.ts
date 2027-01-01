@@ -1,13 +1,10 @@
+import { csrfToken } from "./csrf";
 import { ApiError } from "./errors";
 import { withLimit } from "./withLimit";
 
 export const LOGIN_PATH = "/accounts/login/";
 const LOGOUT_PATH = "/accounts/logout/";
 const LIMIT_MS = 20_000;
-
-/** Django's CSRF token. Read for each request: a login in another tab replaces it. */
-export const csrfToken = (): string =>
-  /(?:^|; )csrftoken=([^;]*)/.exec(document.cookie)?.[1] ?? "";
 
 async function post() {
   const response = await withLimit(LIMIT_MS, (signal) =>

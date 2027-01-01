@@ -7,5 +7,6 @@ export const navigationIcons = {
   collapse: "m14 6-6 6 6 6",
   signOut: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
   search: "M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0M20 20l-4-4",
+  choose: "m7 10 5 5 5-5",
   clear: "m7 7 10 10M17 7 7 17",
 } as const;

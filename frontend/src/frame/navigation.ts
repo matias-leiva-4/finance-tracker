@@ -23,5 +23,7 @@ export const navigationHtml = (route: Route, isCollapsed: boolean) =>
   `${iconHtml(navigationIcons.collapse)}${labelHtml("Barra lateral")}</button></div>` +
   '<ul class="frame-nav-pages frame-glass" data-frame="nav">' +
   `${pageHtml("summary", route)}${pageHtml("expenses", route)}</ul>` +
+  '<button type="button" class="frame-nav-item frame-nav-add frame-glass" data-frame="nav">' +
+  `${iconHtml(navigationIcons.add)}${labelHtml("Agregar gasto")}</button>` +
   `<button type="button" class="frame-nav-item frame-nav-out" data-frame="nav">` +
   `${iconHtml(navigationIcons.signOut)}${labelHtml("Cerrar sesión")}</button></nav>`;
