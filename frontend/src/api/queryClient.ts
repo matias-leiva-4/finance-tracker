@@ -1,5 +1,5 @@
 import { QueryClient, type QueryClientConfig } from "@tanstack/react-query";
-import { ApiError, TimeLimitError } from "./client";
+import { ApiError, TimeLimitError } from "./errors";
 
 const MAX_RETRIES = 3;
 
@@ -22,6 +22,8 @@ export function createQueryClient(overrides: QueryDefaults = {}): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: { retry: shouldRetry, ...overrides },
+      // Without a connection it fails and says so, instead of waiting for one without a word.
+      mutations: { networkMode: "always" },
     },
   });
 }

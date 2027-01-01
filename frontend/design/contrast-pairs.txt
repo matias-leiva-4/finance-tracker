@@ -26,3 +26,7 @@
 #253745 #9fcfe5 error body on the waves, text.secondary (light)
 #80c8ee #06141b text.link inside the solid retry button (dark)
 #005e83 #f4f7f9 text.link inside the solid retry button (light)
+#ccd0cf #134259 count (dark)
+#253745 #c8e9f9 count (light)
+#eaeff1 #436d81 navigation label (dark)
+#ffffff #00739f navigation label (light)

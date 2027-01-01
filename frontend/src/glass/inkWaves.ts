@@ -30,12 +30,15 @@ const OVERSCAN = 72;
 /** The waves start behind the month's card, this share of its width below its top: about a third down. */
 const CARD_WATERLINE = 0.19;
 
+/** The card's top on the phone and the login's column. On the Mac the card stands higher, beside the sidebar. */
+const CARD_TOP = 56;
+
 /**
  * Every page has the card, or the column it will take, in the same place, so the waves stay still from one to
  * the next. The card's height is not used: large text makes it grow.
  */
 export function waterlineBehind(cardTop: number, cardWidth: number): number {
-  return Math.round(cardTop + cardWidth * CARD_WATERLINE);
+  return Math.round(Math.max(cardTop, CARD_TOP) + cardWidth * CARD_WATERLINE);
 }
 
 const round = (value: number) => Math.round(value * 100) / 100;

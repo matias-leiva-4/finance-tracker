@@ -1,0 +1,89 @@
+.day + .day {
+  margin-block-start: var(--space-6);
+}
+
+.total,
+.amount {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* No segment of a ring to match here: the border of the glass. */
+.badge {
+  border: var(--glass-edge-width) solid var(--glass-edge-rest);
+}
+
+.text {
+  flex: 1;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-4);
+  align-items: center;
+}
+
+.merchant {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--typography-body-family);
+  font-size: var(--typography-body-size);
+  line-height: var(--typography-body-lh);
+  color: var(--color-text-primary);
+}
+
+.category {
+  grid-row: 2;
+  overflow-wrap: anywhere;
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  line-height: var(--typography-caption-lh);
+  /* The secondary text alone is a hair under 4.5:1 where the sheet's sheen crosses the lightest wave. */
+  color: color-mix(
+    in srgb,
+    var(--color-text-secondary) 85%,
+    var(--color-text-primary)
+  );
+}
+
+.amount {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  font-family: var(--typography-amount-family);
+  font-size: var(--typography-amount-size);
+  font-weight: var(--typography-amount-weight);
+  line-height: var(--typography-amount-lh);
+  color: var(--color-text-secondary);
+}
+
+/* A narrow phone or larger text: the merchant takes the whole line, and the amount goes beside the category. */
+@container sheet (width < 17rem) {
+  .text {
+    column-gap: var(--space-2);
+  }
+
+  .merchant {
+    grid-column: 1 / -1;
+  }
+
+  .amount {
+    grid-row: 2;
+  }
+}
+
+/* Large text: one under the other. */
+@container sheet (width < 11rem) {
+  .amount {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+
+  .category {
+    grid-column: 1 / -1;
+  }
+}

@@ -42,14 +42,24 @@
     "glass": {
       "tint-start":  { "$value": "{color.alpha.frost-start-dark}" },
       "tint-middle": { "$value": "{color.alpha.frost-middle-dark}" },
-      "tint-end":    { "$value": "{color.alpha.frost-end-dark}" }
+      "tint-end":    { "$value": "{color.alpha.frost-end-dark}" },
+      "bar":       { "$value": "{color.alpha.bar-dark}" },
+      "current":   { "$value": "{color.alpha.current-dark}" },
+      "hover":     { "$value": "{color.alpha.hover-dark}" },
+      "chip":        { "$value": "{color.alpha.chip-dark}" },
+      "edge-light":  { "$value": "{color.white}" },
+      "edge-glow":   { "$value": "{color.alpha.edge-glow-dark}" },
+      "edge-rest":   { "$value": "{color.alpha.edge-rest-dark}" },
+      "edge-answer": { "$value": "{color.alpha.edge-answer-dark}" }
     },
     "chart": {
-      "1":     { "$value": "{color.brand.6}" },
-      "2":     { "$value": "{color.neutral-dark.11}" },
-      "3":     { "$value": "{color.neutral-dark.10}" },
-      "4":     { "$value": "{color.neutral-dark.9}" },
-      "none":  { "$value": "{color.neutral-dark.9}" },
+      "1": { "$value": "{color.ring-dark.1}" },
+      "2": { "$value": "{color.ring-dark.2}" },
+      "3": { "$value": "{color.ring-dark.3}" },
+      "4": { "$value": "{color.ring-dark.4}" },
+      "5": { "$value": "{color.ring-dark.5}" },
+      "6": { "$value": "{color.ring-dark.6}" },
+      "none": { "$value": "{color.neutral-dark.9}" },
       "track": { "$value": "{color.alpha.track-dark}" }
     },
     "backdrop": {
@@ -67,12 +77,19 @@
   "shadow": {
     "$type": "shadow",
     "glass": {
-      "$description": "The rim, brighter along the top and the left, and the shadow under the glass.",
+      "$description": "The shadow under the glass.",
+      "$value": { "offsetX": "0px", "offsetY": "24px", "blur": "48px", "spread": "-20px", "color": "rgb(0 0 0 / 0.65)" }
+    },
+    "halo": {
+      "$description": "The light of the border, falling a little way into the glass.",
+      "$value": { "inset": true, "offsetX": "0px", "offsetY": "0px", "blur": "18px", "spread": "-6px", "color": "rgb(160 215 244 / 0.45)" }
+    },
+    "rim": {
+      "$description": "A plain border, brighter along the top and the left: what a browser that cannot light the border shows.",
       "$value": [
         { "inset": true, "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "1px", "color": "rgb(255 255 255 / 0.2)" },
         { "inset": true, "offsetX": "0px", "offsetY": "1.5px", "blur": "1px", "spread": "-0.5px", "color": "rgb(255 255 255 / 0.62)" },
-        { "inset": true, "offsetX": "1.5px", "offsetY": "0px", "blur": "1px", "spread": "-1px", "color": "rgb(255 255 255 / 0.62)" },
-        { "offsetX": "0px", "offsetY": "24px", "blur": "48px", "spread": "-20px", "color": "rgb(0 0 0 / 0.65)" }
+        { "inset": true, "offsetX": "1.5px", "offsetY": "0px", "blur": "1px", "spread": "-1px", "color": "rgb(255 255 255 / 0.62)" }
       ]
     }
   }

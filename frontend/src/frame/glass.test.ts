@@ -13,8 +13,9 @@ const styles = {
   "frame.css": frame,
   "loadError.css": read("loadError.css"),
   "login.css": login,
-  "MonthHero.module.css": read("../dashboard/MonthHero.module.css"),
-  "CategorySheet.module.css": read("../dashboard/CategorySheet.module.css"),
+  "ExpenseDays.module.css": read("../expenses/ExpenseDays.module.css"),
+  "ExpensesScreen.module.css": read("../expenses/ExpensesScreen.module.css"),
+  "Notice.module.css": read("../notices/Notice.module.css"),
 };
 const everything = Object.values(styles).join("\n");
 
@@ -55,7 +56,7 @@ describe("the one glass", () => {
 
   it.each([
     ["the login form", /class="login-sheet frame-glass"/],
-    ["the login card", /class="login-card frame-hero frame-glass"/],
+    ["the login card", /class="login-card [^"]*frame-glass"/],
   ])("is what %s is made of", (_, markup) => {
     expect(read("../../../expenses/templates/registration/login.html")).toMatch(
       markup,
@@ -68,8 +69,9 @@ describe("the one glass", () => {
     (variable) => {
       for (const name of [
         "frame.css",
-        "MonthHero.module.css",
-        "CategorySheet.module.css",
+        "ExpenseDays.module.css",
+        "ExpensesScreen.module.css",
+        "Notice.module.css",
       ] as const) {
         expect(styles[name]).not.toContain(variable);
       }
@@ -78,6 +80,33 @@ describe("the one glass", () => {
       );
     },
   );
+
+  describe("the light on its border", () => {
+    const light = rule(frame, "  .frame-glass::after");
+
+    it("is written once, and stands still", () => {
+      expect(everything.match(/conic-gradient\(/g)).toHaveLength(1);
+      expect(light).toContain("conic-gradient(");
+      expect(light).not.toMatch(/animation|transition/);
+    });
+
+    it("leaves a plain border where a browser cannot cut the light to one", () => {
+      expect(rule(frame, ".frame-glass")).toContain("var(--shadow-rim)");
+      const enhanced = frame.indexOf("@supports (mask-composite: exclude)");
+      expect(enhanced).toBeGreaterThan(0);
+      expect(frame.indexOf("conic-gradient(")).toBeGreaterThan(enhanced);
+    });
+
+    // A mask on the glass would become the root of its blur, which would then lose sight of the waves.
+    it("never puts a mask on the glass itself", () => {
+      const masked = [
+        ...everything.matchAll(/([^{}]+)\{[^{}]*\bmask\b[^{}]*:/g),
+      ];
+      expect(masked.map(([, selector]) => selector.trim())).toEqual([
+        ".frame-glass::after",
+      ]);
+    });
+  });
 
   it("takes every colour from the tokens", () => {
     const code = everything.replace(/\/\*[\s\S]*?\*\//g, "");
