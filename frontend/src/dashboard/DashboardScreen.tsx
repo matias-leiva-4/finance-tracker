@@ -1,61 +1,49 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError } from "../api/client";
-import { stopNavigation } from "../api/navigation";
+import { useCallback, useRef, useState } from "react";
 import { useDashboardSummary } from "../api/useDashboardSummary";
+import { useLatest, type Expense } from "../api/useExpenseList";
+import { summaryWithout } from "../expenses/without";
 import { DashboardSkeleton } from "../frame/DashboardSkeleton";
-import { InkBackdrop } from "../glass/InkBackdrop";
-import { useInkScene } from "../glass/useInkScene";
+import { navigationIcons } from "../frame/navigationIcons";
+import { LineIcon } from "../icons/LineIcon";
+import { routes } from "../navigation/routes";
 import { CategorySheet } from "./CategorySheet";
 import { LoadError } from "./LoadError";
 import { MonthHero } from "./MonthHero";
-import { monthName } from "./monthName";
+import { chileDay, monthName } from "../format/chileTime";
+import { ringOf } from "./ring";
 import { useEntrance } from "./useEntrance";
 
-/** A page still here this long after it was sent to the login has lost its way out. */
-const LEAVING_MS = 15_000;
-
-/** True once the browser has not left for `LEAVING_MS`: nothing tells a page that its navigation failed. */
-function useStillHere(isLeaving: boolean): boolean {
-  const [isStillHere, setStillHere] = useState(false);
-  useEffect(() => {
-    if (!isLeaving) {
-      return;
-    }
-    const timer = setTimeout(() => setStillHere(true), LEAVING_MS);
-    return () => {
-      clearTimeout(timer);
-      setStillHere(false);
-    };
-  }, [isLeaving]);
-  return isLeaving && isStillHere;
-}
-
-/** "Cuánto gasté este mes": the month total on a glass card, the breakdown on a sheet of the same glass. */
-export function DashboardScreen() {
+/** "Cuánto gasté este mes": the month total in the ring of its categories, the breakdown on a sheet of the same glass. */
+export function DashboardScreen({
+  without = [],
+  onSignOut,
+}: {
+  /** Expenses the API still counts, and the person has already deleted. */
+  without?: readonly Expense[];
+  onSignOut?: () => void;
+}) {
   const {
-    data,
+    data: loaded,
     dataUpdatedAt,
-    error,
     errorUpdatedAt,
     fetchStatus,
     isError,
     refetch,
   } = useDashboardSummary();
-  const pageRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
+  const gone = useLatest(without);
+  const data =
+    loaded &&
+    summaryWithout(loaded, gone, chileDay(new Date(dataUpdatedAt)).slice(0, 7));
   const hasData = data !== undefined;
   // The API does not say which month its total is for, so the label names the month the data was fetched in:
   // a December total stays "diciembre" after midnight on 1 January, even when the next refetch fails.
   const month = monthName(hasData ? new Date(dataUpdatedAt) : new Date());
 
-  // A 403 has already sent the browser to the login page: stay in the loading state until it leaves.
-  const isSentToLogin = error instanceof ApiError && error.status === 403;
-  const isLeavingForLogin = !useStillHere(isSentToLogin) && isSentToLogin;
   // A retry puts a query with no data back to "pending", and offline it is "paused". Once a load has failed,
   // or while it waits for the network, keep the error and its button on screen instead of a bare skeleton.
   const showError =
-    !hasData &&
-    !isLeavingForLogin &&
-    (isError || errorUpdatedAt > 0 || fetchStatus === "paused");
+    !hasData && (isError || errorUpdatedAt > 0 || fetchStatus === "paused");
   const view = hasData ? "data" : showError ? "error" : "loading";
 
   // The skeleton stays over the data until the entrance has faded it. Data that never had to load, or that
@@ -68,38 +56,57 @@ export function DashboardScreen() {
   }
   const removeSkeleton = useCallback(() => setSkeletonLeaving(false), []);
 
-  function retry() {
-    if (isSentToLogin) {
-      stopNavigation();
-    }
-    void refetch();
-  }
-
-  const scene = useInkScene(pageRef, view);
-  useEntrance(pageRef, hasData, removeSkeleton);
+  const ring = data && ringOf(data.category_totals);
+  useEntrance(viewRef, hasData, removeSkeleton);
 
   return (
-    <div ref={pageRef} className="frame-page">
-      <InkBackdrop scene={scene} />
-      <main className="frame-screen" aria-busy={view === "loading"}>
+    <div ref={viewRef} className="frame-view">
+      <main
+        className="frame-screen"
+        tabIndex={-1}
+        aria-label={routes.summary.name}
+        aria-busy={view === "loading"}
+      >
         {view === "loading" && (
           <h1 className="visually-hidden">Cargando tus gastos…</h1>
         )}
         {view === "error" && (
           <>
-            <MonthHero month={month} total={null} />
-            <LoadError onRetry={retry} retrying={fetchStatus === "fetching"} />
+            <MonthHero month={month} spent={null} />
+            <LoadError
+              onRetry={() => void refetch()}
+              retrying={fetchStatus === "fetching"}
+            />
           </>
         )}
-        {data && (
+        {data && ring && (
           <>
-            <MonthHero month={month} total={data.month_total} />
+            <MonthHero
+              month={month}
+              spent={{
+                total: data.month_total,
+                count: data.expense_count,
+                segments: ring.segments,
+              }}
+            />
             <CategorySheet
               month={month}
               monthTotal={data.month_total}
               categoryTotals={data.category_totals}
+              tones={ring.tones}
             />
           </>
+        )}
+        {view !== "loading" && onSignOut && (
+          <button
+            type="button"
+            className="frame-sign-out"
+            data-enter="row"
+            onClick={onSignOut}
+          >
+            <LineIcon path={navigationIcons.signOut} />
+            Cerrar sesión
+          </button>
         )}
       </main>
       {(view === "loading" || isSkeletonLeaving) && (

@@ -24,4 +24,4 @@ Run `npm run gen:api` after the Django API schema changes, and commit the genera
 1. Start Django on port 8000 from the repo root: activate the virtualenv, `export DJANGO_DEBUG=True`, make sure Postgres is up (`docker start finance-db`), then `python manage.py runserver`.
 2. In `frontend/`, run `npm run dev` and open http://localhost:5173.
 
-The Vite dev server proxies `/api`, `/accounts`, `/admin` and `/static` to `http://localhost:8000`, so the Django session cookie stays same-origin. If you are not logged in, the API answers 403 and the app sends you to Django's login at `/accounts/login/?next=/`.
+The Vite dev server proxies `/api`, `/accounts`, `/admin` and `/static` to `http://localhost:8000`, so the Django session cookie stays same-origin. If you are not logged in, the API answers 403 and the app sends you to Django's login, which brings you back to the page you were on.

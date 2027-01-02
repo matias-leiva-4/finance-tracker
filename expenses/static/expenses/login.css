@@ -234,24 +234,35 @@ p {
 }
 
 /*
- * The contactless card (loginCard.js). It is the dashboard's month card (.frame-hero, with its mark), lying where the
- * form was; after the check it goes to its place and the month's content comes in. What only the login shows is
- * placed on top, and stops growing at a share of the card's width (cqi), so large text cannot break it.
+ * The contactless card (loginCard.js), lying where the form was, in a bank card's proportion. After the check it
+ * goes to the place of the dashboard's month card and gives way to it. Its content stops growing at a share of the
+ * card's width (cqi), so large text cannot break it.
  */
 .login-card {
+  container-type: inline-size;
   position: absolute;
   inset-block-start: 0;
   /* Not inset-inline: Safari would then not stretch a box with a proportion. */
   inline-size: 100%;
-  /* The same text rendering as the next page. */
-  text-rendering: auto;
-  -webkit-font-smoothing: antialiased;
+  aspect-ratio: var(--ratio-card);
+  color: var(--color-text-primary);
   will-change: transform;
   --login-card-check: min(3.25rem, 17.6cqi);
 }
 
 .login-card[hidden] {
   display: none;
+}
+
+/* The contactless mark, in the top right corner */
+.login-card .frame-mark {
+  position: absolute;
+  inset-block-start: var(--glass-padding);
+  inset-inline-end: var(--glass-padding);
+  inline-size: min(2.75rem, 15cqi);
+  stroke: currentcolor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
 }
 
 .login-card-name {

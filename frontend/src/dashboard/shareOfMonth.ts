@@ -4,7 +4,7 @@ export function shareOfMonth(total: number, monthTotal: number): number {
 }
 
 /** The share as a whole percent, rounded half up: 66.69 % → 67. */
-export function toPercent(share: number): number {
+function toPercent(share: number): number {
   return Math.round(share * 100);
 }
 

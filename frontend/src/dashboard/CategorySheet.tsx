@@ -1,24 +1,16 @@
-import { useId } from "react";
 import type { components } from "../api/schema";
 import { formatCLP } from "../format/formatCLP";
-import styles from "./CategorySheet.module.css";
-import {
-  formatShare,
-  shareOfMonth,
-  spokenShare,
-  toPercent,
-} from "./shareOfMonth";
-
-type CategoryTotal = components["schemas"]["CategoryTotal"];
-
-const UNCATEGORIZED = "Sin categoría";
-/** Ranks past the fourth share the fourth colour. */
-const LAST_RANK = 4;
+import { CategoryIcon } from "../icons/CategoryIcon";
+import type { Tone } from "./ring";
+import { UNCATEGORIZED } from "./uncategorized";
+import { formatShare, shareOfMonth, spokenShare } from "./shareOfMonth";
 
 type CategorySheetProps = {
   month: string;
   monthTotal: number;
-  categoryTotals: readonly CategoryTotal[];
+  categoryTotals: readonly components["schemas"]["CategoryTotal"][];
+  /** The colour of each row's segment in the ring. */
+  tones: readonly Tone[];
 };
 
 /** A stable key: a real category may be named "Sin categoría", so null gets its own namespace. */
@@ -26,9 +18,23 @@ function keyOf(category: string | null): string {
   return category === null ? "uncategorized" : `category:${category}`;
 }
 
-/** Colour rank by API order (already ranked by total); null is "Sin categoría". */
-function rankOf(category: string | null, index: number): string {
-  return category === null ? "none" : String(Math.min(index + 1, LAST_RANK));
+/** "56 %" for the eyes, "56 % del mes" for a screen reader, which would read "<1 %" as a sign. */
+function Share({ share }: { share: number }) {
+  const written = formatShare(share);
+  const spoken = spokenShare(share);
+  return (
+    <span className="frame-row-share">
+      {written === spoken ? (
+        written
+      ) : (
+        <>
+          <span aria-hidden="true">{written}</span>
+          <span className="visually-hidden">{spoken}</span>
+        </>
+      )}
+      <span className="visually-hidden"> del mes</span>
+    </span>
+  );
 }
 
 /** The month's breakdown, on the same frosted glass as the card. */
@@ -36,55 +42,41 @@ export function CategorySheet({
   month,
   monthTotal,
   categoryTotals,
+  tones,
 }: CategorySheetProps) {
-  const titleId = useId();
-
   return (
     <section
       className="frame-sheet frame-glass"
       data-frame="sheet"
       data-enter="sheet"
-      aria-labelledby={titleId}
+      aria-labelledby="by-category"
     >
-      <h2 id={titleId} className="frame-title">
+      <h2 id="by-category" className="frame-title">
         Por categoría
       </h2>
       {categoryTotals.length === 0 ? (
-        <p className={styles.empty}>Aún no tienes gastos en {month}.</p>
+        <p className="frame-empty">Aún no tienes gastos en {month}.</p>
       ) : (
-        <ul className={styles.list}>
-          {categoryTotals.map(({ category, total }, index) => {
-            const name = category ?? UNCATEGORIZED;
-            const share = shareOfMonth(total, monthTotal);
-            const percent = toPercent(share);
-            return (
-              <li key={keyOf(category)} className="frame-row" data-enter="row">
-                <span className={styles.label}>
-                  <span className={styles.name}>{name}</span>{" "}
-                  {/* The meter announces the share; this copy is for the eyes only. */}
-                  <span className={styles.share} aria-hidden="true">
-                    {formatShare(share)}
-                  </span>
+        <ul className="frame-rows">
+          {categoryTotals.map(({ category, icon, total }, index) => (
+            <li key={keyOf(category)} className="frame-row" data-enter="row">
+              <span
+                className="frame-badge"
+                style={{ borderColor: `var(--color-chart-${tones[index]})` }}
+              >
+                <CategoryIcon icon={icon} />
+              </span>
+              <span className="frame-row-text">
+                <span className="frame-row-name">
+                  {category ?? UNCATEGORIZED}
+                </span>{" "}
+                <span className="frame-row-figures">
+                  <span className="frame-row-amount">{formatCLP(total)}</span>{" "}
+                  <Share share={shareOfMonth(total, monthTotal)} />
                 </span>
-                <span className={styles.amount}>{formatCLP(total)}</span>
-                <span
-                  className="frame-meter"
-                  role="meter"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={percent}
-                  aria-label={`${name}: ${spokenShare(share)} del mes`}
-                >
-                  <span
-                    className={styles.fill}
-                    data-rank={rankOf(category, index)}
-                    data-enter="meter"
-                    style={{ width: `${share * 100}%` }}
-                  />
-                </span>
-              </li>
-            );
-          })}
+              </span>
+            </li>
+          ))}
         </ul>
       )}
     </section>

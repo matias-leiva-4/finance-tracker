@@ -3,17 +3,17 @@
  * index.html (firstFrame.ts) and Django's login page, so that nothing moves when one gives way to the other.
  * Plain class names, because three of them are not React. `npm run sync:login` copies this file for Django.
  */
-:root {
-  /* Sizes in cqi: they only mean something inside the card. */
-  --card-mark: min(2.75rem, 15cqi);
-}
-
 /* The backdrop fills this box and scrolls with it, so the glass and the waves never move apart. */
 .frame-page {
   position: relative;
   isolation: isolate;
   overflow: clip;
   min-height: 100dvh;
+}
+
+/* A page and its skeleton, together only for the entrance. */
+.frame-view {
+  display: contents;
 }
 
 .frame-screen {
@@ -26,8 +26,136 @@
   padding-top: calc(env(safe-area-inset-top) + var(--space-10));
   padding-inline: max(var(--space-margin-page), env(safe-area-inset-left))
     max(var(--space-margin-page), env(safe-area-inset-right));
-  /* The sheet fits its content, so the home indicator inset goes under the page, not inside the glass. */
-  padding-bottom: calc(env(safe-area-inset-bottom) + var(--space-10));
+  /* The last of the page can always be scrolled clear of the bar. */
+  padding-bottom: calc(var(--bar-room) + var(--space-7));
+}
+
+/* It takes the focus when the page changes, to be read; a frame around all of it says nothing. */
+.frame-screen:focus {
+  outline: none;
+}
+
+/* A page's title when it has no card on top. */
+.frame-page-title {
+  margin: 0;
+  font-family: var(--typography-heading-family);
+  font-size: var(--typography-heading-size);
+  font-weight: var(--typography-heading-weight);
+  line-height: var(--typography-heading-lh);
+  letter-spacing: var(--typography-heading-tracking);
+  color: var(--color-text-primary);
+}
+
+/* The search of Gastos: a line of the glass. */
+.frame-search.frame-glass {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: var(--size-control-lg);
+  padding-block: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+}
+
+.frame-search-input {
+  flex: 1;
+  align-self: stretch;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: none;
+  color: var(--color-text-primary);
+  font-family: var(--typography-body-family);
+  /* 17 px: under 16 px, Safari on the iPhone zooms into the field. */
+  font-size: var(--typography-body-size);
+  line-height: var(--typography-body-lh);
+  text-overflow: ellipsis;
+}
+
+.frame-search-input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+/* The whole line is the field for the eyes, so the ring goes around it. */
+.frame-search-input:focus {
+  outline: none;
+}
+
+.frame-search:has(.frame-search-input:focus) {
+  outline: calc(var(--border-width-hairline) * 2) solid var(--color-focus);
+  outline-offset: var(--space-1);
+}
+
+/* It has a button of its own, with a name. */
+.frame-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.frame-search-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--size-target-min);
+  block-size: var(--size-target-min);
+  /* Its icon ends where the glass's padding does. */
+  margin-inline-end: calc((var(--size-icon-sm) - var(--size-target-min)) / 2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.frame-search-clear .frame-icon {
+  inline-size: var(--size-icon-sm);
+  block-size: var(--size-icon-sm);
+}
+
+/* A day of the list of expenses, with its total. */
+.frame-day {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin: 0 0 var(--space-3);
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--typography-caption-lh);
+  color: var(--color-text-secondary);
+}
+
+/* The end of Resumen on the phone; the Mac has it in the sidebar. */
+.frame-sign-out {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-3);
+  min-block-size: var(--size-target-min);
+  margin-block-start: var(--space-3);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text-secondary);
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--typography-caption-weight);
+  line-height: var(--typography-caption-lh);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.frame-sign-out .frame-icon {
+  inline-size: var(--size-icon-sm);
+  block-size: var(--size-icon-sm);
 }
 
 .frame-backdrop {
@@ -39,15 +167,17 @@
 }
 
 /*
- * The one glass: the month's card, the category sheet, the login form and the login card. Solid by default; the
- * blur is an enhancement. An element around it must never have an opacity, a filter or a mask of its own: the
- * blur would then see only that element, and not the waves.
+ * The one glass: the month's card, the category sheet, the navigation, the login form and the login card. Solid
+ * and with a plain border by default; the blur and the light on the border are enhancements. An element around it
+ * must never have an opacity, a filter or a mask of its own: the blur would then see only that element, and not
+ * the waves. For the same reason the light is cut to the border on `::after`, not on the glass.
  */
 .frame-glass {
+  position: relative;
   padding: var(--glass-padding);
   border-radius: var(--glass-radius);
   background: var(--glass-solid);
-  box-shadow: var(--shadow-glass);
+  box-shadow: var(--shadow-rim), var(--shadow-glass);
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
@@ -64,6 +194,35 @@
   }
 }
 
+/* A light on the top left corner, and its answer on the opposite one. It never moves. */
+@supports (mask-composite: exclude) {
+  .frame-glass {
+    box-shadow: var(--shadow-halo), var(--shadow-glass);
+  }
+
+  .frame-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: var(--glass-edge-width);
+    border-radius: inherit;
+    background: conic-gradient(
+      from 305deg,
+      var(--glass-edge-light),
+      var(--glass-edge-glow) 30deg,
+      var(--glass-edge-rest) 85deg 140deg,
+      var(--glass-edge-answer) 180deg,
+      var(--glass-edge-glow) 205deg,
+      var(--glass-edge-rest) 255deg 315deg,
+      var(--glass-edge-light)
+    );
+    mask:
+      linear-gradient(black 0 0) content-box exclude,
+      linear-gradient(black 0 0);
+    pointer-events: none;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .frame-glass {
     background: var(--glass-solid);
@@ -72,41 +231,354 @@
   }
 }
 
-/* The month's card, in the proportion of the login card that settles into it. With large text it grows instead of
-   cutting its content. */
-.frame-hero {
-  position: relative;
-  container-type: inline-size;
+/*
+ * The navigation: one markup, a bar at the bottom of the phone and a sidebar on the Mac. Wide enough for the
+ * sidebar and the column means a Mac or a tablet lying down; a phone lying down keeps the bar.
+ */
+:root {
+  /* An icon, a line of text that stops growing with the bar's width, and the padding. */
+  --bar-height: calc(var(--nav-item-height) + 1rem);
+  --bar-bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  --bar-room: calc(var(--bar-height) + var(--bar-bottom));
+}
+
+/* A control that takes the focus must not end up behind the bar. */
+:root:has(.frame-page) {
+  scroll-padding-bottom: calc(var(--bar-room) + var(--space-4));
+}
+
+.frame-nav {
+  position: fixed;
+  z-index: 1;
+  inset-inline: max(var(--space-margin-page), env(safe-area-inset-left))
+    max(var(--space-margin-page), env(safe-area-inset-right));
+  inset-block-end: var(--bar-bottom);
+  display: flex;
+  gap: var(--space-4);
+  max-inline-size: var(--size-content-max);
+  margin-inline: auto;
+}
+
+.frame-nav-plate,
+.frame-nav-head,
+.frame-nav .frame-nav-out {
+  display: none;
+}
+
+.frame-nav-pages {
+  flex: 1;
+  display: flex;
+  gap: var(--space-2);
+  block-size: var(--bar-height);
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  list-style: none;
+}
+
+.frame-nav-pages li {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.frame-nav-item {
   display: flex;
   flex-direction: column;
-  aspect-ratio: var(--ratio-card);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  block-size: 100%;
+  border-radius: var(--radius-control);
+  color: var(--color-text-primary);
+  font-family: var(--typography-label-family);
+  font-size: min(0.75rem, 5vw);
+  font-weight: var(--typography-label-weight);
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.frame-nav-item,
+.frame-nav-toggle {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+  transition: transform var(--duration-press) var(--ease-press);
+}
+
+.frame-nav-item:active,
+.frame-nav-toggle:active {
+  transform: scale(0.97);
+}
+
+.frame-nav-item[aria-current] {
+  background: var(--nav-current);
+  /* White on white in light mode: the edge says which one it is. */
+  box-shadow: inset 0 0 0 var(--glass-edge-width) var(--glass-edge-rest);
+}
+
+/* The round "+": its name is for a screen reader. */
+.frame-nav-add {
+  flex: none;
+  inline-size: var(--bar-height);
+  block-size: var(--bar-height);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+
+@media (width < 62.5em) {
+  /* Text on the bar stays readable over anything that scrolls under it. */
+  .frame-nav {
+    --glass-tint-start: var(--nav-tint);
+    --glass-tint-middle: var(--nav-tint);
+    --glass-tint-end: var(--nav-tint);
+  }
+
+  .frame-nav-add .frame-icon {
+    inline-size: 26px;
+    block-size: 26px;
+  }
+
+  .frame-nav-add .frame-nav-label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+@media (width >= 62.5em) {
+  :root {
+    --bar-room: 0px;
+    --nav-room: calc(var(--space-7) + var(--nav-width));
+  }
+
+  :root[data-sidebar="collapsed"] {
+    --nav-room: calc(var(--space-7) + var(--nav-rail));
+  }
+
+  .frame-page,
+  .skeleton {
+    padding-inline-start: var(--nav-room);
+  }
+
+  .frame-sign-out {
+    display: none;
+  }
+
+  .frame-screen {
+    padding-top: var(--space-7);
+  }
+
+  .frame-nav {
+    inset: var(--space-7) auto var(--space-7) var(--space-7);
+    flex-direction: column;
+    gap: var(--space-2);
+    inline-size: var(--nav-width);
+    margin: 0;
+    padding: var(--space-5);
+  }
+
+  .frame-nav-plate {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .frame-nav-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--nav-item-height);
+    margin-block-end: var(--space-3);
+    padding-inline-start: var(--space-4);
+  }
+
+  .frame-nav-brand {
+    font-family: var(--typography-sheet-title-family);
+    font-size: var(--typography-sheet-title-size);
+    font-weight: var(--typography-sheet-title-weight);
+    line-height: var(--typography-sheet-title-lh);
+    color: var(--color-text-primary);
+  }
+
+  .frame-nav-toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-target-min);
+    block-size: var(--size-target-min);
+    padding: 0;
+    border: var(--space-2) solid transparent;
+    border-radius: 50%;
+    background: var(--nav-current) padding-box;
+    color: var(--color-text-primary);
+  }
+
+  .frame-nav-toggle .frame-icon {
+    inline-size: var(--size-icon-sm);
+    block-size: var(--size-icon-sm);
+  }
+
+  .frame-nav-pages {
+    flex: none;
+    flex-direction: column;
+    block-size: auto;
+    padding: 0;
+  }
+
+  /* On the plate, not glass of their own. */
+  .frame-nav .frame-nav-pages,
+  .frame-nav .frame-nav-add {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .frame-nav .frame-nav-pages {
+    background: none;
+  }
+
+  .frame-nav .frame-nav-pages::after,
+  .frame-nav .frame-nav-add::after {
+    content: none;
+  }
+
+  .frame-nav-item {
+    position: relative;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-4);
+    inline-size: 100%;
+    block-size: auto;
+    min-block-size: var(--nav-item-height);
+    padding: 0 var(--space-4);
+    font-size: var(--typography-label-size);
+  }
+
+  .frame-nav .frame-nav-add {
+    margin-block-start: var(--space-3);
+    border-radius: var(--radius-control);
+    background: var(--color-action-primary);
+    color: var(--color-text-on-action);
+  }
+
+  .frame-nav .frame-nav-out {
+    display: flex;
+    margin-block-start: auto;
+    border: 0;
+    background: none;
+  }
+
+  /* Only the icons. Their names stay for a screen reader, and come out beside them for the eyes. */
+  :root[data-sidebar="collapsed"] .frame-nav {
+    inline-size: var(--nav-rail);
+  }
+
+  :root[data-sidebar="collapsed"] .frame-nav-brand {
+    display: none;
+  }
+
+  :root[data-sidebar="collapsed"] .frame-nav-head {
+    justify-content: center;
+    padding: 0;
+  }
+
+  :root[data-sidebar="collapsed"] .frame-nav-toggle .frame-icon {
+    transform: rotate(180deg);
+  }
+
+  :root[data-sidebar="collapsed"] .frame-nav-item {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .frame-nav-toggle .frame-nav-label,
+  :root[data-sidebar="collapsed"] .frame-nav-label {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(100% + var(--space-4));
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-skeleton);
+    background: var(--color-surface-inverse);
+    color: var(--color-text-on-inverse);
+    font-family: var(--typography-label-family);
+    font-size: var(--typography-caption-size);
+    font-weight: var(--typography-label-weight);
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity var(--duration-fast) var(--ease-standard);
+    pointer-events: none;
+  }
+
+  .frame-nav-toggle:is(:hover, :focus-visible) .frame-nav-label,
+  :root[data-sidebar="collapsed"]
+    .frame-nav-item:is(:hover, :focus-visible)
+    .frame-nav-label {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .frame-nav-item:not([aria-current], .frame-nav-add):hover {
+    background: var(--nav-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-nav-item,
+  .frame-nav-toggle,
+  .frame-nav-label {
+    transition: none;
+  }
+}
+
+/* The month's card: the total inside the ring of its categories. */
+.frame-month {
+  container: month / inline-size;
+  padding-block: calc(var(--glass-padding) + var(--space-4));
   color: var(--color-text-primary);
 }
 
-/* The contactless mark, in the card's top right corner. */
-.frame-mark {
-  position: absolute;
-  inset-block-start: var(--glass-padding);
-  inset-inline-end: var(--glass-padding);
-  inline-size: var(--card-mark);
-  block-size: var(--card-mark);
-  stroke: currentcolor;
-  stroke-width: 3.5;
-  stroke-linecap: round;
+.frame-month-stack {
+  display: grid;
+  place-items: center;
 }
 
+.frame-ring,
+.frame-figures {
+  grid-area: 1 / 1;
+}
+
+.frame-ring {
+  display: block;
+  inline-size: min(100%, var(--ring-size));
+  aspect-ratio: 1;
+  fill: none;
+  stroke-width: 20;
+  /* From the top, clockwise. */
+  transform: rotate(-90deg);
+}
+
+.frame-ring-track {
+  stroke: var(--ring-track);
+}
+
+.frame-figures,
 .frame-heading {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
   font-weight: inherit;
+  text-align: center;
 }
 
+/* The month on its own line: the ring is narrow at that height. */
 .frame-label {
-  display: flow-root;
+  max-inline-size: 7em;
   font-family: var(--typography-caption-family);
   font-size: var(--typography-caption-size);
   font-weight: var(--typography-caption-weight);
@@ -115,21 +587,11 @@
   color: var(--color-text-secondary);
 }
 
-/* Room for the mark: a long label goes around it. */
-.frame-label::before {
-  content: "";
-  float: inline-end;
-  inline-size: var(--card-mark);
-  block-size: var(--card-mark);
-  margin-inline-start: var(--space-4);
-}
-
 /* The total's line, the same for a short total, a long one, the error's dash and the skeleton. It clips the number
-   while it rises into place. The margin takes back the empty part of the line under the figures. */
+   while it rises into place. */
 .frame-total {
   display: flow-root;
   overflow: clip;
-  margin-block-end: calc(-1 * var(--space-3));
   font-family: var(--typography-numeral-family);
   font-size: var(--typography-numeral-size);
   font-weight: var(--typography-numeral-weight);
@@ -138,6 +600,60 @@
   /* Bebas Neue has one weight: never let the browser fake a bold. */
   font-synthesis: none;
   color: var(--color-text-primary);
+}
+
+.frame-count {
+  margin: 0;
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  line-height: var(--typography-caption-lh);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+/* Large text no longer fits in the ring: the ring makes room, and the total takes the card's width. */
+@container month (width < 11rem) {
+  .frame-month-stack {
+    gap: var(--space-4);
+  }
+
+  .frame-ring,
+  .frame-figures {
+    grid-area: auto;
+  }
+
+  .frame-ring {
+    inline-size: 45%;
+  }
+
+  .frame-label {
+    max-inline-size: none;
+  }
+
+  .frame-total {
+    font-size: 30cqi;
+  }
+}
+
+/* The total's type is on its line (.frame-total), so a long one sits on the same line and takes the same room. */
+.frame-numeral {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.frame-numeral-long {
+  font-size: var(--typography-numeral-long-size);
+}
+
+/* Large text: the total is under the ring (frame.css) and has the card's whole width. */
+@container month (width < 11rem) {
+  .frame-numeral-long {
+    font-size: 24cqi;
+  }
+}
+
+.frame-sheet {
+  container: sheet / inline-size;
 }
 
 .frame-title {
@@ -150,27 +666,150 @@
   color: var(--color-text-primary);
 }
 
-/* No lines between rows: a name is closer to its own meter than to the next row. The amount moves to its own line
-   when the name's longest word no longer fits beside it (large text). */
+.frame-icon {
+  display: block;
+  flex: none;
+  inline-size: var(--size-icon-md);
+  block-size: var(--size-icon-md);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* No lines between rows: the badges mark them. */
 .frame-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-inline-md);
-  align-items: baseline;
-  padding-block: var(--space-3) var(--space-4);
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-1) var(--space-3);
 }
 
 .frame-row:last-child {
-  padding-block-end: var(--space-1);
+  padding-block-end: 0;
 }
 
-.frame-meter {
-  flex: 0 0 100%;
-  display: block;
-  height: var(--category-row-meter-height);
+/* The icon of a category, in the colour of its segment. */
+.frame-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--badge-size);
+  block-size: var(--badge-size);
+  border: var(--badge-border-width) solid transparent;
+  border-radius: 50%;
+  background: var(--badge-bg);
+  color: var(--color-text-primary);
+}
+
+.frame-badge .frame-icon {
+  inline-size: var(--size-icon-sm);
+  block-size: var(--size-icon-sm);
+}
+
+.frame-row-text {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-inline-md);
+}
+
+/* Large text: the badge stays beside the name, and the figures below take the whole row. */
+@container sheet (width < 11rem) {
+  .frame-row {
+    align-items: flex-start;
+  }
+}
+
+.frame-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* As wide as its longest word asks for; only a word wider than the whole row may break. */
+.frame-row-name {
+  flex: 1 1 min-content;
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-family: var(--typography-body-family);
+  font-size: var(--typography-body-size);
+  font-weight: var(--typography-body-weight);
+  line-height: var(--typography-body-lh);
+  color: var(--color-text-primary);
+}
+
+.frame-row-figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-inline-start: auto;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+
+.frame-row-amount {
+  font-family: var(--typography-amount-family);
+  font-size: var(--typography-amount-size);
+  font-weight: var(--typography-amount-weight);
+  line-height: var(--typography-amount-lh);
+}
+
+/* Quieter than the amount, which stays the row's strongest element. */
+.frame-row-share {
+  font-family: var(--typography-caption-family);
+  font-size: var(--typography-caption-size);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--typography-caption-lh);
+}
+
+/* A narrow phone or larger text: every row in two lines, with the figures under the name. */
+@container sheet (width < 17rem) {
+  .frame-row-figures {
+    flex: 1 0 100%;
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+}
+
+/* Large text: the figures take the whole row, under the badge too. */
+@container sheet (width < 11rem) {
+  .frame-row-name {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--badge-size);
+  }
+
+  .frame-row-figures {
+    flex-basis: calc(100% + var(--badge-size) + var(--space-4));
+    margin-inline-start: calc(-1 * (var(--badge-size) + var(--space-4)));
+  }
+}
+
+.frame-empty {
+  margin: 0;
+  font-family: var(--typography-body-family);
+  font-size: var(--typography-body-size);
+  line-height: var(--typography-body-lh);
+  color: var(--color-text-secondary);
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
   overflow: hidden;
-  border-radius: var(--radius-meter);
-  background: var(--category-row-meter-track);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /*
@@ -194,57 +833,94 @@
 
 /*
  * The data is in. The real card is the same as this one, so it takes over at once, and all that is left here is
- * the block of the total, on top of it. The old sheet stays under the new one. Not one layer any more, so that
- * the two can be apart.
+ * the ring and the block of the total, on top of it. The old sheet stays under the new one. Not one layer any
+ * more, so that the two can be apart.
  */
 .skeleton[data-leaving] {
   z-index: auto;
 }
 
 .skeleton[data-leaving] .frame-sheet {
-  position: relative;
   z-index: -1;
 }
 
-.skeleton[data-leaving] .frame-hero {
+.skeleton[data-leaving] .frame-month {
   background: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
 }
 
-.skeleton[data-leaving] :is(.frame-label, .frame-mark) {
+.skeleton[data-leaving] .frame-month::after {
+  content: none;
+}
+
+.skeleton[data-leaving] .frame-label {
   visibility: hidden;
 }
 
+[data-skeleton] .frame-ring-track {
+  stroke: var(--skeleton-bg);
+}
+
+[data-skeleton] .frame-badge,
+.skeleton-day,
 .skeleton-total,
+.skeleton-count::before,
 .skeleton-name::before,
 .skeleton-amount::before {
   display: block;
-  border-radius: var(--skeleton-radius);
   background: var(--skeleton-bg);
+}
+
+.skeleton-total,
+.skeleton-day,
+.skeleton-count::before,
+.skeleton-name::before,
+.skeleton-amount::before {
+  content: "";
+  border-radius: var(--skeleton-radius);
 }
 
 /* Where the figures will stand: Bebas Neue's are 0.7em tall, and this is where its baseline falls in the line. */
 .skeleton-total {
-  inline-size: 60%;
+  inline-size: 2.8em;
   block-size: 0.7em;
   margin-block: 0.06em 0.16em;
 }
 
-/* As tall as the real row's line of text, with the block in its middle. */
+/* As tall as the real text, with the block in its middle. */
+.skeleton-count,
 .skeleton-name,
 .skeleton-amount {
   display: flex;
   align-items: center;
   max-inline-size: 100%;
-  block-size: calc(var(--typography-body-size) * var(--typography-body-lh));
 }
 
+.skeleton-count {
+  block-size: calc(
+    var(--typography-caption-size) * var(--typography-caption-lh)
+  );
+}
+
+.skeleton-amount {
+  block-size: calc(
+    var(--typography-amount-size) * var(--typography-amount-lh) +
+      var(--typography-caption-size) * var(--typography-caption-lh)
+  );
+  margin-inline-start: auto;
+}
+
+.skeleton-count::before,
 .skeleton-name::before,
 .skeleton-amount::before {
-  content: "";
   block-size: var(--typography-caption-size);
+}
+
+.skeleton-count::before,
+.skeleton-amount::before {
+  inline-size: 4.25em;
 }
 
 .skeleton-name::before {
@@ -255,20 +931,34 @@
   inline-size: 6.5em;
 }
 
-.skeleton-amount {
-  margin-inline-start: auto;
+/* Two of them in the line of a day. */
+.skeleton-day {
+  inline-size: 4.25em;
+  block-size: 1em;
+  margin-block: calc((var(--typography-caption-lh) - 1) * 0.5em);
 }
 
-.skeleton-amount::before {
-  inline-size: 4.25em;
+.skeleton-rows .frame-day:not(:first-child) {
+  margin-block-start: var(--space-6);
+}
+
+/* A merchant over its category. */
+.skeleton-rows .frame-row-text {
+  min-block-size: calc(
+    var(--typography-body-size) * var(--typography-body-lh) +
+      var(--typography-caption-size) * var(--typography-caption-lh)
+  );
 }
 
 /* A soft breath. Every page sets its phase from the clock (skeleton.ts), so it carries on from one to the next. */
 @media (prefers-reduced-motion: no-preference) {
   .skeleton-total,
+  .skeleton-count,
   .skeleton-name,
   .skeleton-amount,
-  .skeleton .frame-meter {
+  .skeleton-day,
+  [data-skeleton] .frame-badge,
+  [data-skeleton] .frame-ring-track {
     animation: skeleton-pulse var(--duration-pulse) ease-in-out infinite;
     animation-delay: var(--skeleton-clock);
   }

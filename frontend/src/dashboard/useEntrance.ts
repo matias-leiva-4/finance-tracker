@@ -6,11 +6,11 @@ import { entrance } from "./motion";
 gsap.registerPlugin(useGSAP);
 
 /**
- * The one orchestrated entrance (DESIGN.md §5): the number lands, then the rows and their meters.
+ * The one orchestrated entrance (DESIGN.md §5): the number lands while the ring draws itself, then the rows.
  * It plays once, the first time data arrives, and only when the user allows motion. When there is a skeleton
  * it gives way at the same time: the card and its label are the same in the same place, so they change hands at
  * once; the two sheets cross-fade because they may differ in height. `onSkeletonGone` then removes it.
- * Only transform and opacity, from gsap.from(): if GSAP never runs, the content is simply there.
+ * Only transform, opacity and strokes, from gsap.from(): if GSAP never runs, the content is simply there.
  * Never the opacity of an element around the glass: its blur would lose sight of the waves.
  */
 export function useEntrance(
@@ -18,7 +18,8 @@ export function useEntrance(
   ready: boolean,
   onSkeletonGone: () => void,
 ): void {
-  const hasEntered = useRef(false);
+  // Data that was already there (coming back from another page) has nothing to enter.
+  const hasEntered = useRef(ready);
 
   useGSAP(
     () => {
@@ -53,7 +54,7 @@ export function useEntrance(
         }
         const numeral = root.querySelector('[data-enter="numeral"]');
         const rows = root.querySelectorAll('[data-enter="row"]');
-        const meters = root.querySelectorAll('[data-enter="meter"]');
+        const segments = root.querySelectorAll('[data-enter="segment"]');
 
         if (numeral) {
           timeline.from(
@@ -74,16 +75,25 @@ export function useEntrance(
             entrance.rows.at,
           );
         }
-        if (meters.length > 0) {
-          timeline.from(
-            meters,
+        if (segments.length > 0) {
+          // One line going around once: each segment takes a time in proportion to its length.
+          const line = gsap.timeline({ paused: true });
+          for (const segment of Array.from(segments)) {
+            const dash = segment.getAttribute("stroke-dasharray")!;
+            line.from(segment, {
+              attr: { "stroke-dasharray": dash.replace(/^\S+/, "0") },
+              duration: parseFloat(dash),
+              ease: "none",
+            });
+          }
+          timeline.to(
+            line,
             {
-              scaleX: 0,
-              transformOrigin: "left center",
-              duration: entrance.meters.duration,
-              stagger: entrance.meters.stagger,
+              progress: 1,
+              duration: entrance.ring.duration,
+              ease: "power2.inOut",
             },
-            entrance.meters.at,
+            entrance.ring.at,
           );
         }
         // If the user turns motion off half way, GSAP takes the animation back and the skeleton with it.

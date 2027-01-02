@@ -19,11 +19,7 @@ describe("useDashboardSummary", () => {
     const { result } = renderHookWithClient(useDashboardSummary);
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.month_total).toBe(13480);
-    expect(result.current.data?.category_totals).toEqual([
-      { category: "Supermercado", icon: "cart", total: 8990 },
-      { category: null, icon: "tag", total: 4490 },
-    ]);
+    expect(result.current.data).toEqual(dashboardSummaryFixture);
     expect(navigateTo).not.toHaveBeenCalled();
   });
 
